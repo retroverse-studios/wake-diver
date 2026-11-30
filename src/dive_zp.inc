@@ -1,0 +1,66 @@
+; The dive's variables.
+zc      ds 10                   ; the colour of each zone of rows
+front   ds 1                    ; the RAM bank on screen: a view, or the map
+back    ds 1                    ; the view being drawn, 0 or 1
+dbank   ds 1                    ; where WkCopy writes
+; arguments of the routines in the fixed slice
+sptr    ds 2                    ; source, or mask
+iptr    ds 2                    ; image
+wp2     ds 2                    ; where to write
+rp      ds 2                    ; where to read the picture
+dslice  ds 1
+amask   ds 1
+aval    ds 1
+farp    ds 2                    ; the routine Far calls
+; NewView's own, laid over those, none of which is wanted while it runs
+where   = sptr                  ; 6: the squares of the six things to be seen, 0 not there
+seen    = where + 6             ; 6: how far off each is, 0 not seen
+; the dive
+pos     ds 1                    ; square: row * 16 + column
+facing  ds 1                    ; 0 north, 1 east, 2 south, 3 west
+jpos    ds 1                    ; the jellyfish
+jdir    ds 1                    ; what it adds to jpos
+jwait   ds 1                    ; it moves on every second turn
+spos    ds 1                    ; the shark
+sdir    ds 1                    ; its way, as facing
+spears  ds 1                    ; 0 to 3, or LYING
+desc    ds 1                    ; $FF the title is being drawn, TITLE it waits, 1 to DESC_END the descent, 0 over
+air     ds 1                    ; 0 to AIR_FULL
+event   ds 1                    ; the message the last turn earned, $FF none
+walls   ds 1                    ; hull round pos: 1 north, 2 east, 4 south, 8 west
+; a new dive sets these to 0, from FRESH to FRESHEND
+FRESH
+state   ds 1                    ; 0 diving, 1 out of air, 2 got home
+got     ds 1                    ; 1 once the salvage is aboard
+airtick ds 1
+barpart ds 1                    ; 0, or 1 + the next part of the bar to redraw on screen
+stung   ds 1                    ; frames of red left
+pend    ds 1                    ; pushes waiting for the drawing to end; bit 0 a wait
+msg     ds 1                    ; the message and the danger of the view on screen
+red     ds 1
+sfx     ds 1
+stime   ds 1
+mapon   ds 1                    ; the map is on screen
+mark    ds 1                    ; your mark is on the map's picture
+eel     ds 1                    ; 0 quiet, 1 eyes, 2 out, or EEL_DEAD
+srest   ds 1                    ; turns the shark has still to rest, or DEAD
+FRESHEND
+fheld   ds 1                    ; frames fire has been down; $FF, ignore until let go
+; the view being drawn
+unit    ds 1                    ; the next piece of drawing, $FF none
+vfront  ds 1                    ; the wall ahead: 0 to 3 squares, 4 open water
+vopen   ds 2                    ; open sides, a bit for each square: left, right
+objk    ds 3                    ; to lay over it, far first: kind * 3 + distance - 1, $FF none
+vmsg    ds 1
+vred    ds 1
+; sound
+bphase  ds 1                    ; breath: 0 in, 1 held, 2 out, 3 rest
+btime   ds 1
+rnd     ds 1
+; things that drift
+pb      ds 4                    ; bubbles' rows. Bit 7: on screen. $7F: gone
+ps      ds SPECKS               ; silt's rows. Bit 7: on screen
+px      ds SPECKS               ; silt's dots across
+t1      ds 1
+t2      ds 1
+t3      ds 1

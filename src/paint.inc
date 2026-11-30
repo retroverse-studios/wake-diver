@@ -1,0 +1,733 @@
+; The drawing: the descent, the view, the air bar, the words and the map, a
+; piece at a time.
+
+        include "painttab.inc"  ; the columns and the overlays (tools/views.py)
+
+MARK_TICKS = 34                 ; your mark on the map, put on or taken off
+BAR_TICKS  = 32                 ; a part of the air bar, redrawn on screen
+LOWER_TICKS = 24                ; the diver on the line
+
+; DrawSome: draw pieces while there is time. Called with the picture off.
+        SUBROUTINE
+DrawSome
+        lda mapon
+        bne .units
+        lda mark                ; the map has closed: take your mark off it
+        beq .units
+        TIME_LEFT MARK_TICKS
+        bcs .off
+        rts
+.off    jsr MarkXor
+        lda #0
+        sta mark
+.units  ldx unit
+        bmi .idle
+        cpx #U_FLIP             ; the view is ready: not shown until you are down
+        bne .go
+        lda desc
+        beq .go
+        cmp #DESC_END
+        bne .out
+.go     ldy #0
+        txa
+.kind   cmp UnitEnd,y
+        bcc .found
+        iny
+        bne .kind
+.found  cpy #5                  ; an overlay's column: is there one?
+        bne .timed
+        txa
+        sec
+        sbc #U_OBJ
+        sta t1
+        lsr
+        lsr
+        tax
+        lda objk,x
+        bmi .none
+        tax
+        lda t1
+        and #3
+        cmp OvCols,x
+        bcs .none
+        ldx unit
+.timed  lda INTIM
+        bmi .out
+        cmp UnitTime,y          ; is there time for this piece?
+        bcc .out
+        inc unit
+        jsr .run
+        jmp .units
+.none   lda INTIM               ; nothing to lay there. Passing over takes time too
+        bmi .out
+        cmp #3
+        bcc .out
+        inc unit
+        bne .units
+.run    lda UnitHi,y
+        pha
+        lda UnitLo,y
+        pha
+        rts                     ; to the piece, X still its number
+.idle   lda barpart             ; the air changed: redraw the bar on screen
+        beq .out
+        TIME_LEFT BAR_TICKS
+        bcc .out
+        ldx barpart
+        dex
+        lda front
+        jsr BarPart
+        inc barpart
+        lda barpart
+        cmp #BAR_PARTS+1
+        bcc .out
+        lda #0
+        sta barpart
+.out    rts
+
+; The kinds of piece: where each kind's numbers end, the ticks of 64 cycles
+; one needs (its longest time plus two: tests/test_dive.py measures them),
+; and its routine. The kinds: the descent's picture, show it, the map, a square
+; on the map, the view, an overlay, the bar, the words, show the view.
+UnitEnd .byte U_SHOW, U_BASE, U_CELL, U_VIEW, U_OBJ, U_BAR, U_WORDS, U_FLIP, U_END
+UnitTime .byte 22,    10,     22,     30,     20,    30,    32,      26,     12
+UnitLo  .byte <(DropUnit-1), <(Show-1), <(BaseUnit-1), <(CellUnit-1), <(ViewUnit-1)
+        .byte <(ObjUnit-1), <(BarUnit-1), <(WordUnit-1), <(Flip-1)
+UnitHi  .byte >(DropUnit-1), >(Show-1), >(BaseUnit-1), >(CellUnit-1), >(ViewUnit-1)
+        .byte >(ObjUnit-1), >(BarUnit-1), >(WordUnit-1), >(Flip-1)
+
+; Show the title.
+        SUBROUTINE
+Show    lda back
+        ldx front
+        sta front
+        stx back
+        lda #TITLE
+        sta desc
+        rts
+
+        SUBROUTINE
+Flip    lda back
+        ldx front
+        sta front
+        stx back
+        lda vmsg
+        sta msg
+        lda vred
+        sta red
+        lda #0
+        sta desc                ; down
+        lda #$FF
+        sta unit
+        lda barpart             ; a bar half redrawn on the old picture starts again
+        beq .nobar
+        lda #1
+        sta barpart
+.nobar  ldx #3                  ; the new picture has nothing drifting in it yet
+.b      lda pb,x
+        and #$7F
+        sta pb,x
+        dex
+        bpl .b
+        ldx #SPECKS-1
+.s      lda ps,x
+        and #$7F
+        sta ps,x
+        dex
+        bpl .s
+        rts
+
+; StripAddr: point sptr at 64-byte strip A of a slice, half t1 / 32 of it.
+; Keeps X; leaves A's strip number in t2.
+        SUBROUTINE
+StripAddr
+        sta t2
+        and #31
+        lsr
+        lsr
+        ora #$F0
+        sta sptr+1
+        lda t2
+        and #3
+        lsr
+        ror
+        ror                     ; (strip and 3) * 64
+        ora t1
+        sta sptr
+        rts
+
+; A whole picture from a slice, in 30 pieces: the descent's into the back one,
+; or the map as a dive starts into its own bank. X 0 to 23: half a column of
+; rows 0 to 63. X 24 to 29: two columns of rows 64 to 79.
+        SUBROUTINE
+BaseUnit
+        txa
+        sec
+        sbc #U_BASE
+        tax
+        lda #SL_MAP
+        sta dslice
+        lda #MAP_BANK
+        sta dbank
+        bne Whole
+DropUnit
+        lda #SL_DROP
+        sta dslice
+        lda back
+        sta dbank
+Whole   cpx #24
+        bcs .low
+        txa
+        lsr
+        tax                     ; X the column, carry the half
+        lda #0
+        ror
+        lsr
+        lsr
+        sta t1                  ; half * 32
+        txa                     ; rows 0-63 of column n lie as strip n does
+        jsr StripAddr
+        lda t1
+        clc
+        adc #16
+        jsr SetCol
+        ldy #31
+        jmp WkCopy
+.low    txa
+        sec
+        sbc #24
+        asl
+        sta t2
+        jsr .one
+        inc t2
+.one    lda t2                  ; rows 64-79 follow, 16 bytes a column, from $F300
+        asl
+        asl
+        asl
+        asl
+        sta sptr
+        lda #$F3
+        sta sptr+1
+        ldx t2
+        lda #0
+        jsr SetCol
+        ldy #15
+        jmp WkCopy
+
+; Half a column of the view.
+        SUBROUTINE
+ViewUnit
+        txa
+        sec
+        sbc #U_VIEW
+        lsr
+        tax                     ; X the column, carry the half
+        lda #0
+        ror
+        lsr
+        lsr
+        sta t1                  ; half * 32
+        ldy ColDepth,x
+        lda vfront
+        cmp ColDepth,x
+        bcc .have               ; a wall nearer than this column: its look is the distance
+        lda vopen
+        cpx #6
+        bcc .side
+        lda vopen+1
+.side   and PtBit,y
+        cmp #1                  ; carry: open
+        tya
+        adc #0
+        cpy #3
+        bne .have
+        ldy vfront
+        cpy #4
+        bne .have
+        clc
+        adc #2                  ; the middle, with open water beyond
+.have   clc
+        adc ColFirst,x          ; the strip's number
+        jsr StripAddr
+        lda t2
+        lsr
+        lsr
+        lsr
+        lsr
+        lsr
+        clc
+        adc #SL_VIEWS
+        sta dslice
+        lda back
+        sta dbank
+        lda t1
+        clc
+        adc #16                 ; row 63 is index 16
+        jsr SetCol
+        ldy #31
+        jmp WkCopy
+
+; One column of an overlay. DrawSome has seen that there is one.
+        SUBROUTINE
+ObjUnit txa
+        sec
+        sbc #U_OBJ
+        tax
+        and #3
+        sta t1                  ; the column of the overlay
+        txa
+        lsr
+        lsr
+        tax
+        ldy objk,x
+        lda OvLo,y
+        sta sptr
+        lda OvHi,y
+        sta sptr+1
+        ldx t1
+        beq .at
+.adv    lda OvRows,y            ; past the columns before: a mask and an image each
+        asl
+        clc
+        adc sptr
+        sta sptr
+        bcc .n
+        inc sptr+1
+.n      dex
+        bne .adv
+.at     lda sptr
+        clc
+        adc OvRows,y
+        sta iptr
+        lda sptr+1
+        adc #0
+        sta iptr+1
+        lda OvSl,y
+        clc
+        adc #SL_OVER
+        sta dslice
+        lda OvCol,y
+        clc
+        adc t1
+        tax
+        lda OvY,y
+        jsr SetCol
+        ldx OvRows,y
+        dex
+        txa
+        tay
+        jmp WkOver
+
+        SUBROUTINE
+BarUnit txa
+        sec
+        sbc #U_BAR
+        tax
+        lda back
+        ; falls into BarPart
+
+; Two columns of the bottom bar, X = 0 to 4, into the picture in bank A: four
+; parts of the air, the first with the word beside it, then the spears.
+        SUBROUTINE
+BarPart sta t3                  ; the bank
+        cpx #4
+        beq .spears
+        lda BarFrom,x
+        sta t2                  ; the column
+        lda BarTo,x
+        sta t1
+        cpx #0
+        bne .col
+        lda t3
+        sta dbank
+        ldx #0
+        jsr .label
+        ldx #1
+        jsr .label
+.col    ldx t2                  ; clear the column's 8 rows
+        lda #8
+        jsr SetCol
+        lda #0
+        sta amask
+        sta aval
+        ldy #7
+        ldx t3
+        jsr WkRmw
+        lda air                 ; how many of the column's dots are lit
+        lsr
+        sta aval
+        lda t2
+        asl
+        asl
+        asl
+        sec
+        sbc #16
+        sta amask
+        lda aval
+        sec
+        sbc amask
+        bcs .some
+        lda #0
+.some   cmp #9
+        bcc .part
+        lda #8
+.part   tax
+        lda LeftBits,x
+        and #$EE                ; in segments
+        sta aval
+        lda #0
+        sta amask
+        ldx t2
+        lda #10                 ; rows 69 up to 65
+        jsr SetCol
+        ldy #4
+        ldx t3
+        jsr WkRmw
+        lda #$FF                ; the line under it, row 69
+        sta aval
+        ldy #0
+        ldx t3
+        jsr WkRmw
+        inc t2
+        lda t2
+        cmp t1
+        bne .col
+        rts
+.spears lda spears              ; two columns drawn for each count
+        bpl .have
+        lda #0                  ; no harpoon yet
+.have   asl
+        asl
+        asl
+        asl
+        clc
+        adc #<HUD_SPEARS
+        sta sptr
+        lda #>HUD_SPEARS
+        adc #0
+        sta sptr+1
+        lda t3
+        sta dbank
+        lda #SL_HUD+1
+        sta dslice
+        ldx #10
+        jsr .eight
+        lda sptr
+        clc
+        adc #8
+        sta sptr
+        bcc .second
+        inc sptr+1
+.second ldx #11
+.eight  lda #8
+        jsr SetCol
+        ldy #7
+        jmp WkCopy
+.label  txa                     ; column X of the word AIR
+        asl
+        asl
+        asl
+        clc
+        adc #<HUD_LABEL
+        sta sptr
+        lda #>HUD_LABEL
+        adc #0
+        sta sptr+1
+        lda #8
+        jsr SetCol
+        lda #SL_HUD+1
+        sta dslice
+        ldy #7
+        jmp WkCopy
+
+; Four columns of the words.
+        SUBROUTINE
+WordUnit
+        txa
+        sec
+        sbc #U_WORDS
+        asl
+        asl
+        sta t2                  ; the first column
+        clc
+        adc #4
+        sta t1
+        lda vmsg                ; sixteen messages to a slice
+        lsr
+        lsr
+        lsr
+        lsr
+        clc
+        adc #SL_HUD
+        sta dslice
+        lda back
+        sta dbank
+.col    lda t2                  ; each message has 128 bytes, 8 to a column
+        asl
+        asl
+        asl
+        sta sptr
+        lda vmsg
+        and #15
+        lsr
+        ora #$F0
+        sta sptr+1
+        bcc .even
+        lda #$80
+        ora sptr
+        sta sptr
+.even   ldx t2
+        lda #0
+        jsr SetCol
+        ldy #7
+        jsr WkCopy
+        inc t2
+        lda t2
+        cmp t1
+        bne .col
+        rts
+
+; Lower: the diver on the end of the line, into the picture on screen. A tall
+; strip holds the line, the diver and clear water below it: a window of 32 rows
+; shows the diver as far down as the strip is read from. Their legs kick,
+; slowly while they wait at the top.
+        SUBROUTINE
+Lower   TIME_LEFT LOWER_TICKS
+        bcc .out
+        lda desc
+        cmp #TITLE
+        bne .going
+        lda #0
+        sta t1
+        lda frame
+        and #32
+        bpl .legs
+.going  cmp #DESC_END
+        bcs .out                ; down, or its picture not up yet
+        lsr
+        cmp #DIVE_TRAVEL
+        bcc .down
+        lda #DIVE_TRAVEL
+.down   sta t1
+        lda desc
+        and #4
+.legs   cmp #0
+        beq .first
+        lda #STRIP_LEN
+.first  clc
+        adc t1
+        clc
+        adc #<DIVER_STRIPS
+        sta sptr
+        lda #>DIVER_STRIPS
+        adc #0
+        sta sptr+1
+        lda #SL_DROP
+        sta dslice
+        lda front
+        sta dbank
+        ldx #DIVER_COL
+        lda #DIVER_LOW
+        jsr SetCol
+        ldy #DIVER_ROWS-1
+        jmp WkCopy
+.out    rts
+
+; SetCol: point wp2 and rp at index A of column X. Keeps X and Y.
+        SUBROUTINE
+SetCol  clc
+        adc ColWLo,x            ; never carries: a column ends inside its page
+        sta wp2
+        sta rp
+        lda ColWHi,x
+        sta wp2+1
+        and #$FB                ; the read port
+        sta rp+1
+        rts
+
+; ---------------------------------------------------------------- the map
+; A square is 6 dots by 5 rows, at column * 6 - 3 across and row * 5 + 2 down.
+; These borrow the arguments of the copies, which are idle: sptr the byte
+; column and the shift, iptr the top row and 1 to turn dots over.
+
+; CellXY: where square pos is on the map.
+        SUBROUTINE
+CellXY  lda pos
+        and #15
+        asl
+        sta sptr
+        asl
+        clc
+        adc sptr                ; column * 6
+        sec
+        sbc #3
+        tax
+        and #7
+        sta sptr+1
+        txa
+        lsr
+        lsr
+        lsr
+        sta sptr
+        lda pos
+        lsr
+        lsr
+        lsr
+        lsr
+        sta iptr
+        asl
+        asl
+        clc
+        adc iptr                ; row * 5
+        adc #2
+        sta iptr
+        rts
+
+; The square just reached: the hull on its sides, and a dot for having been.
+        SUBROUTINE
+CellUnit
+        jsr CellXY
+        lda #0
+        sta iptr+1              ; add dots
+        lda #1
+        sta t2
+        lda walls
+        and #1
+        beq .south
+        lda iptr
+        sta t1
+        lda #$FC
+        sta t3
+        jsr MapRows
+.south  lda walls
+        and #4
+        beq .sides
+        lda iptr
+        clc
+        adc #4
+        sta t1
+        lda #$FC
+        sta t3
+        jsr MapRows
+.sides  lda #0
+        sta t3
+        lda walls
+        and #8
+        beq .east
+        lda #$80
+        sta t3
+.east   lda walls
+        and #2
+        beq .both
+        lda t3
+        ora #$04
+        sta t3
+.both   lda t3
+        beq .dot
+        lda #5
+        sta t2
+        lda iptr
+        sta t1
+        jsr MapRows
+.dot    lda iptr
+        clc
+        adc #2
+        sta t1
+        lda #1
+        sta t2
+        lda #$20
+        sta t3
+        jmp MapRows
+
+; MapBlink: your mark on the open map, 16 frames on and 16 off.
+        SUBROUTINE
+MapBlink
+        lda frame
+        and #16
+        beq .on
+        lda mark
+        beq .out
+        bne .turn
+.on     lda mark
+        bne .out
+.turn   jsr MarkXor
+        lda mark
+        eor #1
+        sta mark
+.out    rts
+
+; MarkXor: turn over the dots of the arrow in square pos, pointing along
+; facing. It sits inside the square, three rows, clear of the hull.
+        SUBROUTINE
+MarkXor jsr CellXY
+        lda #1
+        sta iptr+1              ; turn dots over
+        sta t2                  ; a row at a time
+        ldx iptr
+        inx
+        stx t1                  ; the first row inside
+.row    lda facing
+        asl
+        clc
+        adc facing              ; three rows to an arrow
+        adc t1
+        clc
+        sbc iptr                ; and one less
+        tax
+        lda MarkBits,x
+        sta t3
+        jsr MapRows
+        inc t1
+        lda t1
+        sec
+        sbc iptr
+        cmp #4
+        bcc .row
+        rts
+
+; MapRows: put the dots t3 (from the square's left, bit 7 first) into t2 rows
+; of the map from row t1: added, or turned over if iptr+1 is not 0. Keeps t1,
+; t2 and t3.
+        SUBROUTINE
+MapRows lda #80
+        sec
+        sbc t1
+        sec
+        sbc t2
+        sta dslice              ; the kernel's index of the lowest row
+        lda #0
+        sta dbank               ; the dots that fall in the next byte
+        lda t3
+        ldx sptr+1
+        beq .split
+.shift  lsr
+        ror dbank
+        dex
+        bne .shift
+.split  ldx sptr
+        jsr .byte
+        lda dbank
+        ldx sptr
+        inx
+.byte   cmp #0
+        beq .none
+        sta aval
+        ldy iptr+1
+        bne .over
+        eor #$FF                ; add: (old AND NOT dots) EOR dots
+        bne .mask
+.over   lda #$FF
+.mask   sta amask
+        lda dslice
+        jsr SetCol
+        ldy t2
+        dey
+        ldx #MAP_BANK
+        jmp WkRmw
+.none   rts
+
+; ---------------------------------------------------------------- tables
+PtBit   .byte 1, 2, 4, 8
+LeftBits .byte $00,$80,$C0,$E0,$F0,$F8,$FC,$FE,$FF
+BarFrom .byte 2, 4, 6, 8
+BarTo   .byte 4, 6, 8, 10

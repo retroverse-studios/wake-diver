@@ -1,0 +1,99 @@
+# The play test
+
+Built 2026-11-30. A small cartridge to play before there is a spec. `decisions.md` says which of its choices are agreed and which were made while building.
+
+![The title, then an armed dive to the salvage and home](look-test/walk.gif)
+
+![Moments from a dive](look-test/stills.png)
+
+Both pictures come from a headless emulator, with each pair of frames laid over each other. The animation shows each turn after it has been drawn.
+
+## Run it
+
+```
+make run     play it in Stella, with phosphor blending on
+make test    check it in the lab kit's 6507 model
+```
+
+Needs dasm, Python 3 and Stella. The tests take over ten minutes.
+
+**Upright black bars mean you are seeing only half the frames.** Each frame draws every other column of 8 dots, and the next frame draws the rest. Two things cause the bars.
+
+- The screen is running at 30 Hz. Stella 7.0 then has time to draw only every other frame. Set the screen to 60 Hz, or play on one that is. `make run` opens on the main display, and `make run SCREEN=1` picks the second.
+- Phosphor blending is off. If you open the ROM from inside Stella, press Cmd+P.
+
+`make run BLEND=80` evens the columns out further.
+
+## How to play
+
+Press fire at the title and you are lowered to a wreck. Find the chest and bring it back to the ladder you started at.
+
+| Control | What it does |
+| --- | --- |
+| Stick up, down | Swim forward, swim back |
+| Stick left, right | Quarter turn |
+| Tap fire | Wait a turn. With a spear and a target ahead, shoot |
+| Hold fire | Your map, until you let go |
+| Fire at the title | Start down |
+| Fire on the way down | Skip the descent |
+| Fire, once a dive is over | Back to the title |
+| Reset | Back to the title |
+
+A step, a wait and a shot are turns. Turning round is not, and creatures move only on turns.
+
+| Creature | What it does | Getting past |
+| --- | --- | --- |
+| Jellyfish | Drifts up and down a short shaft, every second turn | Wait until it has moved aside, or take the longer way |
+| Eel | Three turns over and over: its hole is quiet, then eyes show, then it is out | Swim onto the hole while it is quiet, and off it on the next turn. Or spear it while you can see it |
+| Shark | Circles the far part of the wreck. Comes for you when you are in line with it | Get out of the line, get out of its water, or spear it |
+
+- A sting or a bite costs 20 of 128 air. A step costs 1, or 2 with the chest. Air also goes with time, with the map open too.
+- Swimming into any of them hurts, and so does being where one is going.
+- The harpoon has three spears. They fly three squares, and the hull and the jellyfish stop them.
+- The map shows only the squares you have been in. Your arrow blinks.
+
+## What is in it
+
+- A title screen: the name, a boat, a diver kicking at the surface and the wreck on the sea bed. Fire pays the diver out down a line, with a splash and bubbles.
+- Walls shaded with dot patterns, side openings, and a colour for each band of rows. The view turns red next to a creature that is about to be a danger.
+- Silt, bubbles, an air bar, spears left, and one line of words.
+- Sound: breathing that quickens in danger or on low air, steps, bumps, a sting, the salvage, a shot, a soft pulse when the jellyfish is near and a lower, quicker one for the shark.
+- One maze, a jellyfish, an eel, a shark, a harpoon, one chest and the ladder.
+
+## How it is put together
+
+The kit gives a room one 2K slice. The code is in three: controls and rules in the room's own (`src/dive.inc`), drawing in slice 8 (`src/paint.inc`), and colour, sound, silt and bubbles in slice 9 (`src/life.inc`). A 15-byte routine in the fixed slice, `Far`, calls from the first into the others.
+
+A turn is worked out in the blank time before one picture, and what can then be seen in the blank time after it. One spell is too short for both.
+
+A view is twelve columns, 8 dots wide. A column depends only on how far off the wall ahead is and whether the side at its own depth is open. `tools/views.py` draws every look of every column at build time, 42 strips and 2,688 bytes. For each turn the cartridge copies twelve strips into a hidden RAM bank, lays up to three things over them, adds the words, and then shows that bank.
+
+The map is a picture in a third RAM bank. Each square is added to it as you reach it, so opening the map only changes which bank is on screen.
+
+The title and the descent are one picture. The line and the diver are one column of dots, read from a taller strip, and reading it from further along moves the diver down. Both bottom lines of words are in the picture, and the row colours show one and blacken the other. The first view is drawn behind the title, so it is ready whenever fire skips.
+
+## Measured
+
+| What | Result |
+| --- | --- |
+| The descent | 4.2 seconds from pressing fire to the first view |
+| A turn, from push to new picture | 11 to 14 frames, up to about a quarter of a second. The old view stays up until then |
+| Looking round, at its longest | 42.4 of the 52 timer ticks its spell has, over 10,800 placings |
+| Opening the map | After fire has been down for a third of a second |
+| Frame length | 262 lines on every frame the test ran |
+| Pictures against the Python model | 1,291 of the title and the descent, 1,732 views and 37 maps matched, dot for dot |
+| Winning unhurt | A solver does it in 55 pushes, 3 of them waits, with 62 of 128 air to spare. The harpoon is not needed |
+| Space left | 431, 582 and 1,167 bytes in the three code slices, 56 in the fixed slice. Slices 13 and 14 are empty |
+
+The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
+
+## Not checked
+
+- How it looks on a television. In Stella on a 60 Hz screen the black bars are gone, but nobody has yet judged how steady the picture is. It flickers at 30 Hz, and the stills hide that.
+- How it sounds. The emulator shows only what is sent to the sound chip.
+- A real console, and PAL.
+- Whether it is fun, and whether the shark and the eel can be read without this page.
+
+## Agreed and not built
+
+A lost diver to bring home, which needs a second wreck.

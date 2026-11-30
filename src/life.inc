@@ -1,0 +1,479 @@
+; The life round the dive: colour, sound, silt and bubbles.
+
+CHART_COL = $C8                 ; the map's colour
+DIVER_TOP_ROW = 25              ; a bubble on the way down stops here
+
+; A new dive's silt and bubbles, and its first colours.
+        SUBROUTINE
+LifeInit
+        ldx #3
+        lda #GONE
+.b      sta pb,x
+        dex
+        bpl .b
+        ldx #SPECKS-1
+.s      lda SiltRow,x
+        sta ps,x
+        lda SiltX,x
+        sta px,x
+        dex
+        bpl .s
+        jmp Colours
+
+; Once a frame.
+        SUBROUTINE
+Frame1  jsr Sound
+        ; falls into Colours
+
+; ---------------------------------------------------------------- colour
+        SUBROUTINE
+Colours lda stung
+        beq .s
+        dec stung
+.s      lda desc                ; the title and the way down, once the picture is up
+        beq .dive
+        cmp #$FF
+        beq .dive
+        ldx #9
+.drop   lda Depths,x
+        sta zc,x
+        dex
+        bpl .drop
+        lda desc
+        cmp #TITLE
+        bne .down
+        lda frame               ; the title blinks its bottom line, and hides the one above
+        and #32
+        beq .lit
+        lda #$06
+        bne .blink
+.lit    lda #$0E
+.blink  sta zc+9
+        lda #0
+        sta zc+8
+.down   rts
+.dive   ldx #7
+        lda mapon
+        bne .chart
+        lda red
+        ora stung
+        bne .red
+.blue   lda Water,x
+        sta zc,x
+        dex
+        bpl .blue
+        lda frame               ; a band of light drifting down the top half
+        lsr
+        lsr
+        lsr
+        lsr
+        and #3
+        tax
+        inc zc,x
+        inc zc,x
+        jmp .bar
+.chart  lda #CHART_COL
+.c      sta zc,x
+        dex
+        bpl .c
+        bmi .bar
+.red    lda Blood,x
+        sta zc,x
+        dex
+        bpl .red
+.bar    ldx #$C8
+        lda air
+        cmp #AIR_LOW
+        bcs .air
+        ldx #$46
+        lda frame
+        and #16
+        beq .air
+        ldx #$42
+.air    stx zc+8
+        lda #$0A
+        ldx mapon
+        bne .words
+        ldx msg
+        lda MsgColour,x
+.words  sta zc+9
+        rts
+
+; ---------------------------------------------------------------- sound
+; Channel 0 breathes. Channel 1 is whatever just happened, and between
+; happenings the jellyfish, if it is near.
+        SUBROUTINE
+Sound   lsr rnd
+        bcc .r
+        lda rnd
+        eor #$B8
+        sta rnd
+.r      lda state
+        cmp #1
+        bne .breathe
+        lda #0
+        sta AUDV0
+        beq .events
+.breathe
+        dec btime
+        bne .voice
+        lda bphase
+        clc
+        adc #1
+        and #3
+        sta bphase
+        tax
+        lda red                 ; frightened, or short of air: quicker
+        ora stung
+        bne .quick
+        lda air
+        cmp #AIR_LOW
+        bcs .len
+.quick  txa
+        ora #4
+        tax
+.len    lda Breath,x
+        sta btime
+        lda bphase
+        cmp #2
+        bne .voice
+        jsr Bubbles
+.voice  lda bphase
+        beq .in
+        cmp #2
+        beq .out2
+        lda #0
+        sta AUDV0
+        beq .events
+.in     lda #8                  ; drawing in: a thin hiss
+        sta AUDC0
+        lda #2
+        sta AUDF0
+        lda btime
+        lsr
+        lsr
+        cmp #4
+        bcc .iv
+        lda #3
+.iv     sta AUDV0
+        jmp .events
+.out2   lda frame               ; breathing out: a low noise that bubbles
+        and #3
+        bne .events
+        lda #8
+        sta AUDC0
+        lda rnd
+        and #15
+        ora #16
+        sta AUDF0
+        ldx #7
+        lda rnd
+        bmi .ov
+        ldx #2
+.ov     lda btime
+        cmp #12
+        bcs .full
+        ldx #1
+.full   stx AUDV0
+.events lda stime
+        beq .near
+        dec stime
+        ldx sfx
+        lda SfxC-1,x
+        sta AUDC1
+        lda SfxF-1,x
+        cpx #SFX_GOLD
+        bne .nf
+        lda stime               ; rising
+.nf     cpx #SFX_STING
+        bne .f
+        lda rnd
+        and #7
+        ora #4
+.f      sta AUDF1
+        lda stime
+        cmp SfxV-1,x
+        bcc .v
+        lda SfxV-1,x
+.v      sta AUDV1
+        rts
+.near   ldx #0                  ; no sound of anything on the way down
+        lda desc
+        bne .quiet
+        lda jpos
+        jsr HowFar
+        sta t3                  ; squares to the jellyfish
+        lda srest
+        bmi .jelly              ; the shark is speared
+        lda spos
+        jsr HowFar
+        cmp #8
+        bcs .jelly
+        cmp t3
+        beq .shark
+        bcs .jelly
+.shark  sta t1                  ; the shark is the nearer: a low quick beat
+        ldx #0
+        lda frame
+        and #15
+        cmp #5
+        bcs .quiet
+        lda #6
+        sta AUDC1
+        lda #31
+        sta AUDF1
+        lda #9
+        sec
+        sbc t1
+        cmp #9
+        bcc .loud
+        lda #8
+.loud   tax
+        bne .quiet
+.jelly  ldx #0
+        lda t3
+        cmp #6
+        bcs .quiet
+        lda frame
+        and #31
+        cmp #8
+        bcs .quiet
+        lda #12
+        sta AUDC1
+        lda #29
+        sta AUDF1
+        lda #7
+        sec
+        sbc t3
+        tax
+.quiet  stx AUDV1
+        rts
+
+; HowFar: squares from you to square A, across and down. Uses t1 and t2.
+        SUBROUTINE
+HowFar    pha
+        and #15
+        sta t1
+        lda pos
+        and #15
+        sec
+        sbc t1
+        bcs .ax
+        eor #$FF
+        adc #1
+.ax     sta t2
+        pla
+        lsr
+        lsr
+        lsr
+        lsr
+        sta t1
+        lda pos
+        lsr
+        lsr
+        lsr
+        lsr
+        sec
+        sbc t1
+        bcs .ay
+        eor #$FF
+        adc #1
+.ay     clc
+        adc t2
+        rts
+
+; ---------------------------------------------------------------- drifting
+; A breath out: four bubbles start from the bottom of the mask. One still
+; rising is left alone. On the way down the descent makes its own.
+        SUBROUTINE
+Bubbles lda desc
+        bne .out
+        ldx #3
+.b      lda pb,x
+        cmp #GONE
+        bne .n
+        lda BubStart,x
+        sta pb,x
+.n      dex
+        bpl .b
+.out    rts
+
+; One bubble and one speck of silt move each frame, on the screen's picture.
+; Each is put there by EOR and taken away by the same EOR.
+        SUBROUTINE
+Drift   lda frame
+        and #3
+        sta t3                  ; which bubble
+        tax
+        lda pb,x
+        cmp #GONE
+        beq .silt
+        tay
+        bpl .moveb
+        and #$7F
+        jsr Bubble              ; take it away
+.moveb  ldx t3
+        lda pb,x
+        and #$7F
+        sec
+        sbc #2
+        ldy desc
+        beq .sea
+        cmp #DIVER_TOP_ROW      ; on the way down, it ends at the surface
+        bcc .gone
+.sea    cmp #2
+        bcs .draw
+.gone   lda #GONE
+        sta pb,x
+        bne .silt
+.draw   pha
+        ora #$80
+        sta pb,x
+        pla
+        jsr Bubble
+.silt   lda desc                ; none on the way down: it would fall past the sky
+        bne .out
+        lda frame
+        and #7
+        cmp #SPECKS
+        bcs .out
+        sta t3                  ; which speck
+        tax
+        lda ps,x
+        bpl .moves
+        jsr Speck               ; take it away
+.moves  ldx t3
+        lda ps,x
+        and #$7F
+        clc
+        adc #1
+        cmp #63
+        bcc .fall
+        lda rnd
+        and #47
+        clc
+        adc #24
+        sta px,x
+        lda #1
+.fall   sta ps,x
+        and #3
+        bne .put
+        lda rnd
+        and #1
+        asl
+        sec
+        sbc #1                  ; one dot left or right
+        clc
+        adc px,x
+        sta px,x
+.put    jsr Speck
+        ldx t3
+        lda ps,x
+        ora #$80
+        sta ps,x
+.out    rts
+
+; Bubble: EOR bubble t3, whose top row is A, into the screen's picture, in
+; three pieces: its bottom row, its two middle rows, its top row.
+        SUBROUTINE
+Bubble  sta t2
+        lsr
+        lsr
+        lsr
+        and #1
+        sta t1                  ; it wobbles as it rises
+        lda #$FF
+        sta amask
+        ldx #2
+.part   stx iptr
+        txa
+        asl
+        ora t1
+        tay
+        lda BubBits,y
+        sta aval
+        ldy t3
+        lda BubCol,y
+        sta iptr+1
+        lda BubIndex,x
+        sec
+        sbc t2
+        ldx iptr+1
+        jsr LifeCol
+        ldx iptr
+        ldy BubLast,x
+        ldx front
+        jsr WkRmw
+        ldx iptr
+        dex
+        bpl .part
+        rts
+
+; Speck: EOR speck t3 into the screen's picture.
+        SUBROUTINE
+Speck   ldx t3
+        lda ps,x
+        and #$7F
+        sta t1
+        lda #$FF
+        sta amask
+        lda px,x
+        and #7
+        tay
+        lda BitMask,y
+        sta aval
+        lda px,x
+        lsr
+        lsr
+        lsr
+        tax
+        lda #79
+        sec
+        sbc t1
+        jsr LifeCol
+        ldy #0
+        ldx front
+        jmp WkRmw
+
+; LifeCol: this slice's SetCol (paint.inc).
+        SUBROUTINE
+LifeCol clc
+        adc ColWLo,x
+        sta wp2
+        sta rp
+        lda ColWHi,x
+        sta wp2+1
+        and #$FB
+        sta rp+1
+        rts
+
+; ---------------------------------------------------------------- tables
+; calm, glint, moves, jelly, stung, got, bump, back, out, won, wait, hatch, find
+; shark, fin, bite, hole, eyes, eel, metal, harpoon, hit
+MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
+        .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA
+
+; the descent: the name, the flag, the boat and the surface, four bands of
+; water, the sea bed, "fire skips" and "press fire" (the title's, not here)
+Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$08,$00
+
+Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom
+Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42
+
+; in, held, out, rest: calm, then quick
+Breath  .byte 48, 16, 56, 90,  26, 6, 34, 10
+
+; step, turn, bump, sting, salvage, spear, splash. Their lengths are with the
+; rules (Play)
+SfxC    .byte 6, 8, 6, 3, 4, 8, 8
+SfxF    .byte 31, 6, 20, 8, 28, 1, 6
+SfxV    .byte 5, 2, 9, 9, 6, 8, 9
+
+BubStart .byte 56, 58, 60, 52
+BubCol  .byte 2, 3, 9, 8
+BubIndex .byte 79-3, 79-2, 79           ; the kernel's index of each piece's lowest row, less the top row
+BubLast .byte 0, 1, 0                   ; its rows, less one
+BubBits .byte $60,$30, $90,$48, $60,$30        ; bottom, middle, top, each two ways
+
+SiltRow .byte 5, 18, 31, 44, 55
+SiltX   .byte 26, 70, 40, 58, 33

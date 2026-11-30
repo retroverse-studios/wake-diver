@@ -1,0 +1,51 @@
+# Wake Diver. `make` builds the cartridge, `make run` plays it in Stella,
+# `make test` checks it in the lab kit's cycle-exact 6507. The framework is
+# the lab kit, copied into kit/: see kit/KIT.md.
+
+NAME     := wake-diver
+KIT      := kit
+ROM      := build/$(NAME).bin
+GEN      := build/gen
+DASM_INC := $(shell dirname $$(dirname $$(readlink -f $$(which dasm))))/machines/atari2600
+PY       := python3
+SRC      := $(wildcard src/*.asm src/*.inc $(KIT)/src/*.inc)
+TABLES   := $(GEN)/font.inc $(GEN)/dither.inc $(GEN)/squares.inc
+
+all: $(ROM)
+
+$(GEN)/font.inc: $(KIT)/tools/make_font.py
+	@mkdir -p $(GEN)
+	$(PY) $(KIT)/tools/make_font.py $@
+$(GEN)/dither.inc: $(KIT)/tools/make_dither.py
+	@mkdir -p $(GEN)
+	$(PY) $(KIT)/tools/make_dither.py $@
+$(GEN)/squares.inc: $(KIT)/tools/make_squares.py
+	@mkdir -p $(GEN)
+	$(PY) $(KIT)/tools/make_squares.py $@
+
+# The pictures, the words and the maze.
+$(GEN)/coretab.inc: tools/views.py $(KIT)/tools/make_font.py
+	@mkdir -p $(GEN)
+	$(PY) tools/views.py $(GEN)
+
+# The ROM must be exactly 32K: 16 slices of 2K.
+$(ROM): $(SRC) $(TABLES) $(GEN)/coretab.inc
+	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
+	@size=$$(wc -c < $@); if [ $$size -ne 32768 ]; then echo "FAIL: ROM is $$size bytes, not 32768"; exit 1; fi
+
+# Each frame draws every other column, so Stella needs its phosphor blend.
+# Both ways of asking for it are given. Cmd+P switches it while playing.
+# A higher BLEND (0-100) shows the columns more evenly, with longer trails.
+# It also needs a 60 Hz screen. At 30 Hz it draws every other frame, so half
+# the columns never show. SCREEN picks the display, and 0 is the main one.
+BLEND    ?= 70
+SCREEN   ?= 0
+
+run: $(ROM)
+	stella -display $(SCREEN) -bs 3E -tv.phosphor always -tv.phosblend $(BLEND) -pp YES -ppblend $(BLEND) $(ROM)
+
+test: $(ROM)
+	$(PY) $(KIT)/tools/vendor.py --check .
+	$(PY) tests/test_dive.py
+
+.PHONY: all run test

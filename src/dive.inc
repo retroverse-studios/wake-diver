@@ -1,0 +1,856 @@
+; The dive's room: the title and the descent's clock, the controls, the rules
+; and what can be seen. The drawing is in paint.inc; colour, sound and the drifting things are
+; in life.inc. tests/test_dive.py has the same rules in Python.
+
+        include "coretab.inc"   ; the maze and the messages' numbers (tools/views.py)
+
+; ---------------------------------------------------------------- the room
+        SUBROUTINE
+DiveInit
+        lda #0
+        sta front
+        sta mapon
+        lda #1
+        sta back
+        sta rnd
+        ; falls into DiveRestart
+
+        SUBROUTINE
+DiveRestart
+        lda mapon               ; off the map first
+        beq .view
+        lda back
+        eor #1                  ; the views are banks 0 and 1
+        sta front
+.view   lda #START_POS
+        sta pos
+        lda #START_DIR
+        sta facing
+        lda #JELLY_POS
+        sta jpos
+        lda #JELLY_DIR
+        sta jdir
+        lda #LAIR_A
+        sta spos
+        lda #LAIR_A_DIR
+        sta sdir
+        lda #LYING
+        sta spears
+        sta desc                ; down the line first
+        lda #0
+        sta jwait
+        sta AUDV0
+        sta AUDV1
+        ldx #FRESHEND-FRESH-1
+.z      sta FRESH,x
+        dex
+        bpl .z
+        lda #$FF
+        sta event
+        sta fheld               ; a button still down from before does nothing
+        lda #AIR_FULL
+        sta air
+        lda #3                  ; the first breath starts almost at once
+        sta bphase
+        lda #20
+        sta btime
+        FARCALL SL_LIFE, LifeInit
+        ; falls into Look
+
+; Look: a view is wanted.
+Look    lda #U_LOOK
+        sta unit
+        rts
+
+; Called twice a frame with the picture off. A = 0 the first time. A turn is
+; taken in the first spell and looked at in the second: one has not room for both.
+        SUBROUTINE
+DiveWork
+        tax
+        beq .first
+        lda unit
+        cmp #U_LOOK
+        bne .draw
+        jsr NewView
+        jmp .draw
+.first  jsr Controls
+        jsr Clock
+        FARCALL SL_LIFE, Frame1
+        lda desc
+        beq .dive
+        FARCALL SL_PAINT, Lower ; the diver on the line
+        TIME_LEFT 34
+        bcc .draw
+        bcs .life
+.dive   lda unit
+        bpl .draw
+        TIME_LEFT 34
+        bcc .draw
+        lda mapon
+        bne .map
+.life   FARCALL SL_LIFE, Drift
+        jmp .draw
+.map    FARCALL SL_PAINT, MapBlink
+.draw   FARCALL SL_PAINT, DrawSome
+        rts
+
+; ---------------------------------------------------------------- controls
+; A tap of fire waits a turn, or shoots. Fire held shows the map until it is
+; let go.
+        SUBROUTINE
+Controls
+        lda btnNew
+        and #$01                ; RESET
+        bne .again
+        lda desc
+        beq .dive
+        jmp Lowering
+.dive   lda state
+        beq .play
+        bit btnNew              ; the dive is over: fire starts another
+        bpl .none
+.again  jmp DiveRestart
+.none   rts
+.play   bit btn                 ; bit 7: fire is down
+        bpl .up
+        lda fheld
+        cmp #HOLD
+        bcs .stick
+        inc fheld
+        lda fheld
+        cmp #HOLD
+        bne .stick
+        lda unit
+        bpl .later
+        jmp OpenMap
+.later  dec fheld               ; a view is half drawn: next frame
+        jmp .stick
+.up     lda mapon
+        beq .tap
+        lda #0
+        sta fheld
+        jmp CloseMap
+.tap    lda fheld
+        beq .stick
+        cmp #HOLD
+        bcs .let
+        lda pend
+        ora #1                  ; a tap: wait
+        sta pend
+.let    lda #0
+        sta fheld
+.stick  lda mapon
+        ora mark
+        bne .out                ; the map is up, or your mark not yet off it
+        lda joyNew
+        and #$F0
+        ora pend
+        sta pend
+        lda unit
+        bpl .out                ; still drawing: the push waits
+        lda pend
+        beq .out
+        ldx #0
+        stx pend
+        asl
+        bcs .right
+        asl
+        bcs .left
+        asl
+        bcs .back
+        asl
+        bcs .ahead
+        jmp Tap
+.ahead  ldx facing
+        bpl .go
+.back   lda facing
+        eor #2
+        tax
+.go     lda pos
+        clc
+        adc StepT,x
+        tax
+        jsr Solid
+        bne .bump
+        txa
+        jmp Move
+.bump   lda #M_BUMP
+        sta event
+        lda #SFX_BUMP
+        jsr Play
+        jmp Look
+.right  lda facing
+        clc
+        adc #1
+        bne .turn
+.left   lda facing
+        clc
+        adc #3
+.turn   and #3
+        sta facing
+        lda #$FF
+        sta event
+        lda #SFX_TURN
+        jsr Play
+        jmp Look
+.out    rts
+
+; Lowering: the title waits for fire. Then the descent goes down a step every
+; fourth frame, breathing out a bubble now and then, and fire pressed again cuts
+; it short: the view is shown as soon as it is drawn.
+        SUBROUTINE
+Lowering
+        bit btn
+        bmi .still
+        lda #0                  ; let go: the next press counts once you are down
+        sta fheld
+.still  lda desc
+        cmp #$FF
+        beq .out                ; the title is not up yet
+        bit btnNew
+        bmi .fire
+        cmp #DESC_END
+        bcs .out                ; the title; or down, and the view on its way
+        lda frame
+        and #3
+        bne .out
+        inc desc
+        lda desc
+        and #15
+        cmp #6
+        bne .out
+        lda pb+1                ; the bubble in the column beside the line
+        cmp #GONE
+        bne .out
+        lda desc
+        lsr
+        cmp #DIVE_TRAVEL
+        bcc .row
+        lda #DIVE_TRAVEL
+.row    clc
+        adc #28                 ; from beside the diver's head
+        sta pb+1
+.out    rts
+.fire   ldx #$FF
+        stx fheld               ; this press does nothing more
+        cmp #TITLE
+        beq .start
+        lda #DESC_END
+        sta desc
+        rts
+.start  lda #1                  ; over the side
+        sta desc
+        lda #SFX_SPLASH
+        jmp Play
+
+        SUBROUTINE
+OpenMap lda #MAP_BANK
+        sta front
+        lda #0
+        sta pend
+        lda #1
+        sta mapon
+        sta barpart             ; the map's air bar is out of date
+        lda #SFX_TURN
+        jmp Play
+
+        SUBROUTINE
+CloseMap
+        lda back
+        eor #1
+        sta front
+        lda #0
+        sta mapon
+        lda #1
+        sta barpart
+        rts
+
+; Play: start sound effect A.
+        SUBROUTINE
+Play    sta sfx
+        tax
+        lda SfxLen-1,x
+        sta stime
+        rts
+
+; ---------------------------------------------------------------- the rules
+; Solid: is square X hull? Roam: is it closed to the shark? Z clear if so.
+; Both keep X and Y.
+        SUBROUTINE
+Solid   jsr Which
+        lda Maze,y              ; a bit a square
+        bcs .both
+Roam    jsr Which
+        lda Sea,y
+.both   ldy t0
+        and mb
+        rts
+
+; Which: the byte and the bit of square X in a table of one bit a square: Y the
+; byte, mb the bit, the old Y in t0. Carry set.
+Which   sty t0
+        txa
+        and #7
+        tay
+        lda BitMask,y
+        sta mb
+        txa
+        lsr
+        lsr
+        lsr
+        tay
+        sec
+        rts
+
+; Move: swim to square A, if nothing is in it. Then the creatures have their
+; turn, then what is found there.
+        SUBROUTINE
+Move    cmp jpos
+        bne .shark
+        jsr Sting               ; it is in the way
+        jmp Look
+.shark  cmp spos
+        bne .eel
+        ldx srest
+        bmi .eel                ; speared
+        jsr Bite
+        jmp Look
+.eel    cmp #EEL_POS
+        bne .free
+        ldx eel
+        cpx #2
+        bne .free
+        ldx #0
+        stx eel
+        jsr Hurt
+        jmp Look
+.free   sta pos
+        lda #$FF
+        sta event
+        lda #SFX_STEP
+        jsr Play
+        lda got                 ; heavy salvage: each step costs double
+        clc
+        adc #1
+        jsr SpendAir
+        jsr Creatures
+        lda spears
+        bpl .nothing            ; the harpoon is taken
+        lda pos
+        cmp #HARP_POS
+        bne .nothing
+        lda #SPEARS
+        sta spears
+        lda #1
+        sta barpart
+        lda #M_HARPOON
+        sta event
+        lda #SFX_GOLD
+        jsr Play
+.nothing
+        lda got
+        bne .home
+        lda pos
+        cmp #CHEST_POS
+        bne .view
+        lda #1
+        sta got
+        lda #M_GOT
+        sta event
+        lda #SFX_GOLD
+        jsr Play
+        jmp Look
+.home   lda pos
+        cmp #START_POS
+        bne .view
+        lda state
+        bne .view               ; the air went with this step
+        lda #2
+        sta state
+.view   jmp Look
+
+; Tap: with a spear, shoot the first shark, or eel with its head up, up to three
+; squares straight ahead. The hull and the jellyfish stop it. Otherwise hold
+; still for a turn. Either costs a little air.
+        SUBROUTINE
+Tap     lda spears
+        beq .wait
+        bmi .wait
+        lda pos
+        sta t2
+        lda #3
+        sta t3
+        ldy facing
+.along  lda t2
+        clc
+        adc StepT,y
+        sta t2
+        tax
+        jsr Solid
+        bne .wait
+        cpx jpos
+        beq .wait
+        cpx spos
+        bne .eel
+        lda srest
+        bmi .eel
+        lda #DEAD
+        sta srest
+        bne .hit
+.eel    cpx #EEL_POS
+        bne .next
+        lda eel
+        beq .next               ; only its hole
+        bmi .next
+        lda #EEL_DEAD
+        sta eel
+        bne .hit
+.next   dec t3
+        bne .along
+.wait   lda #M_WAIT
+        sta event
+        bne .spent
+.hit    dec spears
+        lda #M_HIT
+        sta event
+        lda #SFX_SHOT
+        jsr Play
+.spent  lda #1
+        jsr SpendAir
+        jsr Creatures
+        jmp Look
+
+; Creatures: their turn, after yours.
+        SUBROUTINE
+Creatures
+        jsr Jelly
+        jsr Shark
+        ; falls into Eel
+
+; The eel: quiet, then eyes in its hole, then out of it. It bites whoever is in
+; its square as it comes out.
+Eel     ldx eel
+        bmi .out
+        inx
+        cpx #3
+        bcc .set
+        ldx #0
+.set    stx eel
+        cpx #2
+        bne .out
+        lda pos
+        cmp #EEL_POS
+        bne .out
+        lda #0
+        sta eel
+        jmp Hurt
+.out    rts
+
+; The jellyfish moves every second turn, to and fro. It will not share your
+; square: it stings, and drifts back the way it came.
+        SUBROUTINE
+Jelly   lda jwait
+        eor #1
+        sta jwait
+        bne .out
+        lda jpos
+        clc
+        adc jdir
+        tax
+        jsr Solid
+        beq .clear
+        lda #0                  ; the hull: turn round
+        sec
+        sbc jdir
+        sta jdir
+        clc
+        adc jpos
+        tax
+        jsr Solid
+        bne .out
+.clear  cpx pos
+        bne .go
+        lda #0
+        sec
+        sbc jdir
+        sta jdir
+        jmp Sting
+.go     stx jpos
+.out    rts
+
+; The shark moves every turn. If it sees you down a straight run of its water it
+; comes; otherwise it goes round, taking the right hand way first. It keeps to
+; its water.
+        SUBROUTINE
+Shark   lda srest
+        beq .awake
+        bmi .out
+        dec srest
+.out    rts
+.awake  ldy #1                  ; the way to you, if you are in line: east
+        lda spos
+        eor pos
+        and #$F0
+        bne .column
+        lda pos
+        cmp spos
+        bcs .look
+        ldy #3                  ; west
+        bne .look
+.column lda spos
+        eor pos
+        and #$0F
+        bne .round
+        ldy #2                  ; south
+        lda pos
+        cmp spos
+        bcs .look
+        ldy #0                  ; north
+.look   lda spos
+        sta t2
+        lda #SIGHT
+        sta t3
+.ray    lda t2
+        clc
+        adc StepT,y
+        sta t2
+        tax
+        jsr Roam
+        bne .round
+        cpx pos
+        beq .go                 ; Y the way
+        dec t3
+        bne .ray
+.round
+        lda #3
+        sta t3
+.try    ldy t3                  ; right, ahead, left, back
+        lda Turns,y
+        clc
+        adc sdir
+        and #3
+        tay
+        lda spos
+        clc
+        adc StepT,y
+        tax
+        jsr Roam
+        beq .go
+        dec t3
+        bpl .try
+        rts
+.go     sty sdir
+        lda spos
+        clc
+        adc StepT,y
+        cmp pos
+        beq Bite
+        sta spos
+        rts
+
+; Bite: the shark's. It swims off to the lair farther from you and lies still.
+        SUBROUTINE
+Bite    ldx #LAIR_B
+        ldy #LAIR_B_DIR
+        lda pos
+        cmp #LAIR_ROW
+        bcc .there
+        ldx #LAIR_A
+        ldy #LAIR_A_DIR
+.there  stx spos
+        sty sdir
+        lda #REST
+        sta srest
+        ; falls into Hurt
+
+; Hurt: bitten. HurtA: hurt, with message A.
+        SUBROUTINE
+Hurt    lda #M_BITE
+HurtA   sta event
+        lda #48
+        sta stung
+        lda #SFX_STING
+        jsr Play
+        lda #HURT
+        bne SpendAir
+
+        SUBROUTINE
+Sting   lda #0
+        sta jwait               ; it rests for a turn
+        lda #M_STUNG
+        bne HurtA
+
+; SpendAir: use A of the air.
+        SUBROUTINE
+SpendAir
+        sta t1
+        lda air
+        sec
+        sbc t1
+        beq .out
+        bcs .some
+.out    lda #1
+        sta state
+        lda #0
+.some   sta air
+        lda #1
+        sta barpart
+        rts
+
+; Air also goes with time, with the map open too. Not on the way down.
+        SUBROUTINE
+Clock   lda state
+        ora desc
+        bne .out
+        inc airtick
+        lda airtick
+        cmp #150
+        bcc .out
+        lda #0
+        sta airtick
+        lda #1
+        jsr SpendAir
+        lda state
+        beq .out
+        lda mapon
+        beq .view
+        jsr CloseMap
+.view   jmp Look             ; to say so
+.out    rts
+
+; ---------------------------------------------------------------- the view
+; NewView: note the hull round this square for the map, look along facing, and
+; start drawing. t1 is the square being looked into.
+        SUBROUTINE
+NewView lda #0
+        sta walls
+        ldy #3
+.round  lda pos
+        clc
+        adc StepT,y
+        tax
+        jsr Solid
+        beq .water
+        lda walls
+        ora BitLo,y
+        sta walls
+.water  dey
+        bpl .round
+; where each thing to be seen is: the jellyfish, shark, eel, chest, harpoon
+; and ladder
+        lda jpos
+        sta where
+        lda spos
+        ldx srest
+        bpl .s
+        lda #0
+.s      sta where+1
+        lda #EEL_POS
+        ldx eel
+        bpl .e
+        lda #0
+.e      sta where+2
+        lda #CHEST_POS
+        ldx got
+        beq .c
+        lda #0
+.c      sta where+3
+        lda #HARP_POS
+        ldx spears
+        bmi .h
+        lda #0
+.h      sta where+4
+        lda #START_POS
+        sta where+5
+        lda pos
+        sta t1
+        lda #0
+        ldx #5
+.clear  sta seen,x
+        dex
+        bpl .clear
+        sta vopen
+        sta vopen+1
+        tay                     ; squares ahead
+.next   tya
+        beq .sides
+        ldx #5
+.here   lda where,x
+        cmp t1
+        bne .not
+        sty seen,x
+.not    dex
+        bpl .here
+.sides  ldx #1                  ; the squares to the right (1) and left (0)
+.side   stx t3
+        lda SideTurn,x
+        clc
+        adc facing
+        and #3
+        tax
+        lda t1
+        clc
+        adc StepT,x
+        tax
+        jsr Solid
+        bne .shut
+        ldx t3
+        lda vopen,x
+        ora BitLo,y
+        sta vopen,x
+.shut   ldx t3
+        dex
+        bpl .side
+        ldx facing
+        lda t1
+        clc
+        adc StepT,x
+        tax
+        jsr Solid
+        bne .wall
+        stx t1
+        iny
+        cpy #4
+        bne .next
+.wall   sty vfront
+; what lies over it: the nearest three things, into places 2 down to 0, so that
+; the farthest is laid first
+        lda #$FF
+        sta objk
+        sta objk+1
+        sta objk+2
+        ldx #2                  ; the place
+        ldy #1                  ; this distance
+.dist   sty t1
+        lda #0
+        sta t2                  ; this thing
+.thing  ldy t2
+        lda seen,y
+        cmp t1
+        bne .other
+        lda KindOf,y
+        cpy #2
+        bne .kind
+        clc
+        adc eel                 ; the hole, eyes, or out
+.kind   sta t3
+        asl                     ; kind * 3 + distance - 1
+        adc t3
+        adc t1
+        sec
+        sbc #1
+        sta objk,x
+        dex
+        bmi .full
+.other  inc t2
+        lda t2
+        cmp #6
+        bne .thing
+        ldy t1
+        iny
+        cpy #4
+        bne .dist
+.full
+; the message
+        ldx #0                  ; danger
+        lda state
+        beq .alive
+        cmp #1
+        bne .won
+        inx                     ; no air: red
+        lda #M_OUT
+        jmp .set
+.won    lda #M_WIN
+        jmp .set
+.alive  lda seen                ; the jellyfish or the shark next to you
+        cmp #1
+        beq .red
+        lda seen+1
+        cmp #1
+        beq .red
+        lda seen+2              ; or the eel, out
+        cmp #1
+        bne .calm
+        lda eel
+        cmp #2
+        bne .calm
+.red    inx
+.calm   lda event
+        bmi .look
+        cmp #M_WAIT
+        bne .set
+        lda seen
+        ora seen+1
+        ora seen+2
+        bne .look               ; what is ahead says more
+        lda #M_WAIT
+        bne .set
+.look   lda seen+1
+        beq .noshark
+        cmp #1
+        bne .fin
+        lda #M_SHARK
+        bne .set
+.fin    lda #M_FIN
+        bne .set
+.noshark
+        lda seen+2
+        beq .noeel
+        lda eel
+        clc
+        adc #M_HOLE             ; hole, eyes, out
+        bne .set
+.noeel  lda seen
+        beq .nojelly
+        cmp #1
+        bne .moves
+        lda #M_JELLY
+        bne .set
+.moves  lda #M_MOVES
+        bne .set
+.nojelly
+        lda seen+3
+        beq .nochest
+        lda #M_GLINT
+        bne .set
+.nochest
+        lda seen+4
+        beq .nometal
+        lda #M_METAL
+        bne .set
+.nometal
+        lda got
+        beq .empty
+        lda seen+5
+        beq .back
+        lda #M_HATCH
+        bne .set
+.back   lda #M_BACK
+        bne .set
+.empty  lda pos
+        cmp #START_POS
+        bne .quiet
+        lda #M_FIND
+        bne .set
+.quiet  lda #M_CALM
+.set    sta vmsg
+        stx vred
+        lda #U_CELL
+        ldx desc
+        beq .draw
+        lda #U_DROP             ; a new dive: the descent's picture comes first
+.draw   sta unit
+        rts
+
+        IF M_EYES != M_HOLE + 1 || M_EEL != M_HOLE + 2
+            ECHO "the eel's messages must be in the order of its states"
+            ERR
+        ENDIF
+
+; ---------------------------------------------------------------- tables
+StepT   .byte $F0, $01, $10, $FF        ; north, east, south, west
+BitLo   .byte 1, 2, 4, 8
+SideTurn .byte 3, 1                     ; left, right
+Turns   .byte 2, 3, 0, 1                ; the shark's choices, read backwards: right, ahead, left, back
+KindOf  .byte 0, 1, 2, 5, 6, 7          ; the overlay of each thing (tools/views.py PICTURES)
+SfxLen  .byte 9, 5, 14, 32, 30, 18, SPLASH_LEN  ; step, turn, bump, sting, salvage, spear, splash
