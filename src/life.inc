@@ -42,18 +42,24 @@ Colours lda stung
         lda desc
         cmp #TITLE
         bne .down
-        lda frame               ; the title blinks its bottom line, and hides the one above
+        lda frame               ; the title: "press fire" blinks, over the level in its colour
         and #32
         beq .lit
         lda #$06
         bne .blink
 .lit    lda #$0E
-.blink  sta zc+9
+.blink  sta zc+8
+        ldx skill
+        lda LevelCol,x
+        sta zc+9
+.down   lda barpart             ; the bottom line part written: not shown yet
+        beq .done
         lda #0
-        sta zc+8
-.down   rts
+        sta zc+9
+.done   rts
 .dive   ldx #7
-        lda mapon
+        lda front
+        and #MAP_BANK
         bne .chart
         lda red
         ora stung
@@ -92,8 +98,9 @@ Colours lda stung
         ldx #$42
 .air    stx zc+8
         lda #$0A
-        ldx mapon
-        bne .words
+        ldx front
+        cpx #MAP_BANK
+        beq .words
         ldx msg
         lda MsgColour,x
 .words  sta zc+9
@@ -454,8 +461,9 @@ MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
         .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA
 
 ; the descent: the name, the flag, the boat and the surface, four bands of
-; water, the sea bed, "fire skips" and "press fire" (the title's, not here)
-Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$08,$00
+; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
+Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
+LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
 
 Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom
 Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42

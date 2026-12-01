@@ -1,8 +1,8 @@
 # The play test
 
-Built 2026-11-30. A small cartridge to play before there is a spec. `decisions.md` says which of its choices are agreed and which were made while building.
+Built 2026-11-30, changed 2026-12-01. A small cartridge to play before there is a spec. `decisions.md` says which of its choices are agreed and which were made while building.
 
-![The title, then an armed dive to the salvage and home](look-test/walk.gif)
+![The title, a change of level, the descent and the walk, then an armed dive on Normal](look-test/walk.gif)
 
 ![Moments from a dive](look-test/stills.png)
 
@@ -15,7 +15,7 @@ make run     play it in Stella, with phosphor blending on
 make test    check it in the lab kit's 6507 model
 ```
 
-Needs dasm, Python 3 and Stella. The tests take over ten minutes.
+Needs dasm, Python 3 and Stella. The tests take about ten minutes.
 
 **Upright black bars mean you are seeing only half the frames.** Each frame draws every other column of 8 dots, and the next frame draws the rest. Two things cause the bars.
 
@@ -26,7 +26,7 @@ Needs dasm, Python 3 and Stella. The tests take over ten minutes.
 
 ## How to play
 
-Press fire at the title and you are lowered to a wreck. Find the chest and bring it back to the ladder you started at.
+Choose a level at the title and press fire. You are lowered to the sea bed and walk into the wreck. Find the chest and bring it back to the ladder you started at.
 
 | Control | What it does |
 | --- | --- |
@@ -34,10 +34,21 @@ Press fire at the title and you are lowered to a wreck. Find the chest and bring
 | Stick left, right | Quarter turn |
 | Tap fire | Wait a turn. With a spear and a target ahead, shoot |
 | Hold fire | Your map, until you let go |
+| Stick left, right at the title | Choose the level |
+| Select at the title | The next level, round and round |
 | Fire at the title | Start down |
-| Fire on the way down | Skip the descent |
+| Fire on the way down | Skip to the maze |
 | Fire, once a dive is over | Back to the title |
 | Reset | Back to the title |
+
+The level stays as you left it until the console is switched off. No player has tried these numbers yet.
+
+| | Easy | Normal | Hard |
+| --- | --- | --- | --- |
+| Air a sting or a bite takes, of 128 | 12 | 20 | 30 |
+| Spears with the harpoon | 3 | 3 | 2 |
+| Squares the shark sees along its water | 3 | 6 | 6 |
+| Air that time takes | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
 
 A step, a wait and a shot are turns. Turning round is not, and creatures move only on turns.
 
@@ -47,14 +58,15 @@ A step, a wait and a shot are turns. Turning round is not, and creatures move on
 | Eel | Three turns over and over: its hole is quiet, then eyes show, then it is out | Swim onto the hole while it is quiet, and off it on the next turn. Or spear it while you can see it |
 | Shark | Circles the far part of the wreck. Comes for you when you are in line with it | Get out of the line, get out of its water, or spear it |
 
-- A sting or a bite costs 20 of 128 air. A step costs 1, or 2 with the chest. Air also goes with time, with the map open too.
+- A step costs 1 of the 128 air, or 2 with the chest. Air also goes with time, with the map open too.
 - Swimming into any of them hurts, and so does being where one is going.
-- The harpoon has three spears. They fly three squares, and the hull and the jellyfish stop them.
+- Spears fly three squares, and the hull and the jellyfish stop them.
 - The map shows only the squares you have been in. Your arrow blinks.
 
 ## What is in it
 
-- A title screen: the name, a boat, a diver kicking at the surface and the wreck on the sea bed. Fire pays the diver out down a line, with a splash and bubbles.
+- A title screen: the name, a boat, a diver kicking at the surface, the wreck on the sea bed, and the level in green, yellow or red.
+- Fire pays the diver out down a line, with a splash and bubbles. They leave the line, walk across the sand and go in through a door in the hull.
 - Walls shaded with dot patterns, side openings, and a colour for each band of rows. The view turns red next to a creature that is about to be a danger.
 - Silt, bubbles, an air bar, spears left, and one line of words.
 - Sound: breathing that quickens in danger or on low air, steps, bumps, a sting, the salvage, a shot, a soft pulse when the jellyfish is near and a lower, quicker one for the shark.
@@ -70,20 +82,22 @@ A view is twelve columns, 8 dots wide. A column depends only on how far off the 
 
 The map is a picture in a third RAM bank. Each square is added to it as you reach it, so opening the map only changes which bank is on screen.
 
-The title and the descent are one picture. The line and the diver are one column of dots, read from a taller strip, and reading it from further along moves the diver down. Both bottom lines of words are in the picture, and the row colours show one and blacken the other. The first view is drawn behind the title, so it is ready whenever fire skips.
+The title, the descent and the walk are one picture. On the way down the line and the diver are one column of dots, read from a taller strip, and reading it from further along moves the diver down. The walk is 13 ready-made pictures of the three columns they cross, drawn at build time with the diver in front of the sand and out of sight past the door. The bottom line is written over the picture as it runs: the level, then "fire skips". The first view is drawn behind the title, so it is ready whenever fire skips.
+
+The level needs a byte, and the console's memory was full. The flag for "the map is open" made room, since which picture is on screen already says that.
 
 ## Measured
 
 | What | Result |
 | --- | --- |
-| The descent | 4.2 seconds from pressing fire to the first view |
+| The descent and the walk | 5.1 seconds from pressing fire to the first view |
 | A turn, from push to new picture | 11 to 14 frames, up to about a quarter of a second. The old view stays up until then |
 | Looking round, at its longest | 42.4 of the 52 timer ticks its spell has, over 10,800 placings |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
-| Pictures against the Python model | 1,291 of the title and the descent, 1,732 views and 37 maps matched, dot for dot |
-| Winning unhurt | A solver does it in 55 pushes, 3 of them waits, with 62 of 128 air to spare. The harpoon is not needed |
-| Space left | 431, 582 and 1,167 bytes in the three code slices, 56 in the fixed slice. Slices 13 and 14 are empty |
+| Pictures against the Python model | 2,072 of the title and the descent, 2,899 views and 61 maps matched, dot for dot |
+| Winning unhurt | At every level a solver does it in 55 pushes with 62 of 128 air to spare, and the harpoon is not needed. On Hard the air also goes faster with time, so a slow player feels it |
+| Space left | 336, 423 and 1,149 bytes in the three code slices, 56 in the fixed slice. Slices 13 and 14 are empty |
 
 The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
 
@@ -92,7 +106,7 @@ The solver knows where everything is. A player will need more air than it does, 
 - How it looks on a television. In Stella on a 60 Hz screen the black bars are gone, but nobody has yet judged how steady the picture is. It flickers at 30 Hz, and the stills hide that.
 - How it sounds. The emulator shows only what is sent to the sound chip.
 - A real console, and PAL.
-- Whether it is fun, and whether the shark and the eel can be read without this page.
+- Whether it is fun, whether the three levels feel different, and whether the shark and the eel can be read without this page.
 
 ## Agreed and not built
 

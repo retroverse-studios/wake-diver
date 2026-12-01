@@ -4,7 +4,7 @@ A first-person maze game for the Atari 2600. You walk a grid of corridors one st
 
 **Status, 2026-11-29:** this brief and nothing else. No spec, no code.
 
-**Since 2026-11-30:** there is a play test, and `docs/decisions.md` holds later choices. Where it differs from this brief, it is newer.
+**Since 2026-11-30:** there is a play test, and `docs/decisions.md` holds later choices. Where it differs from this brief, it is newer. Since 2026-12-01 the game no longer shares Collateral's world.
 
 The idea came from `docs/00-original-concept.md`, a note that covers three games. There it is called "simplified Doom". Build it second, after `../collateral`.
 

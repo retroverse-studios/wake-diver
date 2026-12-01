@@ -5,21 +5,30 @@
 
 MARK_TICKS = 34                 ; your mark on the map, put on or taken off
 BAR_TICKS  = 32                 ; a part of the air bar, redrawn on screen
-LOWER_TICKS = 24                ; the diver on the line
+LOWER_TICKS = 24                ; the diver on the line, or walking
+LINE_TICKS = 30                 ; a third of the title's bottom line
 
 ; DrawSome: draw pieces while there is time. Called with the picture off.
         SUBROUTINE
 DrawSome
-        lda mapon
-        bne .units
+        lda front
+        and #MAP_BANK
+        bne .line
         lda mark                ; the map has closed: take your mark off it
-        beq .units
+        beq .line
         TIME_LEFT MARK_TICKS
         bcs .off
         rts
 .off    jsr MarkXor
         lda #0
         sta mark
+.line   lda desc                ; the title and the way down: the bottom line first
+        beq .units
+        lda barpart
+        beq .units
+        TIME_LEFT LINE_TICKS
+        bcc .units
+        jsr LineUnit
 .units  ldx unit
         bmi .idle
         cpx #U_FLIP             ; the view is ready: not shown until you are down
@@ -104,6 +113,8 @@ Show    lda back
         stx back
         lda #TITLE
         sta desc
+        lda #1
+        sta barpart             ; and write the level under it
         rts
 
         SUBROUTINE
@@ -446,13 +457,21 @@ WordUnit
         txa
         sec
         sbc #U_WORDS
+        ldy vmsg
+        ldx back
+        ; falls into Words
+
+; Words: third A, 0 to 2, of message Y, into rows 72 to 79 of the picture in
+; bank X.
+Words   stx dbank
+        sty t3
         asl
         asl
         sta t2                  ; the first column
         clc
         adc #4
         sta t1
-        lda vmsg                ; sixteen messages to a slice
+        tya                     ; sixteen messages to a slice
         lsr
         lsr
         lsr
@@ -460,14 +479,12 @@ WordUnit
         clc
         adc #SL_HUD
         sta dslice
-        lda back
-        sta dbank
 .col    lda t2                  ; each message has 128 bytes, 8 to a column
         asl
         asl
         asl
         sta sptr
-        lda vmsg
+        lda t3
         and #15
         lsr
         ora #$F0
@@ -487,10 +504,40 @@ WordUnit
         bne .col
         rts
 
+; LineUnit: a third of the title's bottom line, into the picture on screen: the
+; level, or on the way down "fire skips". barpart counts the thirds, 1 to 3.
+        SUBROUTINE
+LineUnit
+        ldy #M_SKIPS
+        lda desc
+        cmp #TITLE
+        bne .which
+        lda skill
+        clc
+        adc #M_EASY
+        tay
+.which  lda barpart
+        sec
+        sbc #1
+        ldx front
+        jsr Words
+        inc barpart
+        lda barpart
+        cmp #4
+        bcc .out
+        lda #0
+        sta barpart
+.out    rts
+
+        IF M_NORMAL != M_EASY + NORMAL || M_HARD != M_EASY + HARD
+            ECHO "the levels' messages must be in the order of the levels"
+            ERR
+        ENDIF
+
 ; Lower: the diver on the end of the line, into the picture on screen. A tall
 ; strip holds the line, the diver and clear water below it: a window of 32 rows
 ; shows the diver as far down as the strip is read from. Their legs kick,
-; slowly while they wait at the top.
+; slowly while they wait at the top. Once down, they walk off to the wreck.
         SUBROUTINE
 Lower   TIME_LEFT LOWER_TICKS
         bcc .out
@@ -503,7 +550,9 @@ Lower   TIME_LEFT LOWER_TICKS
         and #32
         bpl .legs
 .going  cmp #DESC_END
-        bcs .out                ; down, or its picture not up yet
+        bcs .out                ; inside, or its picture not up yet
+        cmp #WALK_FROM
+        bcs Walk
         lsr
         cmp #DIVE_TRAVEL
         bcc .down
@@ -531,6 +580,62 @@ Lower   TIME_LEFT LOWER_TICKS
         jsr SetCol
         ldy #DIVER_ROWS-1
         jmp WkCopy
+.out    rts
+
+; Walk: a pace every other step, A the step. Each pace is a ready picture of the
+; columns they cross, 32 bytes of which a column takes WALK_ROWS. It is drawn
+; only on the frame the step changes: drawn every frame, it would leave the
+; bubbles no time to rise.
+        SUBROUTINE
+Walk    tax
+        lda frame
+        and #3
+        bne .out
+        txa
+        sec
+        sbc #WALK_FROM
+        lsr
+        cmp #WALK_PACES
+        bcc .pace
+        lda #WALK_PACES-1       ; inside: the doorway empty
+.pace   sta t2
+        lsr
+        lsr
+        lsr
+        sta sptr+1              ; pace * 32
+        lda t2
+        asl
+        asl
+        asl
+        asl
+        asl
+        clc
+        adc #<WALK_FRAMES
+        sta sptr
+        lda sptr+1
+        adc #>WALK_FRAMES
+        sta sptr+1
+        lda #SL_DROP
+        sta dslice
+        lda front
+        sta dbank
+        lda #DIVER_COL
+        sta t2                  ; the column
+.col    ldx t2
+        lda #WALK_LOW
+        jsr SetCol
+        ldy #WALK_ROWS-1
+        jsr WkCopy
+        lda sptr
+        clc
+        adc #WALK_ROWS
+        sta sptr
+        bcc .same
+        inc sptr+1
+.same   inc t2
+        lda t2
+        cmp #DIVER_COL+WALK_COLS
+        bne .col
 .out    rts
 
 ; SetCol: point wp2 and rp at index A of column X. Keeps X and Y.

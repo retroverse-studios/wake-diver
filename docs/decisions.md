@@ -22,7 +22,19 @@ Michael agreed these on 2026-11-30, after playing the first test cartridge.
 
 **8. The descent's picture is the title screen.** Fire sends the diver down, and fire again skips. Michael asked for this on 2026-11-30.
 
-Built so far: 2, 3, 4, 6, 7 and 8, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
+Michael agreed the next two on 2026-12-01.
+
+**9. The diver walks into the wreck.** After the descent they cross the sea bed and go in through the hull.
+
+**10. The level is chosen on the title screen**, in one line under "Press fire", with no separate settings screen.
+
+**11. Wake Diver stands alone.** It leaves the Selvage and `../collateral`'s world. The wrecks lie in Earth's oceans, and nothing about them needs to match the other game. `setting-ideas.md` is still material to choose from, with its space setting dropped. This settles open question 1.
+
+**12. More wrecks, chosen on a flat chart of the world.** Each wreck is a blinking dot on the chart. Built when there are three or four wrecks to choose from.
+
+**13. The cartridge stays at 32K** while that is enough, and grows only when it runs out. No ARM chip, as before.
+
+Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 
 ## Chosen while building
 
@@ -31,7 +43,13 @@ Nobody has agreed these. Change any of them.
 **Turns and air**
 
 - Turning is free. A step, a wait and a shot are turns, and the creatures move only on turns.
-- There is 128 air. A step costs 1, or 2 with the chest aboard. A wait or a shot costs 1. A sting or a bite costs 20. Air also goes with time, 1 every two and a half seconds.
+- There is 128 air. A step costs 1, or 2 with the chest aboard. A wait or a shot costs 1. Air also goes with time, 1 every two and a half seconds.
+
+**Levels**
+
+- Easy, Normal and Hard. A sting or a bite costs 12, 20 or 30 air. The harpoon holds 3, 3 or 2 spears. The shark sees 3, 6 or 6 squares. Time takes 1 air every 150, 150 or 100 frames.
+- The stick and Select change the level. It starts at Normal and lasts until the console is switched off.
+- The difficulty switches do nothing.
 
 **Jellyfish**
 
@@ -45,23 +63,23 @@ Nobody has agreed these. Change any of them.
 **Shark**
 
 - It moves every turn, round its own water, taking the right-hand way first.
-- It comes for you when you are in line with it, within six squares, with nothing between. It cannot leave its water, so you are safe outside it.
+- It comes for you when you are in line with it, as far as the level lets it see, with nothing between. It cannot leave its water, so you are safe outside it.
 - After a bite it swims to the farther of two lairs and lies still for three turns.
 
 **Harpoon**
 
-- It holds three spears and lies on a dead end before the eel.
+- It lies on a dead end before the eel.
 - A spear reaches three squares and kills. The hull and the jellyfish stop it. It cannot hit an eel that is hidden in its hole.
 
 **Descent and hatch**
 
 - Every new dive starts at the title, also after a dive ends or a reset.
-- The descent takes about four seconds.
+- The descent and the walk take about five seconds.
 - The ladder is the hatch.
 
 ## Open
 
-1. Where is the water? The brief puts the game in the Selvage, in space, shared with `../collateral`. One way to keep that world is to make the Wake a wandering water moon that swallowed a fleet. It would still drift between sectors, as Collateral needs. Either way, both projects' setting notes need to agree.
-2. How many wrecks, and how long is a sitting? The test's one wreck has no name on screen.
+1. Settled by 11: Earth's oceans.
+2. How many wrecks, and how long is a sitting? The test's one wreck has no name on screen. Ladders between decks are a candidate for making a wreck bigger.
 3. Does the lamp rule from `setting-ideas.md` go in?
 4. Which other creatures from `setting-ideas.md` survive the move underwater?

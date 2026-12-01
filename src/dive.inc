@@ -1,4 +1,4 @@
-; The dive's room: the title and the descent's clock, the controls, the rules
+; The dive's room: the title, its levels and the descent's clock, the controls, the rules
 ; and what can be seen. The drawing is in paint.inc; colour, sound and the drifting things are
 ; in life.inc. tests/test_dive.py has the same rules in Python.
 
@@ -9,15 +9,20 @@
 DiveInit
         lda #0
         sta front
-        sta mapon
         lda #1
         sta back
         sta rnd
+        sta skill               ; NORMAL
+        IF NORMAL != 1
+            ECHO "DiveInit starts at level 1"
+            ERR
+        ENDIF
         ; falls into DiveRestart
 
         SUBROUTINE
 DiveRestart
-        lda mapon               ; off the map first
+        lda front               ; off the map first
+        and #MAP_BANK
         beq .view
         lda back
         eor #1                  ; the views are banks 0 and 1
@@ -86,7 +91,8 @@ DiveWork
         bpl .draw
         TIME_LEFT 34
         bcc .draw
-        lda mapon
+        lda front
+        and #MAP_BANK
         bne .map
 .life   FARCALL SL_LIFE, Drift
         jmp .draw
@@ -125,7 +131,8 @@ Controls
         jmp OpenMap
 .later  dec fheld               ; a view is half drawn: next frame
         jmp .stick
-.up     lda mapon
+.up     lda front
+        and #MAP_BANK
         beq .tap
         lda #0
         sta fheld
@@ -139,7 +146,8 @@ Controls
         sta pend
 .let    lda #0
         sta fheld
-.stick  lda mapon
+.stick  lda front
+        and #MAP_BANK
         ora mark
         bne .out                ; the map is up, or your mark not yet off it
         lda joyNew
@@ -195,9 +203,10 @@ Controls
         jmp Look
 .out    rts
 
-; Lowering: the title waits for fire. Then the descent goes down a step every
-; fourth frame, breathing out a bubble now and then, and fire pressed again cuts
-; it short: the view is shown as soon as it is drawn.
+; Lowering: the title waits for fire, and lets the level be chosen. Then the
+; descent, and the walk into the wreck, go a step every fourth frame, with a
+; bubble now and then on the way down. Fire pressed again cuts it short: the
+; view is shown as soon as it is drawn.
         SUBROUTINE
 Lowering
         bit btn
@@ -207,15 +216,21 @@ Lowering
 .still  lda desc
         cmp #$FF
         beq .out                ; the title is not up yet
-        bit btnNew
+        cmp #TITLE
+        bne .under
+        jsr Choose
+.under  bit btnNew
         bmi .fire
+        lda desc
         cmp #DESC_END
-        bcs .out                ; the title; or down, and the view on its way
+        bcs .out                ; the title; or inside, and the view on its way
         lda frame
         and #3
         bne .out
         inc desc
         lda desc
+        cmp #WALK_FROM-8        ; none late: it would cross the walk
+        bcs .out
         and #15
         cmp #6
         bne .out
@@ -233,6 +248,7 @@ Lowering
 .out    rts
 .fire   ldx #$FF
         stx fheld               ; this press does nothing more
+        lda desc
         cmp #TITLE
         beq .start
         lda #DESC_END
@@ -240,8 +256,39 @@ Lowering
         rts
 .start  lda #1                  ; over the side
         sta desc
+        sta barpart             ; "fire skips" takes the level's place
         lda #SFX_SPLASH
         jmp Play
+
+; Choose: at the title the stick, left and right, sets the level, and SELECT
+; goes round them.
+        SUBROUTINE
+Choose  lda btnNew
+        and #$02                ; SELECT
+        bne .round
+        bit joyNew              ; bit 7 right, 6 left
+        bmi .harder
+        bvc .out
+        lda skill
+        beq .out
+        dec skill
+        bpl .changed            ; always
+.harder lda skill
+        cmp #HARD
+        beq .out
+.up     inc skill
+        bne .changed            ; always
+.round  lda skill
+        cmp #HARD
+        bne .up
+        lda #EASY
+        sta skill
+.changed
+        lda #1
+        sta barpart             ; write the new one
+        lda #SFX_TURN
+        jmp Play
+.out    rts
 
         SUBROUTINE
 OpenMap lda #MAP_BANK
@@ -249,7 +296,6 @@ OpenMap lda #MAP_BANK
         lda #0
         sta pend
         lda #1
-        sta mapon
         sta barpart             ; the map's air bar is out of date
         lda #SFX_TURN
         jmp Play
@@ -259,8 +305,6 @@ CloseMap
         lda back
         eor #1
         sta front
-        lda #0
-        sta mapon
         lda #1
         sta barpart
         rts
@@ -339,7 +383,8 @@ Move    cmp jpos
         lda pos
         cmp #HARP_POS
         bne .nothing
-        lda #SPEARS
+        ldx skill
+        lda SpearsT,x
         sta spears
         lda #1
         sta barpart
@@ -508,7 +553,8 @@ Shark   lda srest
         ldy #0                  ; north
 .look   lda spos
         sta t2
-        lda #SIGHT
+        ldx skill
+        lda SightT,x
         sta t3
 .ray    lda t2
         clc
@@ -571,7 +617,8 @@ HurtA   sta event
         sta stung
         lda #SFX_STING
         jsr Play
-        lda #HURT
+        ldx skill
+        lda HurtT,x
         bne SpendAir
 
         SUBROUTINE
@@ -604,7 +651,8 @@ Clock   lda state
         bne .out
         inc airtick
         lda airtick
-        cmp #150
+        ldx skill
+        cmp TimeT,x
         bcc .out
         lda #0
         sta airtick
@@ -612,7 +660,8 @@ Clock   lda state
         jsr SpendAir
         lda state
         beq .out
-        lda mapon
+        lda front
+        and #MAP_BANK
         beq .view
         jsr CloseMap
 .view   jmp Look             ; to say so
@@ -853,4 +902,9 @@ BitLo   .byte 1, 2, 4, 8
 SideTurn .byte 3, 1                     ; left, right
 Turns   .byte 2, 3, 0, 1                ; the shark's choices, read backwards: right, ahead, left, back
 KindOf  .byte 0, 1, 2, 5, 6, 7          ; the overlay of each thing (tools/views.py PICTURES)
+; what each level changes: easy, normal, hard
+HurtT   .byte 12, 20, 30                ; air a sting or a bite takes
+SpearsT .byte 3, 3, 2                   ; with the harpoon
+SightT  .byte 3, 6, 6                   ; squares the shark sees along its water
+TimeT   .byte 150, 150, 100             ; frames for each breath of air time takes
 SfxLen  .byte 9, 5, 14, 32, 30, 18, SPLASH_LEN  ; step, turn, bump, sting, salvage, spear, splash

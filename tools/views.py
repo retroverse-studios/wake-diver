@@ -647,9 +647,18 @@ MESSAGES = [
     ("M_EYES", "EYES IN THE HOLE"),
     ("M_EEL", "THE EEL IS OUT"),
     ("M_METAL", "METAL ON THE DECK"),
-    ("M_HARPOON", "A HARPOON. 3 SPEARS"),
+    ("M_HARPOON", "YOU HAVE A HARPOON"),
     ("M_HIT", "THE SPEAR STRIKES"),
+    # the title's bottom line: the level, in the order of the levels, and what
+    # takes its place on the way down. The spaces keep the word in the middle.
+    ("M_EASY", "  EASY >"),
+    ("M_NORMAL", "< NORMAL >"),
+    ("M_HARD", "< HARD  "),
+    ("M_SKIPS", "FIRE SKIPS"),
 ]
+
+
+NAMES = [name for name, _ in MESSAGES]
 
 
 # At 3 dots wide the kit's M and W look like H, so these are 5 wide. All words
@@ -827,12 +836,14 @@ def map_base():
 
 
 # ------------------------------------------------------------------ the descent
-# A boat on the surface, a line, a diver paid out down it, and the wreck. The
-# diver and the line live in one byte column, rows 16 to 55: a 40-row window of
-# a taller strip, so that moving down is only reading it from further on. Lower
-# in src/paint.inc must agree with these numbers.
+# A boat on the surface, a line, a diver paid out down it to the sea bed, and
+# the wreck. On the way down the diver and the line live in one byte column,
+# rows 24 to 55: a 32-row window of a taller strip, so that moving down is only
+# reading it from further on. Then the diver walks off into a break in the
+# wreck's hull: each pace is a ready-made picture of the three columns they
+# cross, laid on at build time. Lower in src/paint.inc must agree with these
+# numbers.
 TRAVEL = 22                     # rows the diver goes down
-DESC_END = 2 * TRAVEL + 20      # steps of 4 frames: a row every 2, then a rest
 DIVER_COL, DIVER_TOP, WINDOW = 2, 24, 32
 LINE_X = 19
 STRIP_LEN = WINDOW + TRAVEL
@@ -842,6 +853,22 @@ DIVER = [
     ["...##...", "..####..", "..####..", "...##...", "..####..", ".#.##.#.", "...##...", "...##...",
      "..#..#..", "..#..#.."],
 ]
+# Side on, walking to the right, an air tank on the back: a stride, and a step.
+WALKER = [
+    ["...###..", "..#####.", "..###.#.", "...###..", "######..", "##.##.#.", "...##...", "..####..",
+     ".##..##.", ".#....##"],
+    ["...###..", "..#####.", "..###.#.", "...###..", "######..", "##.###..", "...##...", "...##...",
+     "...##...", "...###.."],
+]
+WALK_TOP = DIVER_TOP + TRAVEL   # the row of their head on the sea bed
+WALK_ROWS = len(WALKER[0])
+DOOR_X = 40                     # the break in the hull: past here they are inside
+WALK_COLS = (DOOR_X - 8 * DIVER_COL) // 8
+PACE = 2                        # dots a pace
+WALK_PACES = (DOOR_X - 8 * DIVER_COL) // PACE + 1      # the last shows them gone
+WALK_FROM = 2 * TRAVEL + 4      # steps of 4 frames: a row every 2, a rest,
+DESC_END = WALK_FROM + 2 * WALK_PACES + 4              # a pace every 2, a rest
+SKILLS = ("M_EASY", "M_NORMAL", "M_HARD")
 
 
 def diver_row(frame, v):
@@ -878,9 +905,9 @@ def big(words, y):
 
 
 def sea_scene():
-    """All of the title's and the descent's picture that does not move. The two
-    lines of words at the bottom are both there: the colours show one or the
-    other (Colours in src/life.inc)."""
+    """All of the title's and the descent's picture that does not move, with
+    "press fire" above the bottom line. The bottom line is written as the
+    cartridge runs: the level, or "fire skips" (LineUnit in src/paint.inc)."""
     out = big("WAKE DIVER", 0)
     # the boat, its mast and flag
     for y, (x0, x1) in zip(range(17, 22), [(8, 31), (8, 31), (9, 30), (11, 28), (13, 26)]):
@@ -894,34 +921,56 @@ def sea_scene():
         if not 6 <= x <= 33:
             out.add((x, 20 + (x // 4) % 2))
     out.add((LINE_X, 22))
-    # the wreck, lying a little on its side, with a broken mast and portholes
-    out |= path((34, 52), (43, 43), (56, 42), (66, 40), (78, 37), (92, 33), (95, 38), (88, 55), (72, 58),
-                (50, 59), (34, 52))
+    # the wreck, lying a little on its side, with a broken mast, portholes and
+    # a doorway in the near end, down on the sand
+    out |= path((34, 55), (36, 50), (43, 43), (56, 42), (66, 40), (78, 37), (92, 33), (95, 38), (88, 53),
+                (72, 55), (34, 55))
+    # the doorway: past its left post they are out of sight
+    out |= path((DOOR_X, 55), (DOOR_X, 49), (DOOR_X + 2, 47), (DOOR_X + 5, 47), (DOOR_X + 7, 49),
+                (DOOR_X + 7, 55))
+    out |= segment(DOOR_X + 1, 49, DOOR_X + 1, 55)
     out |= path((58, 41), (54, 28)) | segment(49, 32, 61, 30) | path((80, 36), (84, 29), (88, 28))
     out |= segment(43, 43, 46, 38) | segment(46, 38, 55, 37) | segment(55, 37, 56, 42)
-    for x, y in ((46, 49), (56, 49), (66, 48), (76, 46), (85, 43)):
+    for x, y in ((55, 50), (65, 48), (75, 46), (84, 43)):
         out |= {(x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1)}
-    # the sea bed
-    for y in range(57, 64):
-        out.update((x, y) for x in range(96) if (x * 5 + y * 11) % (13 - (y - 57)) == 0 and not 38 <= x <= 86)
-    out |= segment(0, 61, 33, 60) | segment(88, 58, 95, 59)
-    for words, y in (("FIRE SKIPS", 65), ("PRESS FIRE", 73)):
-        out |= text_dots(words, (96 - dots_wide(words)) // 2, y)
+    # the sea bed, in the band of rows 56 to 63 and its own colour. They walk on it
+    for y in range(58, 63):
+        out.update((x, y) for x in range(96) if (x * 5 + y * 11) % (13 - (y - 57)) == 0)
+    out |= segment(0, 57, 39, 56) | segment(88, 56, 95, 57)
+    out |= text_dots("PRESS FIRE", (96 - dots_wide("PRESS FIRE")) // 2, 65)
     # the moving column is drawn from the strip
     return {(x, y) for x, y in out
             if not (8 * DIVER_COL <= x < 8 * DIVER_COL + 8 and DIVER_TOP <= y < DIVER_TOP + WINDOW)}
 
 
-def descent_dots(step, legs=None):
+def walk_dots(pace):
+    """The columns the diver crosses, at a pace from 0 to WALK_PACES - 1: the
+    picture behind, and the diver in front of it, as far as the break."""
+    left = 8 * DIVER_COL
+    out = {(x, y) for x, y in sea_scene()
+           if left <= x < left + 8 * WALK_COLS and WALK_TOP <= y < WALK_TOP + WALK_ROWS}
+    for r, row in enumerate(WALKER[pace & 1]):
+        out.update((left + PACE * pace + i, WALK_TOP + r) for i, ch in enumerate(row)
+                   if ch == "#" and left + PACE * pace + i < DOOR_X)
+    return out
+
+
+def descent_dots(step, legs=None, skill=1):
     """The picture at a step of the descent, 0 to DESC_END. Step 0 is the title,
-    where the legs (0 or 1) kick on their own time."""
+    where the legs (0 or 1) kick on their own time and the bottom line is the
+    level, 0 to 2."""
     p = min(step >> 1, TRAVEL)
     frame = (1 if step & 4 else 0) if legs is None else legs
     out = sea_scene()
     for y in range(DIVER_TOP, DIVER_TOP + WINDOW):
         b = diver_row(frame, y - DIVER_TOP + TRAVEL - p)
         out.update((8 * DIVER_COL + i, y) for i in range(8) if b & (0x80 >> i))
-    return out
+    if step >= WALK_FROM:       # off the line, which stays hanging
+        out = {(x, y) for x, y in out
+               if not (8 * DIVER_COL <= x < 8 * (DIVER_COL + WALK_COLS) and WALK_TOP <= y < WALK_TOP + WALK_ROWS)}
+        out |= walk_dots(min((step - WALK_FROM) // 2, WALK_PACES - 1))
+    line = NAMES.index("M_SKIPS" if step else SKILLS[skill])
+    return out | message_dots(line)
 
 
 # ------------------------------------------------------------------ output
@@ -1028,6 +1077,12 @@ def build(out):
     drop = screen(descent_dots(0))
     diver = len(drop)
     drop += diver_strip(0) + diver_strip(1)
+    walk = len(drop)
+    for pace in range(WALK_PACES):      # 32 bytes each: three columns, and two spare
+        d = walk_dots(pace)
+        for c in range(WALK_COLS):
+            drop += pack(d, DIVER_COL + c, WALK_TOP, WALK_TOP + WALK_ROWS - 1)
+        drop += [0] * (32 - WALK_COLS * WALK_ROWS)
 
     os.makedirs(out, exist_ok=True)
     for name, data, slices in (("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 2),
@@ -1056,6 +1111,9 @@ def build(out):
         f.write(f"HUD_LABEL = $F000 + {label}\nHUD_SPEARS = $F000 + {spears}\n")
         f.write(f"DIVER_STRIPS = $F000 + {diver}\nSTRIP_LEN = {STRIP_LEN}\nDIVER_COL = {DIVER_COL}\n")
         f.write(f"DIVER_LOW = {79 - (DIVER_TOP + WINDOW - 1)}\nDIVER_ROWS = {WINDOW}\n")
+        f.write(f"WALK_FRAMES = $F000 + {walk}\nWALK_LOW = {79 - (WALK_TOP + WALK_ROWS - 1)}\n")
+        f.write(f"WALK_ROWS = {WALK_ROWS}\nWALK_COLS = {WALK_COLS}\nWALK_FROM = {WALK_FROM}\n"
+                f"WALK_PACES = {WALK_PACES}\n")
         f.write("ColDepth\n" + byte_lines(COL_DEPTH))
         f.write("ColFirst\n" + byte_lines(COL_FIRST))
         for i, name in enumerate(("OvLo", "OvHi", "OvSl", "OvCol", "OvCols", "OvY", "OvRows")):

@@ -1,10 +1,10 @@
 """Swim the dive with the joystick in the lab kit's cycle-exact 6507, beside a
-Python model of its rules, and compare the pictures dot for dot: the title and
-the descent, then after every push the view, the bottom bar, the words and the
-map. A
-solver shows the dive can be won unhurt, with the harpoon or without, and the
-cartridge is driven along its answers. Then each piece of work's time is
-checked against what is asked for.
+Python model of its rules, and compare the pictures dot for dot: the title at
+each level, the descent and the walk into the wreck, then after every push the
+view, the bottom bar, the words and the map. A solver shows the dive can be won
+unhurt at each level, with the harpoon or without, and the cartridge is driven
+along its answers. Then each piece of work's time is checked against what is
+asked for.
 
     python3 tests/test_dive.py
 """
@@ -29,13 +29,19 @@ LAIRS = V.lairs()
 HOLD, MAP_BANK, AIR_FULL = 20, 2, 128
 TITLE = 0xFE
 DEAD, EEL_DEAD, LYING = 0xFF, 0x80, 0xFF
-SIGHT, REST, HURT = 6, 3, 20
+REST = 3
+EASY, NORMAL, HARD = 0, 1, 2
+LEVELS = ("easy", "normal", "hard")
+HURT, SPEARS, SIGHT = (12, 20, 30), (3, 3, 2), (3, 6, 6)     # by level
+AIR_TIME = (150, 150, 100)      # frames for each 1 of air that time takes, by level
+LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's bottom line
 
 
 class Dive:
     """The rules, as src/dive.inc has them."""
 
-    def __init__(self):
+    def __init__(self, skill=NORMAL):
+        self.skill = skill
         self.pos, self.facing = START, V.START_DIR
         self.jpos, self.jdir, self.jwait = V.find("J"), V.STEP[V.JELLY_DIR], 0
         self.spos, self.sdir, self.srest = LAIRS[0], V.LAIR_DIRS[0], 0
@@ -74,7 +80,7 @@ class Dive:
     def hurt(self, what, message="M_BITE"):
         self.counts[what] += 1
         self.event = message
-        self.spend(HURT)
+        self.spend(HURT[self.skill])
 
     def jelly_stings(self, what):
         self.jwait = 0
@@ -110,7 +116,7 @@ class Dive:
         way = None
         for d in (3, 2, 1, 0):          # does it see you down a straight run of its water?
             p = self.spos
-            for _ in range(SIGHT):
+            for _ in range(SIGHT[self.skill]):
                 p += V.STEP[d]
                 if SEA[p]:
                     break
@@ -202,7 +208,7 @@ class Dive:
         self.spend(1 + self.got)
         self.creatures()
         if self.spears == LYING and self.pos == HARPOON:
-            self.spears, self.event = 3, "M_HARPOON"
+            self.spears, self.event = SPEARS[self.skill], "M_HARPOON"
             self.counts["took the harpoon"] += 1
         if not self.got:
             if self.pos == CHEST:
@@ -307,9 +313,9 @@ def homeward(m):
     return TO_START[m.pos] if m.got else TO_CHEST[m.pos] + TO_START[CHEST]
 
 
-def solve(banned=()):
+def solve(banned=(), skill=NORMAL):
     """The fewest pushes that win unhurt. -> the pushes, the dive."""
-    return search(Dive(), lambda m: m.state == 2, homeward, banned)
+    return search(Dive(skill), lambda m: m.state == 2, homeward, banned)
 
 
 def drifting(lab):
@@ -331,7 +337,7 @@ def drifting(lab):
 
 
 PIECES = ["DropUnit", "Show", "BaseUnit", "CellUnit", "ViewUnit", "ObjUnit", "BarUnit", "WordUnit", "Flip"]
-TIMED = {name: 8 for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "Lower"]}
+TIMED = {name: 8 for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "Lower", "LineUnit"]}
 TIMED["Drift"] = 9              # name: its slice
 TIMED["NewView"] = 0
 LOOK_TICKS = 48                 # the second spell of a frame has 52
@@ -354,6 +360,8 @@ class Rig:
         self.model = None
         self.tick = 0
         self.dives = []
+        self.skill = NORMAL
+        self.hidden = 0             # frames the bottom line has been black
 
     def watch(self):
         """Time every piece of work, from its first instruction to its return."""
@@ -381,14 +389,12 @@ class Rig:
             self.model.tick()
         self.tick = t
 
-    def fresh(self):
-        if self.model:
-            self.dives.append(self.model)
-        self.model, self.tick = Dive(), self.z("airtick")
+    def mapon(self):
+        return self.z("front") == MAP_BANK
 
     def settle(self, **inputs):
         n = 0
-        while self.z("unit") != 0xFF or self.z("barpart") or (self.z("mark") and not self.z("mapon")):
+        while self.z("unit") != 0xFF or self.z("barpart") or (self.z("mark") and not self.mapon()):
             self.frame(**inputs)
             n += 1
             if n > 90:
@@ -403,7 +409,8 @@ class Rig:
         m = self.model
         return {"pos": m.pos, "facing": m.facing, "jpos": m.jpos, "jdir": m.jdir & 255, "jwait": m.jwait,
                 "spos": m.spos, "sdir": m.sdir, "srest": m.srest, "eel": m.eel, "spears": m.spears,
-                "state": m.state, "got": m.got, "air": m.air, "desc": 0, "msg": NAMES.index(m.msg), "red": m.red}
+                "state": m.state, "got": m.got, "air": m.air, "desc": 0, "msg": NAMES.index(m.msg), "red": m.red,
+                "skill": m.skill}
 
     def check(self, what):
         self.settle()
@@ -435,22 +442,24 @@ class Rig:
         return frames
 
     def words(self, what, title):
-        """Of the two lines at the bottom, the descent shows the upper, "fire
-        skips", and the title the lower, "press fire", blinking: the other is
-        black."""
+        """The title blinks "press fire" over the level, in the level's colour.
+        The descent shows "fire skips" under a black line. The bottom line is
+        black while it is written, and no longer."""
         upper, lower = self.z("zc", 8), self.z("zc", 9)
-        if title and not (lower in (0x0E, 0x06) and upper == 0) or not title and not (lower == 0 and upper):
-            self.wrong.append((what, "the wrong line of words", upper, lower, []))
+        want = LEVEL_COL[self.skill] if title else SKIPS_COL
+        self.hidden = 0 if lower else self.hidden + 1
+        if not (upper in (0x0E, 0x06) if title else upper == 0) or lower not in (want, 0) or self.hidden > 4:
+            self.wrong.append((what, "the lines of words", upper, lower, [self.hidden]))
         if title:
-            self.blinks.add(lower)
+            self.blinks.add(upper)
 
     def title_check(self, what):
         """Compare the title on screen: the diver at the top, legs kicking."""
         legs = 1 if self.z("frame") & 32 else 0
         got = self.lab.picture(bank=self.z("front")) ^ drifting(self.lab)
         self.words(what, title=True)
-        want = V.descent_dots(0, legs)
-        if got != want:
+        want = V.descent_dots(0, legs, self.skill)
+        if got != want or self.z("skill") != self.skill:
             self.wrong.append((what, "the title", len(got - want), len(want - got), sorted(got ^ want)[:6]))
         self.drops += 1
         return legs
@@ -466,14 +475,27 @@ class Rig:
         self.title()
 
     def title(self):
-        """Wait for the title to be up."""
+        """Wait for the title to be up, its level written."""
         n = 0
-        while self.z("desc") != TITLE:
+        while self.z("desc") != TITLE or self.z("barpart"):
             self.frame()
             n += 1
             if n > 90:
                 raise SystemExit("no title")
         self.frame()
+        self.frame()
+        self.hidden = 0
+
+    def choose(self, level):
+        """At the title, push the stick until the level is this one."""
+        while self.skill != level:
+            step = 1 if level > self.skill else -1
+            for _ in range(3):
+                self.frame(stick="R" if step > 0 else "L")
+            for _ in range(9):
+                self.frame()
+            self.skill += step
+        self.title_check(f"the title at {LEVELS[level]}")
 
     def fire(self):
         for _ in range(3):
@@ -488,7 +510,7 @@ class Rig:
             n += 1
             if n > 700:
                 raise SystemExit("the descent never ended")
-        self.model, self.tick = Dive(), self.z("airtick")
+        self.model, self.tick = Dive(self.skill), self.z("airtick")
         self.frame()
         return n
 
@@ -501,18 +523,24 @@ class Rig:
         self.check("a new dive")
 
     def watch_descent(self, what, stick="", fire_after=None):
-        """From the title: press fire and sit through the descent, comparing
-        every frame of it. fire_after: press fire again after this many frames.
+        """From the title: press fire and sit through the descent and the walk,
+        comparing every frame of them. fire_after: press fire again after this many frames.
         -> frames to the first view, and the steps seen."""
         n, steps, wrong = 0, set(), 0
+        bubble, still = None, 0
         while self.z("desc") or self.z("unit") != 0xFF:
             fire = n < 3 or (fire_after is not None and fire_after <= n < fire_after + 3)
-            self.frame(stick=stick if n % 8 < 4 else "", fire=fire)
+            self.frame(stick=stick if n >= 8 and n % 8 < 4 else "", fire=fire)
             n += 1
             d = self.z("desc")
             if 0 < d < V.DESC_END and (fire_after is None or n <= fire_after):
                 got = self.lab.picture(bank=self.z("front")) ^ drifting(self.lab)
                 want = V.descent_dots(d)
+                if self.z("barpart"):       # "fire skips" is part written: leave its rows
+                    got = {dot for dot in got if dot[1] < 72}
+                    want = {dot for dot in want if dot[1] < 72}
+                    if d > 3:
+                        self.wrong.append((what, "the bottom line is late", d, 0, []))
                 if got != want:
                     wrong += 1
                     if wrong < 3:
@@ -520,12 +548,18 @@ class Rig:
                                            sorted(got ^ want)[:6]))
                 self.drops += 1
                 steps.add(d)
-                self.words(f"{what}, step {d}", title=False)
-                if self.z("air") != AIR_FULL or self.z("pos") != START or self.z("mapon"):
+                row = self.z("pb", 1)       # the one beside the line: it must not hang there
+                still = still + 1 if row == bubble and row & 0x80 else 0
+                bubble = row
+                if still == 24:
+                    self.wrong.append((what, "a bubble has stopped", d, row & 0x7F, []))
+                if d > 3:
+                    self.words(f"{what}, step {d}", title=False)
+                if self.z("air") != AIR_FULL or self.z("pos") != START or self.mapon() or self.z("skill") != self.skill:
                     self.wrong.append((what, "something happened on the way down", self.z("air"), self.z("pos"), []))
             if n > 700:
                 raise SystemExit("the descent never ended")
-        self.model, self.tick = Dive(), self.z("airtick")
+        self.model, self.tick = Dive(self.skill), self.z("airtick")
         self.frame()
         return n, steps
 
@@ -537,15 +571,15 @@ class Rig:
             self.frame(fire=True, stick=stick if i % 8 < 4 else "")
         while self.z("barpart"):
             self.frame(fire=True)
-        if not self.z("mapon") or self.z("front") != MAP_BANK:
-            self.wrong.append((what, "the map did not open", self.z("mapon"), self.z("front"), []))
+        if not self.mapon():
+            self.wrong.append((what, "the map did not open", self.z("front"), 0, []))
         marked = self.z("mark")
         self.marks.add(marked)
         self.charts += 1
         self.differ(what + ": the map", self.lab.picture(bank=MAP_BANK), self.model.chart(marked), self.state())
         self.frame()
         self.frame()
-        if self.z("mapon"):
+        if self.mapon():
             self.wrong.append((what, "the map did not close", 1, 0, []))
         self.check(what + ": the view after the map")
 
@@ -570,6 +604,58 @@ def drive(rig, way, what, charts=0):
         rig.check(f"{what} push {n} {k}")
         if charts and n % charts == charts - 1:
             rig.chart(f"after {what} push {n}", linger=n % 37)
+
+
+def hunt(rig, q, prey, pushes, armed):
+    """Go after a creature, waiting in its path now and then, armed or not."""
+    rig.restart()
+    for n in range(pushes):
+        m = rig.model
+        if m.state:
+            rig.restart(fire=True)
+            continue
+        at = m.jpos if prey == "jelly" else EEL if prey == "eel" else m.spos
+        if (prey == "shark" and m.srest == DEAD) or (prey == "eel" and m.eel == EEL_DEAD):
+            rig.restart()
+            continue
+        near = distances(at).get(m.pos, 99) <= (1 if prey != "shark" else 3)
+        if armed and m.spears == LYING:
+            k = route(m, HARPOON)
+        elif armed and m.aim() and q.random() < 0.5:
+            k = "W"
+        elif near and q.random() < 0.5:
+            k = "W" if prey != "eel" or q.random() < 0.5 else route(m, at)
+        else:
+            k = route(m, at) if q.random() < 0.85 else q.choice("ULRDW")
+        rig.redraws.append(rig.push(k))
+        rig.check(f"{LEVELS[rig.skill]}, hunting the {prey}, push {n} {k}")
+        m = rig.model
+        if m.pos == m.jpos or (m.pos == m.spos and m.srest != DEAD):
+            rig.wrong.append((f"hunting the {prey}, push {n}", "sharing a square with a creature", 0, 0, []))
+
+
+def armed(rig, results):
+    """Fetch the harpoon, spear the shark, spear the eel, and go home."""
+    legs, m = [], Dive(rig.skill)
+    for name, want, left in (
+            ("the harpoon", lambda s: s.spears == SPEARS[s.skill], lambda s: distances(HARPOON)[s.pos]),
+            ("the shark speared", lambda s: s.srest == DEAD, lambda s: 0),
+            ("the eel speared", lambda s: s.eel == EEL_DEAD, lambda s: 0),
+            ("home", lambda s: s.state == 2, homeward)):
+        path, m = search(m, want, left)
+        if path is None:
+            results.append((False, f"{LEVELS[rig.skill]}: no unhurt way to {name}"))
+            return
+        legs.append(path)
+    rig.restart()
+    for n, path in enumerate(legs):
+        drive(rig, path, f"{LEVELS[rig.skill]}, armed leg {n}", charts=9)
+    c = rig.model.counts
+    spare = SPEARS[rig.skill] - 2
+    results.append((rig.z("state") == 2 and rig.z("srest") == DEAD and rig.z("eel") == EEL_DEAD
+                    and rig.z("spears") == spare and c["speared the shark"] == 1 and c["speared the eel"] == 1,
+                    f"{LEVELS[rig.skill]}: armed, it spears the shark and the eel and gets home, in "
+                    f"{sum(map(len, legs))} pushes, with {spare} spears left"))
 
 
 def longest_look():
@@ -639,12 +725,33 @@ def main():
                     "the title waits for fire, with the cartridge's RAM scrambled, the diver's legs kick and "
                     "\"press fire\" blinks"))
 
-    # fire starts down: all of it, with the stick pushed at it
-    n, steps = rig.watch_descent("the first descent", stick="U")
+    # the stick and SELECT set the level, and only that
+    chosen, before = True, len(rig.wrong)
+    for how, level in ((dict(stick="R"), HARD), (dict(stick="R"), HARD), (dict(stick="L"), NORMAL),
+                       (dict(stick="L"), EASY), (dict(stick="L"), EASY), (dict(select=True), NORMAL),
+                       (dict(select=True), HARD), (dict(select=True), EASY), (dict(stick="D"), EASY),
+                       (dict(select=True), NORMAL), (dict(select=True), HARD)):
+        for _ in range(3):
+            rig.frame(**how)
+        for _ in range(9):
+            rig.frame()
+        rig.skill = level
+        for n in range(40):
+            rig.title_check(f"the level after {how}, frame {n}")
+            rig.frame()
+        chosen &= rig.z("skill") == level and rig.z("desc") == TITLE
+    rig.begin()                         # RESET keeps it
+    rig.title_check("the level after a RESET")
+    rig.choose(NORMAL)
+    results.append((chosen and len(rig.wrong) == before,
+                    "at the title the stick and SELECT set the level, shown under \"press fire\", and RESET keeps it"))
+
+    # fire starts down: all of it, and the walk, with the stick pushed at it
+    n, steps = rig.watch_descent("the first descent", stick="R")
     rig.check("the first view")
     results.append((steps == set(range(1, V.DESC_END)),
-                    f"fire plays every one of the descent's {V.DESC_END - 1} steps and the view follows "
-                    f"{n / 60:.1f} seconds later"))
+                    f"fire plays every one of the {V.DESC_END - 1} steps of the descent and the walk into the wreck, "
+                    f"and the view follows {n / 60:.1f} seconds later"))
     rig.chart("the map at the start", linger=5)
 
     # fire again cuts it short, part way and at once
@@ -653,12 +760,17 @@ def main():
     rig.check("the view after a skip")
     quick = n - 90
     rig.begin()
+    at = 4 * V.WALK_FROM + 30
+    n, steps = rig.watch_descent("a skipped walk", fire_after=at)
+    rig.check("the view after a skip on the walk")
+    walking, mid = n - at, max(steps)
+    rig.begin()
     rig.fire()
     rig.fire()
     early = rig.land()
     rig.check("the view after fire twice")
-    results.append((quick < 45 and early < 90 and not rig.z("mapon"),
-                    f"fire again cuts the descent short: frames to the view {quick} part way, "
+    results.append((quick < 45 and V.WALK_FROM < mid < V.DESC_END and walking < 45 and early < 90 and not rig.mapon(),
+                    f"fire again cuts it short: frames to the view {quick} on the way down, {walking} on the walk, "
                     f"{early + 8} from the first of two quick presses"))
 
     # fire held from the title goes all the way down, and neither waits nor opens the map
@@ -672,8 +784,8 @@ def main():
     for _ in range(100):            # past a hold, and short of the clock's first tick
         rig.frame(fire=True)
     # a step every fourth frame, the first up to 3 frames early
-    held = not rig.z("mapon") and rig.z("air") == AIR_FULL and n >= 4 * (V.DESC_END - 2)
-    rig.model, rig.tick = Dive(), rig.z("airtick")
+    held = not rig.mapon() and rig.z("air") == AIR_FULL and n >= 4 * (V.DESC_END - 2)
+    rig.model, rig.tick = Dive(rig.skill), rig.z("airtick")
     rig.frame()
     rig.check("fire held from the title")
     results.append((held, "fire held from the title goes all the way down, and neither waits nor opens the map"))
@@ -705,26 +817,7 @@ def main():
     bare, _ = solve(banned={HARPOON})
     results.append((bare is not None, f"and it can be won leaving the harpoon where it lies, in {len(bare or '')}"))
 
-    # fetch the harpoon, spear the shark, spear the eel, and go home
-    legs, m = [], Dive()
-    for name, want, left in (
-            ("the harpoon", lambda s: s.spears == 3, lambda s: distances(HARPOON)[s.pos]),
-            ("the shark speared", lambda s: s.srest == DEAD, lambda s: 0),
-            ("the eel speared", lambda s: s.eel == EEL_DEAD, lambda s: 0),
-            ("home", lambda s: s.state == 2, homeward)):
-        path, m = search(m, want, left)
-        if path is None:
-            results.append((False, f"no unhurt way to {name}"))
-            break
-        legs.append(path)
-    else:
-        rig.restart()
-        for n, path in enumerate(legs):
-            drive(rig, path, f"armed leg {n}", charts=9)
-        c = rig.model.counts
-        results.append((rig.z("state") == 2 and rig.z("srest") == DEAD and rig.z("eel") == EEL_DEAD
-                        and rig.z("spears") == 1 and c["speared the shark"] == 1 and c["speared the eel"] == 1,
-                        f"armed, it spears the shark and the eel and gets home, in {sum(map(len, legs))} pushes"))
+    armed(rig, results)
 
     # the stick does nothing while the map is up
     rig.restart()
@@ -745,35 +838,40 @@ def main():
             rig.chart(f"after swim push {n}", linger=q.randrange(50))
 
     # go after each creature, waiting in its path now and then, armed or not
-    for prey, pushes, armed in (("jelly", 150, False), ("eel", 150, False), ("shark", 250, False),
+    for prey, pushes, spear in (("jelly", 150, False), ("eel", 150, False), ("shark", 250, False),
                                 ("eel", 150, True), ("shark", 350, True)):
+        hunt(rig, q, prey, pushes, spear)
+
+    # the easy and the hard dive: won, armed, and the creatures met
+    for level in (EASY, HARD):
+        rig.begin()
+        rig.choose(level)
+        way, end = solve(skill=level)
+        bare, _ = solve(banned={HARPOON}, skill=level)
         rig.restart()
-        for n in range(pushes):
-            m = rig.model
-            if m.state:
-                rig.restart(fire=True)
-                continue
-            at = m.jpos if prey == "jelly" else EEL if prey == "eel" else m.spos
-            if prey == "shark" and m.srest == DEAD:
-                rig.restart()
-                continue
-            if prey == "eel" and m.eel == EEL_DEAD:
-                rig.restart()
-                continue
-            near = distances(at).get(m.pos, 99) <= (1 if prey != "shark" else 3)
-            if armed and m.spears == LYING:
-                k = route(m, HARPOON)
-            elif armed and m.aim() and q.random() < 0.5:
-                k = "W"
-            elif near and q.random() < 0.5:
-                k = "W" if prey != "eel" or q.random() < 0.5 else route(m, at)
-            else:
-                k = route(m, at) if q.random() < 0.85 else q.choice("ULRDW")
-            rig.redraws.append(rig.push(k))
-            rig.check(f"hunting the {prey}, push {n} {k}")
-            m = rig.model
-            if m.pos == m.jpos or (m.pos == m.spos and m.srest != DEAD):
-                rig.wrong.append((f"hunting the {prey}, push {n}", "sharing a square with a creature", 0, 0, []))
+        drive(rig, way or "", f"{LEVELS[level]} solver", charts=9)
+        results.append((way is not None and bare is not None and rig.z("state") == 2 and not rig.model.hurts,
+                        f"{LEVELS[level]}: won unhurt in {len(way or '')} pushes with {end.air if end else 0} air "
+                        f"to spare, and in {len(bare or '')} leaving the harpoon"))
+        armed(rig, results)
+        rig.restart()                   # left alone, the air goes at the level's pace
+        ticks, n, last, gaps = 0, 0, rig.z("airtick"), set()
+        while ticks < 4:
+            rig.frame()
+            n += 1
+            t = rig.z("airtick")
+            if t < last:
+                if ticks:
+                    gaps.add(n)
+                ticks, n = ticks + 1, 0
+            last = t
+        results.append((gaps == {AIR_TIME[level]} and rig.z("air") == AIR_FULL - 4,
+                        f"{LEVELS[level]}: left alone, the air goes 1 every {sorted(gaps)} frames"))
+        for prey, pushes, spear in (("jelly", 60, False), ("eel", 80, True), ("shark", 150, False),
+                                    ("shark", 150, True)):
+            hunt(rig, q, prey, pushes, spear)
+    rig.begin()
+    rig.choose(NORMAL)
 
     # RESET with the map up
     rig.restart()
@@ -801,10 +899,10 @@ def main():
     opened = False
     for _ in range((AIR_FULL + 1) * 150 + 90):
         rig.frame(fire=True)
-        opened |= bool(rig.z("mapon"))
+        opened |= rig.mapon()
     rig.frame()
     rig.check("left at the map until the air is gone")
-    results.append((opened and rig.model.state == 1 and not rig.z("mapon"),
+    results.append((opened and rig.model.state == 1 and not rig.mapon(),
                     "left at the map, the air runs out and the map closes"))
     rig.begin(fire=True)
     results.append((rig.z("desc") == TITLE, "fire after a dive ends goes back to the title"))
@@ -829,7 +927,7 @@ def main():
     asked = {name: rom[table + i] for i, name in enumerate(PIECES)}
     asked.update({"Drift": 34, "MapBlink": 34, "MarkXor": sym.get("MARK_TICKS", 34),
                   "BarPart": sym.get("BAR_TICKS", 32), "Lower": sym.get("LOWER_TICKS", 24),
-                  "NewView": LOOK_TICKS})
+                  "LineUnit": sym.get("LINE_TICKS", 30), "NewView": LOOK_TICKS})
     short = [(k, -(-c // 64) + 2, asked[k]) for k, c in rig.longest.items() if -(-c // 64) + 2 > asked[k]]
     missing = sorted(set(TIMED) - set(rig.longest))
     worst = max(rig.longest.items(), key=lambda kv: kv[1])

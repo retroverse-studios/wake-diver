@@ -1,6 +1,6 @@
 ; The dive's variables.
 zc      ds 10                   ; the colour of each zone of rows
-front   ds 1                    ; the RAM bank on screen: a view, or the map
+front   ds 1                    ; the RAM bank on screen: a view, 0 or 1, or MAP_BANK while the map is up
 back    ds 1                    ; the view being drawn, 0 or 1
 dbank   ds 1                    ; where WkCopy writes
 ; arguments of the routines in the fixed slice
@@ -33,19 +33,20 @@ FRESH
 state   ds 1                    ; 0 diving, 1 out of air, 2 got home
 got     ds 1                    ; 1 once the salvage is aboard
 airtick ds 1
-barpart ds 1                    ; 0, or 1 + the next part of the bar to redraw on screen
+barpart ds 1                    ; 0, or 1 + the next part of the bar to redraw on screen. At the
+                                ; title and on the way down: of the bottom line to write
 stung   ds 1                    ; frames of red left
 pend    ds 1                    ; pushes waiting for the drawing to end; bit 0 a wait
 msg     ds 1                    ; the message and the danger of the view on screen
 red     ds 1
 sfx     ds 1
 stime   ds 1
-mapon   ds 1                    ; the map is on screen
 mark    ds 1                    ; your mark is on the map's picture
 eel     ds 1                    ; 0 quiet, 1 eyes, 2 out, or EEL_DEAD
 srest   ds 1                    ; turns the shark has still to rest, or DEAD
 FRESHEND
 fheld   ds 1                    ; frames fire has been down; $FF, ignore until let go
+skill   ds 1                    ; EASY, NORMAL or HARD. A new dive keeps it
 ; the view being drawn
 unit    ds 1                    ; the next piece of drawing, $FF none
 vfront  ds 1                    ; the wall ahead: 0 to 3 squares, 4 open water

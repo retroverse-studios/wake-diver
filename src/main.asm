@@ -1,5 +1,5 @@
-; Wake Diver, a play test. Go down a line from a boat, swim a flooded maze to a
-; chest and bring it back up the ladder you came down: shaded walls, a colour
+; Wake Diver, a play test. Go down a line from a boat, walk into the wreck,
+; swim its flooded maze to a chest and bring it back up the ladder you came down: shaded walls, a colour
 ; for every row, silt, bubbles, breathing, a jellyfish and an eel to time, a
 ; shark to flee or spear, waiting, and a map of where you have been. It is not
 ; yet the game's design.
@@ -31,10 +31,10 @@ AIR_LOW         = 32
 GONE            = $7F           ; a bubble that is not there
 BAR_PARTS       = 5             ; four of the bar, and the spears
 SPECKS          = 5             ; of silt
-HURT            = 20            ; air a sting or a bite takes
-SPEARS          = 3             ; with the harpoon
+EASY            = 0             ; the levels, chosen at the title. What each changes
+NORMAL          = 1             ; is in tables with the rules (src/dive.inc)
+HARD            = 2
 LYING           = $FF           ; spears: the harpoon is still on the deck
-SIGHT           = 6             ; squares the shark sees along its water
 REST            = 3             ; turns the shark lies still in its lair after a bite
 DEAD            = $FF           ; srest: speared
 EEL_DEAD        = $80           ; eel: speared. Otherwise 0 quiet, 1 eyes, 2 out
