@@ -10,10 +10,11 @@ them for each step. Creatures and treasure are laid over the strips with a
 mask. The bottom 16 rows are the air bar and one line of words.
 
 Also drawn here: the map screens, one for each deck, as they are before
-anywhere has been swum, and the descent from the boat.
+anywhere has been swum, the descent from the boat, and the ship cut open with
+the diver on the ladder, for a climb.
 
-Writes views.bin, over.bin and hud.bin (2 slices each), map.bin, map2.bin and
-drop.bin (1 slice each), coretab.inc (the maze and the rules' numbers) and
+Writes views.bin, over.bin and hud.bin (2 slices each), map.bin, map2.bin,
+drop.bin and cut.bin (1 slice each), coretab.inc (the maze and the rules' numbers) and
 painttab.inc (the drawing's tables). The test imports this module and compares
 the cartridge's pictures with scene(), bar_dots(), message_dots(), the map's
 and the descent's, dot for dot.
@@ -1057,6 +1058,72 @@ def descent_dots(step, legs=None, skill=1):
     return out | message_dots(line)
 
 
+# ------------------------------------------------------------------ the climb
+# Swimming onto the ladder shows the ship cut open from the side: the main
+# deck above, the hold below, the ladder through the deck between, and your
+# diver climbing it. The diver keeps to one byte column, CUT_COL: each place
+# on the way is a ready-made window of 16 rows of it, with the ladder behind
+# them, laid on as they move. Climber in src/paint.inc must agree with these.
+CUT_COL = 5                     # the diver's column, dots 40 to 47; the rungs cross it
+CUT_TOP = 18                    # the diver's top row, standing on the main deck (feet on row 27)
+CUT_TRAVEL = 35                 # places, a row apart, down to the hold's floor
+CUT_WAIT = 8                    # frames still at each end
+CLIMB = CUT_WAIT + CUT_TRAVEL + CUT_WAIT
+DECK_ROW = 28                   # the deck between: rows 28 to 31. The hold is below it
+RAILS = (38, 39, 48, 49)
+
+
+def cut_scene():
+    """The cutaway, rows 0 to 63, without the diver."""
+    out = segment(0, 0, 86, 0) | segment(0, 0, 0, 63) | segment(86, 0, 95, 31) | segment(95, 32, 86, 63)
+    out |= segment(0, 63, 86, 63)
+    gap = range(34, 54)                 # the hatch the ladder goes through
+    for x in range(1, 92):
+        if x in gap or x > 86 + (31 - abs(31 - DECK_ROW)) * 9 // 31:
+            continue
+        out |= {(x, DECK_ROW), (x, DECK_ROW + 3)}
+        if x % 2:
+            out |= {(x, DECK_ROW + 1)}
+        else:
+            out |= {(x, DECK_ROW + 2)}
+    for x in range(1, 87):              # silt on the hold's floor
+        if (x * 7) % 5 == 0:
+            out.add((x, 62))
+    for x in RAILS:
+        out |= segment(x, 14, x, 61)
+    for y in range(16, 62, 6):
+        out |= segment(RAILS[1] + 1, y, RAILS[2] - 1, y)
+    out |= text_dots("MAIN DECK", 4, 5) | text_dots("THE HOLD", 4, 37)
+    return out
+
+
+def cut_diver(place):
+    """The diver's dots at a place, 0 on the main deck to CUT_TRAVEL - 1 on the
+    hold's floor, legs changing every fourth row."""
+    pic, top = DIVER[(place >> 2) & 1], CUT_TOP + place
+    return {(8 * CUT_COL + i, top + r) for r, row in enumerate(pic) for i, ch in enumerate(row) if ch == "#"}
+
+
+def cut_dots(place):
+    """The cutaway with the diver at a place: in their rows they hide the ladder."""
+    top = CUT_TOP + place
+    rows = range(top, top + len(DIVER[0]))
+    under = {(x, y) for x, y in cut_scene() if not (8 * CUT_COL <= x < 8 * CUT_COL + 8 and y in rows)}
+    return under | cut_diver(place)
+
+
+def cut_window(place):
+    """Rows CUT_TOP + place - 4 to + 11 of the diver's column, bottom first."""
+    top = CUT_TOP + place
+    return pack(cut_dots(place), CUT_COL, top - 4, top + 11)
+
+
+def climb_place(step, down):
+    """Where the diver is on step 0 to CLIMB - 1 of a climb."""
+    p = min(max(step - CUT_WAIT, 0), CUT_TRAVEL - 1)
+    return p if down else CUT_TRAVEL - 1 - p
+
+
 # ------------------------------------------------------------------ output
 def padded(data, slices, name):
     if len(data) > slices * SLICE:
@@ -1176,9 +1243,15 @@ def build(out):
         drop += [0] * (32 - WALK_COLS * WALK_ROWS)
 
     os.makedirs(out, exist_ok=True)
+    cut = screen(cut_scene())
+    windows = len(cut)
+    for place in range(CUT_TRAVEL):
+        cut += cut_window(place)
+    assert CUT_TOP - 4 >= 0 and CUT_TOP + CUT_TRAVEL - 1 + 11 <= 63
+
     for name, data, slices in (("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 2),
                                ("map.bin", screen(map_base(0)), 1), ("map2.bin", screen(map_base(1)), 1),
-                               ("drop.bin", drop, 1)):
+                               ("drop.bin", drop, 1), ("cut.bin", cut, 1)):
         with open(os.path.join(out, name), "wb") as f:
             f.write(padded(data, slices, name))
 
@@ -1207,6 +1280,8 @@ def build(out):
         f.write(f"WALK_FRAMES = $F000 + {walk}\nWALK_LOW = {79 - (WALK_TOP + WALK_ROWS - 1)}\n")
         f.write(f"WALK_ROWS = {WALK_ROWS}\nWALK_COLS = {WALK_COLS}\nWALK_FROM = {WALK_FROM}\n"
                 f"WALK_PACES = {WALK_PACES}\n")
+        f.write(f"CUT_WINDOWS = $F000 + {windows}\nCUT_COL = {CUT_COL}\nCUT_TOP = {CUT_TOP}\n"
+                f"CUT_TRAVEL = {CUT_TRAVEL}\nCUT_WAIT = {CUT_WAIT}\nCLIMB = {CLIMB}\n")
         f.write("ColDepth\n" + byte_lines(COL_DEPTH))
         f.write("ColFirst\n" + byte_lines(COL_FIRST))
         for i, name in enumerate(("OvLo", "OvHi", "OvSl", "OvCol", "OvCols", "OvY", "OvRows")):

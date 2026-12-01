@@ -93,6 +93,8 @@ def capture(script, want, fixed=None, map_after=None, turns=None):
         taps += ["--tap", f"{name}@{t}"]
         at.append(t + 28)
         t += GAP
+        if said[i] in ("M_INTO", "M_ONTO"):     # the climb is shown before the next push counts
+            t += T.V.CLIMB
         if map_after and said[i] == map_after and "map" not in shots:
             taps += ["--tap", f"fire@{t}-{t + MAP_HOLD}"]
             shots["map"] = t + MAP_HOLD - 10

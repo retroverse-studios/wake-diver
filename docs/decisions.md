@@ -51,8 +51,8 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 - The Kittiwake has two decks, the main deck and the hold, each 16 squares by 8. One ladder joins them. Swimming onto it climbs it, as a turn.
 - A ladder down is a dark opening in the deck with the ladder's rails standing out of it. A ladder up rises to the ceiling, as the hatch does. The words say "A LADDER DOWN" or "A LADDER UP".
-- Climbing says "DOWN INTO THE HOLD" or "UP TO THE MAIN DECK". Dark bands pass over the view for two thirds of a second, up it on the way down and down it on the way up, as rungs would, and the notes fall or rise.
-- The hold is a deeper blue than the main deck, with no band of light from above.
+- Swimming onto the ladder climbs it; there is nothing to press. The climb shows the ship cut open from the side, the decks named, and the diver going down or up the ladder for about a second, with notes that fall or rise and "DOWN INTO THE HOLD" or "UP TO THE MAIN DECK". Then the view of the new deck. Michael found the first try, dark bands passing over the view, too easy to miss.
+- The hold is a murky green, the main deck blue, with no band of light from above.
 - Each deck has its own map, with its name under it. Both show the ladder from the start, and the main deck's the hatch.
 - Nothing is heard through the deck.
 

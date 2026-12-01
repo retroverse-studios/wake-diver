@@ -59,7 +59,7 @@ A step, a wait and a shot are turns. Turning round is not, and creatures move on
 | Shark | Circles the far part of the hold. Comes for you when you are in line with it | Get out of the line, get out of its water, or spear it |
 
 - A step costs 1 of the 255 air, or 2 with the chest. Air also goes with time, with the map open too.
-- Swimming onto the ladder climbs it, to the other deck. Dark bands pass over the view the way you went, and the hold is a darker blue.
+- Swimming onto the ladder climbs it, to the other deck. The ship is shown cut open with the diver climbing, and the hold is a murky green.
 - Swimming into any of them hurts, and so does being where one is going.
 - Spears fly three squares, and the hull and the jellyfish stop them.
 - Each deck has its own map. It shows the ladder, and only the squares you have been in. Your arrow blinks.
@@ -94,14 +94,14 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | What | Result |
 | --- | --- |
 | The descent and the walk | 5.1 seconds from pressing fire to the first view |
-| A turn, from push to new picture | 11 to 13 frames, up to about a quarter of a second. The old view stays up until then |
-| Looking round, at its longest | 44.9 of the 52 timer ticks its spell has, over 15,432 placings |
+| A turn, from push to new picture | 11 to 14 frames, up to about a quarter of a second. The old view stays up until then. A climb shows for 51 frames more |
+| Looking round, at its longest | 44.7 of the 52 timer ticks its spell has, over 15,432 placings |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
-| Pictures against the Python model | 2,072 of the title and the descent, 3,334 views and 104 maps of both decks matched, dot for dot |
+| Pictures against the Python model | 2,072 of the title and the descent, 3,334 views, 104 maps of both decks and 1,950 frames of climbs matched, dot for dot |
 | Winning unhurt | A solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare, and the harpoon is not needed. On Hard the air also goes faster with time, so a slow player feels it |
-| Climbing | The dark bands go up the view on the way down and down it on the way up |
-| Space left | 220, 371 and 1,058 bytes in the three code slices, 56 in the fixed slice. Slice 13 holds the hold's map; slice 14 is empty |
+| Climbing | The cutaway and the diver at each of 35 places on the ladder match the model, down and up |
+| Space left | 186, 209 and 1,062 bytes in the three code slices, 56 in the fixed slice. Slice 13 holds the hold's map and slice 14 the climb: no slice is empty now |
 
 The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
 

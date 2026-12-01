@@ -61,7 +61,16 @@ Colours lda stung
         lda front
         and #MAP_BANK
         bne .chart
-        lda red
+        lda climb               ; the ship cut open: the main deck above, the hold below
+        beq .view
+        cmp #$FF
+        beq .view
+.cut    lda CutCol,x
+        sta zc,x
+        dex
+        bpl .cut
+        jmp .bar
+.view   lda red
         ora stung
         bne .red
         bit pos
@@ -79,31 +88,11 @@ Colours lda stung
         tax
         inc zc,x
         inc zc,x
-        jmp .climb
-.hold   lda Hold,x              ; the hold is darker, and no light comes down
+        jmp .bar
+.hold   lda Hold,x              ; the hold is murky green, and no light comes down
         sta zc,x
         dex
         bpl .hold
-; A climb: dark bands pass over the view, up it when you go down the ladder
-; and down it when you go up, as the rungs would.
-.climb  lda climb
-        beq .bar
-        dec climb
-        lsr
-        lsr
-        bit pos
-        bpl .q
-        eor #$FF                ; the other way
-.q      sta t1
-        ldx #7
-.band   txa
-        clc
-        adc t1
-        and #3
-        bne .clear
-        sta zc,x
-.clear  dex
-        bpl .band
         jmp .bar
 .chart  lda #CHART_COL
 .c      sta zc,x
@@ -509,7 +498,8 @@ Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
 LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
 
 Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom
-Hold    .byte $96,$94,$94,$86,$84,$84,$84,$84
+Hold    .byte $BA,$B8,$B6,$B6,$B4,$B4,$B4,$B4
+CutCol  .byte $AE,$AA,$9A,$98,$BC,$B8,$B6,$B4   ; the main deck in its blue, the hold in its green
 Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42
 
 ; in, held, out, rest: calm, then quick

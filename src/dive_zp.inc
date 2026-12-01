@@ -48,7 +48,7 @@ stime   ds 1
 mark    ds 1                    ; your mark is on the map's picture
 eel     ds 1                    ; 0 quiet, 1 eyes, 2 out, or EEL_DEAD
 srest   ds 1                    ; turns the shark has still to rest, or DEAD
-climb   ds 1                    ; frames of a climb still to show, 0 none
+climb   ds 1                    ; a climb: $FF to be shown, then frames of it still to show, 0 none
 FRESHEND
 fheld   ds 1                    ; frames fire has been down; $FF, ignore until let go
 skill   ds 1                    ; EASY, NORMAL or HARD. A new dive keeps it

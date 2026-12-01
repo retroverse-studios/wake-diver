@@ -25,13 +25,13 @@ SL_LIFE         = 9             ; code: colour, sound, silt and bubbles
 SL_DROP         = 10            ; the descent's picture, and the diver on the line
 SL_HUD          = 11            ; 11 and 12: the words
 SL_MAP2         = 13            ; the hold's map before anything is swum
+SL_CUT          = 14            ; the ship cut open, and the diver on the ladder
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
 HOLD            = 20            ; frames of fire that make a hold, not a tap
 AIR_FULL        = 255
 AIR_LOW         = 64
-CLIMB           = 40            ; frames the bands of a climb pass over the view
 GONE            = $7F           ; a bubble that is not there
 BAR_PARTS       = 5             ; four of the bar, and the spears
 SPECKS          = 5             ; of silt
@@ -64,8 +64,12 @@ U_VIEW          = 92            ; 24: half a column of the view each
 U_OBJ           = 116           ; 12: three things, four columns each
 U_BAR           = 128           ; the air bar
 U_WORDS         = 133           ; 3: the words
-U_FLIP          = 136           ; show it, once the descent is over
-U_END           = 137
+U_FLIP          = 136           ; show it, once the descent and any climb are over
+U_CUT           = 137           ; 24: a climb: the ship cut open, half a column each
+U_CBAR          = 161           ; 5: its air bar
+U_CWORDS        = 166           ; 3: its words
+U_CSHOW         = 169           ; show it, and draw the view of the deck you climb to
+U_END           = 170
 U_LOOK          = $FE           ; a turn taken: look round, in the next spell (NewView)
 TITLE           = $FE           ; desc: the title screen, waiting for fire
 
@@ -139,9 +143,8 @@ HelpHi  .byte 0
         rorg $F000
         incbin "map2.bin"
 
-; The empty slices, up to the fixed one.
-        org 14 * $800
+        org SL_CUT * $800
         rorg $F000
-        ds (SLICES - 15) * $800, $FF
+        incbin "cut.bin"
 
         include "kit_fixed.inc"

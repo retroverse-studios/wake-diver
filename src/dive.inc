@@ -81,6 +81,7 @@ DiveWork
 .first  jsr Controls
         jsr Clock
         FARCALL SL_LIFE, Frame1
+        jsr OnLadder
         lda desc
         beq .dive
         FARCALL SL_PAINT, Lower ; the diver on the line
@@ -100,6 +101,16 @@ DiveWork
 .map    FARCALL SL_PAINT, MapBlink
 .draw   FARCALL SL_PAINT, DrawSome
         rts
+
+; OnLadder: while a climb is shown, the diver on the ladder.
+        SUBROUTINE
+OnLadder
+        lda climb
+        beq .out
+        cmp #$FF
+        beq .out
+        FARCALL SL_PAINT, Climber
+.out    rts
 
 ; ---------------------------------------------------------------- controls
 ; A tap of fire waits a turn, or shoots. Fire held shows the map until it is
@@ -399,7 +410,7 @@ Move    cmp jpos
         lda #SFX_UP
 .went   stx event
         jsr Play
-        lda #CLIMB
+        lda #$FF                ; show it
         sta climb
         jmp Look
 .found  lda spears
@@ -936,8 +947,13 @@ NewView lda #0
         sta vmsg
 .safe   lda #U_CELL
         ldx desc
-        beq .draw
+        beq .climb
         lda #U_DROP             ; a new dive: the descent's picture comes first
+        bne .draw
+.climb  ldx climb
+        inx
+        bne .draw
+        lda #U_CUT              ; a climb: the ship cut open comes first
 .draw   sta unit
         rts
 

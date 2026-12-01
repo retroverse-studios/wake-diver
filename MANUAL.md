@@ -161,20 +161,21 @@ The Kittiwake has two decks: the main deck, where you come in, and the
 hold below it. One ladder joins them.
 
 <img src="manual/pictures/down.png" width="448" alt="A corridor with the rails of a ladder standing out of a dark opening in the deck, and A LADDER DOWN">
-<img src="manual/pictures/up.png" width="448" alt="A darker corridor with a ladder rising to the ceiling, and A LADDER UP">
+<img src="manual/pictures/up.png" width="448" alt="A green corridor in the hold with a ladder rising to the ceiling, and A LADDER UP">
 
 A ladder down is a dark opening in the deck with the top of the ladder
 standing out of it. A ladder up rises to the ceiling. Swim onto either one
-to climb it. The climb is a turn, like a step.
+and you climb it: there is nothing more to press. The climb is a turn, like
+a step.
 
-<img src="manual/pictures/into.png" width="448" alt="The hold, in deeper blue, with a dark band across the view, and DOWN INTO THE HOLD">
-<img src="manual/pictures/onto.png" width="448" alt="The main deck, with dark bands across the view, and UP TO THE MAIN DECK">
+<img src="manual/pictures/into.png" width="448" alt="The ship cut open from the side: MAIN DECK above, THE HOLD below, and the diver half way down the ladder between them, with DOWN INTO THE HOLD">
+<img src="manual/pictures/onto.png" width="448" alt="The same cutaway, the diver near the foot of the ladder on the way up, and UP TO THE MAIN DECK">
 
-As you climb, dark bands pass over the view the way the rungs would. They
-go up it as you go down, and down it as you go up. The notes of the climb
-fall or rise with you, and the words say where you are. The hold is a
-deeper, darker blue than the main deck, so you can always tell which deck
-you are on.
+As you climb, the view gives way to the ship cut open from the side, and
+you watch your diver go down or up the ladder between the two decks. The
+notes of the climb fall or rise with you. Then you see the deck you have
+reached. The main deck is blue and the hold is a murky green, so you can
+always tell which deck you are on.
 
 You cannot hear anything on the other deck.
 

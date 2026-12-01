@@ -32,8 +32,10 @@ DrawSome
 .units  ldx unit
         cpx #U_LOOK
         bcs .idle
-        cpx #U_FLIP             ; the view is ready: not shown until you are down
+        cpx #U_FLIP             ; the view is ready: not shown until you are down,
         bne .go
+        lda climb               ; nor while you climb
+        bne .out
         lda desc
         beq .go
         cmp #DESC_END
@@ -99,12 +101,16 @@ DrawSome
 ; one needs (its longest time plus two: tests/test_dive.py measures them),
 ; and its routine. The kinds: the descent's picture, show it, the map, a square
 ; on the map, the view, an overlay, the bar, the words, show the view.
-UnitEnd .byte U_SHOW, U_BASE, U_CELL, U_VIEW, U_OBJ, U_BAR, U_WORDS, U_FLIP, U_END
-UnitTime .byte 22,    10,     22,     30,     20,    30,    32,      26,     12
+UnitEnd .byte U_SHOW, U_BASE, U_CELL, U_VIEW, U_OBJ, U_BAR, U_WORDS, U_FLIP, U_CUT, U_CBAR, U_CWORDS
+        .byte U_CSHOW, U_END
+UnitTime .byte 22,    10,     22,     30,     20,    30,    32,      26,     12,    22,    30
+        .byte 32,       14
 UnitLo  .byte <(DropUnit-1), <(Show-1), <(BaseUnit-1), <(CellUnit-1), <(ViewUnit-1)
-        .byte <(ObjUnit-1), <(BarUnit-1), <(WordUnit-1), <(Flip-1)
+        .byte <(ObjUnit-1), <(BarUnit-1), <(WordUnit-1), <(Flip-1), <(CutUnit-1), <(CBarUnit-1)
+        .byte <(CWordUnit-1), <(CShow-1)
 UnitHi  .byte >(DropUnit-1), >(Show-1), >(BaseUnit-1), >(CellUnit-1), >(ViewUnit-1)
-        .byte >(ObjUnit-1), >(BarUnit-1), >(WordUnit-1), >(Flip-1)
+        .byte >(ObjUnit-1), >(BarUnit-1), >(WordUnit-1), >(Flip-1), >(CutUnit-1), >(CBarUnit-1)
+        .byte >(CWordUnit-1), >(CShow-1)
 
 ; Show the title.
         SUBROUTINE
@@ -135,7 +141,10 @@ Flip    lda back
         sta desc                ; down
         lda #$FF
         sta unit
-        lda barpart             ; a bar half redrawn on the old picture starts again
+        ; falls into Fresh
+
+; Fresh: a new picture is on screen.
+Fresh   lda barpart             ; a bar half redrawn on the old picture starts again
         beq .nobar
         lda #1
         sta barpart
@@ -152,6 +161,105 @@ Flip    lda back
         dex
         bpl .s
         rts
+
+; ---------------------------------------------------------------- the climb
+; The ship cut open, into the back picture, half a column at a time.
+        SUBROUTINE
+CutUnit txa
+        sec
+        sbc #U_CUT
+        tax
+        lda #SL_CUT
+        sta dslice
+        lda back
+        sta dbank
+        jmp Whole
+
+        SUBROUTINE
+CBarUnit
+        txa
+        sec
+        sbc #U_CBAR
+        tax
+        lda back
+        jmp BarPart
+
+        SUBROUTINE
+CWordUnit
+        lda vmsg
+        and #$7F
+        tay
+        txa
+        sec
+        sbc #U_CWORDS
+        ldx back
+        jmp Words
+
+; CShow: show it, start the diver down or up the ladder, and draw the view of
+; the deck they climb to behind it.
+        SUBROUTINE
+CShow   lda back
+        ldx front
+        sta front
+        stx back
+        lda vmsg
+        and #$7F
+        sta msg
+        lda #0
+        sta red
+        lda #CLIMB
+        sta climb
+        lda #U_CELL
+        sta unit
+        jmp Fresh
+
+; Climber: once a frame of a climb, the diver at their place on the ladder,
+; into the picture on screen: a window of 16 rows of their column.
+        SUBROUTINE
+Climber lda #CLIMB
+        sec
+        sbc climb               ; the step, 0 to CLIMB - 1
+        dec climb
+        sec
+        sbc #CUT_WAIT
+        bcs .going
+        lda #0
+.going  cmp #CUT_TRAVEL
+        bcc .on
+        lda #CUT_TRAVEL-1
+.on     bit pos                 ; in the hold now: they went down
+        bmi .place
+        eor #$FF                ; up: the other way along
+        clc
+        adc #CUT_TRAVEL
+.place  sta t1                  ; 16 bytes a place
+        lsr
+        lsr
+        lsr
+        lsr
+        sta sptr+1
+        lda t1
+        asl
+        asl
+        asl
+        asl
+        clc
+        adc #<CUT_WINDOWS
+        sta sptr
+        lda sptr+1
+        adc #>CUT_WINDOWS
+        sta sptr+1
+        lda #SL_CUT
+        sta dslice
+        lda front
+        sta dbank
+        lda #79-CUT_TOP-11      ; the kernel's index of the window's lowest row
+        sec
+        sbc t1
+        ldx #CUT_COL
+        jsr SetCol
+        ldy #15
+        jmp WkCopy
 
 ; StripAddr: point sptr at 64-byte strip A of a slice, half t1 / 32 of it.
 ; Keeps X; leaves A's strip number in t2.

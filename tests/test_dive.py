@@ -357,7 +357,8 @@ def drifting(lab):
     return out
 
 
-PIECES = ["DropUnit", "Show", "BaseUnit", "CellUnit", "ViewUnit", "ObjUnit", "BarUnit", "WordUnit", "Flip"]
+PIECES = ["DropUnit", "Show", "BaseUnit", "CellUnit", "ViewUnit", "ObjUnit", "BarUnit", "WordUnit", "Flip",
+          "CutUnit", "CBarUnit", "CWordUnit", "CShow"]
 TIMED = {name: 8 for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "Lower", "LineUnit"]}
 TIMED["Drift"] = 9              # name: its slice
 TIMED["NewView"] = 0
@@ -383,7 +384,8 @@ class Rig:
         self.dives = []
         self.skill = NORMAL
         self.hidden = 0             # frames the bottom line has been black
-        self.dark, self.passes = None, set()    # a climb's dark bands, and which way they went
+        self.places = []            # (down, place) of the diver on the ladder, each frame of a climb
+        self.cuts = 0
 
     def watch(self):
         """Time every piece of work, from its first instruction to its return."""
@@ -410,10 +412,16 @@ class Rig:
         if self.model and not self.model.state and t < self.tick:
             self.model.tick()
         self.tick = t
-        dark = [i for i in range(8) if self.z("zc", i) == 0] if self.z("climb") and not self.mapon() else None
-        if dark and self.dark and dark != self.dark:      # 3: a band up the view, 1: down it
-            self.passes.add(((dark[0] - self.dark[0]) % 4, "hold" if self.z("pos") & 128 else "main deck"))
-        self.dark = dark
+        c = self.z("climb")
+        if 0 < c < V.CLIMB:         # the ship cut open, the diver on the ladder: rows 0-63 and the words
+            down = bool(self.z("pos") & 128)
+            place = V.climb_place(V.CLIMB - 1 - c, down)
+            got = {(x, y) for x, y in self.lab.picture(bank=self.z("front")) if y < 64 or y >= 72}
+            want = V.cut_dots(place) | V.message_dots(NAMES.index("M_INTO" if down else "M_ONTO"))
+            self.cuts += 1
+            if got != want:
+                self.wrong.append(("the climb", place, len(got - want), len(want - got), sorted(got ^ want)[:6]))
+            self.places.append((down, place))
 
     def mapon(self):
         return bool(self.z("front") & MAP_BANK)
@@ -465,7 +473,7 @@ class Rig:
             self.frame(**held)
         self.frame()
         self.frame()
-        return frames
+        return None if self.model.msg in ("M_INTO", "M_ONTO") else frames     # a climb is shown, not drawn
 
     def words(self, what, title):
         """The title blinks "press fire" over the level, in the level's colour.
@@ -841,9 +849,12 @@ def main():
                     f"{(way or '').count('W')} of them waits, with {end.air if end else 0} air to spare"))
     drive(rig, way or "", "solver", charts=6)
     results.append((rig.z("state") == 2 and not rig.model.hurts, "the cartridge, driven that way, wins"))
-    results.append((rig.passes == {(3, "hold"), (1, "main deck")},
-                    "a climb sends dark bands up the view on the way down to the hold, and down it on the "
-                    f"way up: {sorted(rig.passes)}"))
+    downs = [p for d, p in rig.places if d]
+    ups = [p for d, p in rig.places if not d]
+    results.append((downs and ups and downs[0] == 0 and max(downs) == V.CUT_TRAVEL - 1 and ups[0] == V.CUT_TRAVEL - 1
+                    and min(ups) == 0,
+                    f"a climb shows the ship cut open and the diver on the ladder, {V.CUT_TRAVEL} places from deck "
+                    f"to deck, down to the hold and up from it"))
     rig.push("U")
     rig.check("a push after the end does nothing")
     rig.restart(fire=True)
@@ -940,8 +951,8 @@ def main():
     rig.begin(fire=True)
     results.append((rig.z("desc") == TITLE, "fire after a dive ends goes back to the title"))
 
-    results.append((not rig.wrong, f"{rig.drops} pictures of the title and the descent, {rig.compared} views and {rig.charts} "
-                    "maps match the model, dot for dot"
+    results.append((not rig.wrong, f"{rig.drops} pictures of the title and the descent, {rig.compared} views, "
+                    f"{rig.charts} maps and {rig.cuts} of climbs match the model, dot for dot"
                     + (f"; NOT: {len(rig.wrong)}, first {rig.wrong[:3]}" if rig.wrong else "")))
     results.append((rig.marks == {0, 1}, f"your mark on the map was seen on and off: {sorted(rig.marks)}"))
     c = sum((d.counts for d in rig.dives), Counter())
@@ -951,7 +962,7 @@ def main():
     results.append((all(c[k] for k in wanted), f"over {len(rig.dives)} dives: "
                     + ", ".join(f"{k} {c[k]}" for k in wanted)))
 
-    r = sorted(rig.redraws)
+    r = sorted(n for n in rig.redraws if n is not None)
     results.append((r[-1] <= 18, f"a turn is drawn in {r[0]} to {r[-1]} frames, half within {r[len(r) // 2]} "
                     f"(a frame is a sixtieth of a second)"))
 
