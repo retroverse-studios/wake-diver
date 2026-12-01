@@ -78,7 +78,7 @@
       <div class="cover" id="cover">
         <img src="pictures/title.png" width="448" height="350" alt="">
         <button class="btn primary" id="power" type="button">Switch on</button>
-        <span class="keys" id="status">Sound on. The cartridge runs in a 2600 emulator in your browser.</span>
+        <span class="keys" id="status">The cartridge runs in a 2600 emulator in your browser.</span>
       </div>
     </div>
     <div class="side">
@@ -89,11 +89,13 @@
         <tr><td>Tap <kbd>Space</kbd></td><td>Wait a turn, or shoot with the harpoon</td></tr>
         <tr><td>Hold <kbd>Space</kbd></td><td>Your map</td></tr>
         <tr><td><kbd>Space</kbd> on the title</td><td>Go down. Again to skip</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Sound off, and on again</td></tr>
       </table>
       <h3>Console</h3>
       <div class="switches" role="group" aria-label="Console switches">
         <button class="btn" id="select" type="button" disabled>SELECT</button>
         <button class="btn" id="reset" type="button" disabled>RESET</button>
+        <button class="btn sound" id="sound" type="button">Sound on</button>
       </div>
       <p class="keys">SELECT steps through the levels on the title. RESET goes back to it. A gamepad works too, and on a phone the left of the screen is the stick and the right is the button.</p>
       <p class="keys">Turn the sound up. You will hear the jellyfish and the shark before you see them.</p>
@@ -353,6 +355,7 @@
   var status = document.getElementById('status');
   var reset = document.getElementById('reset');
   var select = document.getElementById('select');
+  var sound = document.getElementById('sound');
   if (!window.WakeDiverPlayer) {            // the player's script did not arrive
     power.disabled = true;
     status.textContent = 'The player did not load. Reload the page to try again.';
@@ -398,6 +401,25 @@
   }
   hold(reset, player.reset);
   hold(select, player.select);
+
+  // The sound, on or off, remembered for the next visit where the browser allows.
+  var soundOn = true;
+  try { soundOn = localStorage.getItem('wake-diver-sound') !== 'off'; } catch (e) {}
+  function setSound(on) {
+    soundOn = on;
+    player.sound(on);
+    sound.textContent = on ? 'Sound on' : 'Sound off';
+    sound.classList.toggle('off', !on);
+    try { localStorage.setItem('wake-diver-sound', on ? 'on' : 'off'); } catch (e) {}
+  }
+  setSound(soundOn);
+  sound.addEventListener('click', function () {
+    setSound(!soundOn);
+    if (cover.hidden) screen.focus();
+  });
+  screen.addEventListener('keydown', function (e) {
+    if ((e.key === 'm' || e.key === 'M') && !e.repeat) setSound(!soundOn);
+  });
 
   // Keep the arrow keys and Space for the game while the screen has focus.
   screen.addEventListener('keydown', function (e) {

@@ -5,7 +5,7 @@
 //
 //   WakeDiverPlayer.mount({ canvas, rom: 'wake-diver.bin', worker: 'player/worker.js',
 //                           keys: element, onState: fn })
-//   -> { start(), reset(down), select(down), resize(), stop() }
+//   -> { start(), reset(down), select(down), sound(on), resize(), stop() }
 //
 // Each frame of Wake Diver draws every other column of the picture, so the
 // phosphor is turned well up to lay two frames together, as Stella's blend
@@ -21,6 +21,8 @@ function unwrap(m) {
 }
 const Stellerator = unwrap(stelleratorModule);
 
+const VOLUME = 0.5;     // Stellerator's own default
+
 function mount({ canvas, rom, worker, keys, onState }) {
   const s = new Stellerator(canvas, worker, {
     keyboardTarget: keys || document,
@@ -35,6 +37,7 @@ function mount({ canvas, rom, worker, keys, onState }) {
     scalingMode: 'qis',
     phosphorLevel: 0.75,
     scanlineLevel: 0.15,
+    volume: VOLUME,
   });
   const panel = () => s.getControlPanel();
   const say = (state) => onState && onState(state);
@@ -55,6 +58,8 @@ function mount({ canvas, rom, worker, keys, onState }) {
     // The console's switches. RESET and SELECT are buttons: held while down.
     reset(down) { panel().reset().toggle(down); },
     select(down) { panel().select().toggle(down); },
+    // Sound off sets the volume to nothing; the game plays on as before.
+    sound(on) { s.setVolume(on ? VOLUME : 0); },
     resize() { s.resize(); },
     async stop() { await s.stop(); say('stopped'); },
   };
