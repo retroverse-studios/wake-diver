@@ -140,8 +140,36 @@ WkBack  lda curslice
 Far     sta curslice
         sta $3F
         jsr .go
-        lda #SL_MENU
+        lda wreck
         sta curslice
         sta $3F
         rts
 .go     jmp (farp)
+
+; ---------------------------------------------------------------- the wrecks
+; The room's start and work go on to the wreck's own copy of the rules, whose
+; slice starts with jumps to them (src/dive.inc). wreck is 0 at power on: the
+; Kittiwake. A, the work's spell, passes through.
+        SUBROUTINE
+InitAny ldx wreck
+        stx curslice
+        stx $3F
+        jmp $F000
+WorkAny ldx wreck
+        stx curslice
+        stx $3F
+        jmp $F003
+
+; SwitchWreck: the title chose the other wreck. Its rules start again with the
+; title. Jumped to as the room's work ends, so it returns to the kit.
+SwitchWreck
+        lda wreck
+        eor #SL_MENU ^ SL_WICK
+        sta wreck
+        sta curslice
+        sta $3F
+        jmp $F006
+        IF WRECKS != 2
+            ECHO "SwitchWreck goes between two wrecks"
+            ERR
+        ENDIF

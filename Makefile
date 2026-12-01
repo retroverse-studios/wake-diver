@@ -23,15 +23,21 @@ $(GEN)/squares.inc: $(KIT)/tools/make_squares.py
 	@mkdir -p $(GEN)
 	$(PY) $(KIT)/tools/make_squares.py $@
 
-# The pictures, the words and the maze.
-$(GEN)/coretab.inc: tools/views.py $(KIT)/tools/make_font.py
+# The pictures, the words and the mazes, then each wreck's copy of the rules
+# (the first keeps its labels' names, the others get a suffix).
+$(GEN)/common.inc: tools/views.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
 	$(PY) tools/views.py $(GEN)
+$(GEN)/dive_kittiwake.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
+	$(PY) tools/wreck_rules.py $(GEN) kittiwake ""
+$(GEN)/dive_wick.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
+	$(PY) tools/wreck_rules.py $(GEN) wick _W
+RULES    := $(GEN)/dive_kittiwake.inc $(GEN)/dive_wick.inc
 
-# The ROM must be exactly 32K: 16 slices of 2K.
-$(ROM): $(SRC) $(TABLES) $(GEN)/coretab.inc
+# The ROM must be exactly 64K: 32 slices of 2K.
+$(ROM): $(SRC) $(TABLES) $(GEN)/common.inc $(RULES)
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
-	@size=$$(wc -c < $@); if [ $$size -ne 32768 ]; then echo "FAIL: ROM is $$size bytes, not 32768"; exit 1; fi
+	@size=$$(wc -c < $@); if [ $$size -ne 65536 ]; then echo "FAIL: ROM is $$size bytes, not 65536"; exit 1; fi
 
 # Each frame draws every other column, so Stella needs its phosphor blend.
 # Both ways of asking for it are given. Cmd+P switches it while playing.
@@ -47,10 +53,12 @@ run: $(ROM)
 test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_dive.py
+	WRECK=1 $(PY) tests/test_dive.py
 
 # The manual's pictures, from the cartridge running in 6502.ts.
 manual: $(ROM)
 	$(PY) tools/manual_pictures.py
+	WRECK=1 $(PY) tools/manual_pictures.py
 
 # The web page's generated parts: the manual page, the pictures, the paintings
 # and the ROM. Serve site/ as it is: python3 -m http.server -d site

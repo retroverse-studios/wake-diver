@@ -2,7 +2,16 @@
 ; and what can be seen. The drawing is in paint.inc; colour, sound and the drifting things are
 ; in life.inc. tests/test_dive.py has the same rules in Python.
 
-        include "coretab.inc"   ; the maze and the messages' numbers (tools/views.py)
+; Every copy starts with these, so the fixed slice can reach the wreck's own
+; (InitAny, WorkAny and SwitchWreck in src/cart_fixed.inc).
+        jmp DiveInit            ; $F000: power on
+        jmp DiveWork            ; $F003: twice a frame
+        jmp SwitchIn            ; $F006: this wreck chosen on the title
+
+; Each wreck has its own copy of this file, in its own slice, made by
+; tools/wreck_rules.py with the wreck's constants in place of this include:
+; DARK is 1 for a wreck the lamp must light.
+        include "coretab.inc"   ; the maze (tools/views.py)
 
 ; ---------------------------------------------------------------- the room
         SUBROUTINE
@@ -53,6 +62,9 @@ DiveRestart
         lda #$FF
         sta event
         sta fheld               ; a button still down from before does nothing
+        lda SWCHB               ; the lamp as the switch has it
+        and #$08
+        sta lamp
         lda #AIR_FULL
         sta air
         lda #3                  ; the first breath starts almost at once
@@ -65,6 +77,15 @@ DiveRestart
 ; Look: a view is wanted.
 Look    lda #U_LOOK
         sta unit
+        rts
+
+; SwitchIn: chosen on the title. Start again here, the title kept on screen,
+; in its colours, while it is drawn again for this wreck.
+        SUBROUTINE
+SwitchIn
+        jsr DiveRestart
+        lda #REDRAW
+        sta desc
         rts
 
 ; Called twice a frame with the picture off. A = 0 the first time. A turn is
@@ -85,22 +106,30 @@ DiveWork
         lda desc
         beq .dive
         FARCALL SL_PAINT, Lower ; the diver on the line
-        TIME_LEFT 34
+        TIME_LEFT DRIFT_TICKS
         bcc .draw
         bcs .life
 .dive   lda unit
         cmp #U_LOOK
         bcc .draw
-        TIME_LEFT 34
-        bcc .draw
         lda front
         and #MAP_BANK
         bne .map
+        TIME_LEFT DRIFT_TICKS
+        bcc .draw
 .life   FARCALL SL_LIFE, Drift
         jmp .draw
-.map    FARCALL SL_PAINT, MapBlink
+.map    TIME_LEFT 34
+        bcc .draw
+        FARCALL SL_PAINT, MapBlink
 .draw   FARCALL SL_PAINT, DrawSome
-        rts
+        lda desc
+        cmp #SWITCH
+        bne .out
+        TIME_LEFT SWITCH_TICKS  ; another wreck chosen: when a spell has room for its start,
+        bcc .out
+        jmp SwitchWreck         ; from the fixed slice, once all else is done
+.out    rts
 
 ; OnLadder: while a climb is shown, the diver on the ladder.
         SUBROUTINE
@@ -129,7 +158,29 @@ Controls
         bpl .none
 .again  jmp DiveRestart
 .none   rts
-.play   bit btn                 ; bit 7: fire is down
+.play
+    IF DARK
+        lda SWCHB               ; the Colour/B&W switch is the lamp. Not a turn
+        and #$08
+        cmp lamp
+        beq .lit
+        ldx front               ; not while the map is up, nor in a climb: later
+        cpx #MAP_BANK
+        bcs .lit
+        ldx climb
+        bne .lit
+        sta lamp
+        ldx #M_LAMP
+        cmp #0
+        bne .on
+        ldx #M_DARK
+.on     stx event
+        lda #SFX_TURN
+        jsr Play
+        jmp Look
+.lit
+    ENDIF
+        bit btn                 ; bit 7: fire is down
         bpl .up
         lda fheld
         cmp #HOLD
@@ -228,8 +279,11 @@ Lowering
         lda #0                  ; let go: the next press counts once you are down
         sta fheld
 .still  lda desc
-        cmp #$FF
-        beq .out                ; the title is not up yet
+        cmp #TITLE
+        beq .up
+        cmp #REDRAW
+        bcs .out                ; the title is not up yet, or being drawn again
+.up     lda desc
         cmp #TITLE
         bne .under
         jsr Choose
@@ -265,9 +319,11 @@ Lowering
         lda desc
         cmp #TITLE
         beq .start
+        cmp #REDRAW
+        bcs .done               ; another wreck chosen this same frame
         lda #DESC_END
         sta desc
-        rts
+.done   rts
 .start  lda #1                  ; over the side
         sta desc
         sta barpart             ; "fire skips" takes the level's place
@@ -277,7 +333,14 @@ Lowering
 ; Choose: at the title the stick, left and right, sets the level, and SELECT
 ; goes round them.
         SUBROUTINE
-Choose  lda btnNew
+Choose  lda joyNew
+        and #$30                ; up or down: the other wreck
+        beq .level
+        lda #SWITCH
+        sta desc
+        lda #SFX_TURN
+        jmp Play
+.level  lda btnNew
         and #$02                ; SELECT
         bne .round
         bit joyNew              ; bit 7 right, 6 left
@@ -567,7 +630,12 @@ Shark   lda srest
         bmi .out
         dec srest
 .out    rts
-.awake  ldy #1                  ; the way to you, if you are in line: east
+.awake
+    IF DARK
+        lda lamp                ; the hunter sees only your light
+        beq .round
+    ENDIF
+        ldy #1                  ; the way to you, if you are in line: east
         lda spos
         eor pos
         and #$F0
@@ -758,6 +826,12 @@ NewView lda #0
         tay                     ; squares ahead
 .next   tya
         beq .sides
+    IF DARK
+        ldx lamp                ; out of the lamp's reach only the hunter is seen, by its own light
+        beq .far
+        cpy #2
+        bcs .far
+    ENDIF
         ldx #5
 .here   lda where,x
         cmp t1
@@ -770,6 +844,13 @@ NewView lda #0
         cmp #LADDER_D
         bne .sides
         sty seen+6
+    IF DARK
+        jmp .sides
+.far    lda where+1
+        cmp t1
+        bne .sides
+        sty seen+1
+    ENDIF
 .sides  ldx #1                  ; the squares to the right (1) and left (0)
 .side   stx t3
         lda SideTurn,x
@@ -801,7 +882,16 @@ NewView lda #0
         iny
         cpy #4
         bne .next
-.wall   sty vfront
+.wall   tya                     ; and how far the lamp lights, * 16
+    IF DARK
+        ldx lamp
+        beq .unlit
+        ora #$20
+.unlit
+    ELSE
+        ora #$40
+    ENDIF
+        sta vfront
 ; what lies over it: the nearest three things, into places 2 down to 0, so that
 ; the farthest is laid first
         lda #$FF
@@ -884,9 +974,9 @@ NewView lda #0
         beq .noshark
         cmp #1
         bne .fin
-        lda #M_SHARK
+        lda #M_SHARK+DARK*(M_JAWS-M_SHARK)
         bne .set
-.fin    lda #M_FIN
+.fin    lda #M_FIN+DARK*(M_LURE-M_FIN)
         bne .set
 .noshark
         lda seen+2
@@ -967,7 +1057,8 @@ StepT   .byte $F0, $01, $10, $FF        ; north, east, south, west
 BitLo   .byte 1, 2, 4, 8
 SideTurn .byte 3, 1                     ; left, right
 Turns   .byte 2, 3, 0, 1                ; the shark's choices, read backwards: right, ahead, left, back
-KindOf  .byte 0, 1, 2, 5, 6, 7, 8       ; the overlay of each thing (tools/views.py PICTURES)
+KindOf  .byte 0, 1+DARK*8, 2, 5, 6, 7, 8 ; the overlay of each thing (tools/views.py PICTURES): the
+                                        ; dark wreck's hunter is kind 9
 K_UP    = 7                             ; the ladder, seen from the hold
 ; what each level changes: easy, normal, hard
 HurtT   .byte 24, 40, 60                ; air a sting or a bite takes

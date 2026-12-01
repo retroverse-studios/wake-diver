@@ -134,6 +134,7 @@ img.box { border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.65)
 .switches .btn { font: 600 .78rem/1 var(--mono); letter-spacing: .1em; padding: .65rem .9rem; }
 .switches .sound { margin-left: auto; }
 .switches .sound.off { color: var(--danger); border-color: var(--danger); }
+.switches #lamp.off { color: var(--dim); border-style: dashed; }
 .side h3 { font-size: 1.15rem; margin-top: 1.25rem; }
 .side h3:first-child { margin-top: 0; }
 .keys { color: var(--dim); font-size: .9rem; margin: .5rem 0 0; }

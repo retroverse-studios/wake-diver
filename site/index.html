@@ -89,12 +89,15 @@
         <tr><td>Tap <kbd>Space</kbd></td><td>Wait a turn, or shoot with the harpoon</td></tr>
         <tr><td>Hold <kbd>Space</kbd></td><td>Your map</td></tr>
         <tr><td><kbd>Space</kbd> on the title</td><td>Go down. Again to skip</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> on the title</td><td>Choose the wreck</td></tr>
+        <tr><td><kbd>L</kbd></td><td>Your lamp, in the Wick: the Colour/B&amp;W switch</td></tr>
         <tr><td><kbd>M</kbd></td><td>Sound off, and on again</td></tr>
       </table>
       <h3>Console</h3>
       <div class="switches" role="group" aria-label="Console switches">
         <button class="btn" id="select" type="button" disabled>SELECT</button>
         <button class="btn" id="reset" type="button" disabled>RESET</button>
+        <button class="btn" id="lamp" type="button" disabled aria-pressed="true">Lamp on</button>
         <button class="btn sound" id="sound" type="button">Sound on</button>
       </div>
       <p class="keys">SELECT steps through the levels on the title. RESET goes back to it. A gamepad works too, and on a phone the left of the screen is the stick and the right is the button.</p>
@@ -124,14 +127,15 @@
         <div class="buttons"><a class="btn primary" href="#play">Dive now</a></div>
       </div>
     </li>
-    <li id="w-wick">
-      <figure><img src="art/wreck-wick.jpg" width="900" height="658" alt="A painting: a small steamer in dark green water, its lamp glowing, a diver below it"><span class="tag">Charted</span></figure>
+    <li class="live" id="w-wick">
+      <figure><img src="art/wreck-wick.jpg" width="900" height="658" alt="A painting: a small steamer in dark green water, its lamp glowing, a diver below it"><span class="tag">In the cartridge</span></figure>
       <div class="body">
         <span class="no">Wreck 2</span>
         <h3>Wick</h3>
         <span class="where">North Atlantic · lighthouse tender · 1958 · 60 m</span>
-        <p>She was carrying a new lens for a lighthouse that never got it. Cold, green and dark below her rails. Your lamp is the only light aboard, and something in her lamp room hunts by it.</p>
-        <p class="note">Black as a pocket. Keep the lamp low and count your turns.</p>
+        <p>She was carrying a new lens for a lighthouse that never got it. Cold, green and dark below her rails. Your lamp lights a square or two and no more, and something in her hold hunts by it. Put the lamp out and it cannot find you, but nor can you see a thing.</p>
+        <p class="note">Black as a pocket. Count your turns. Put the lamp out when you see its light.</p>
+        <div class="buttons"><a class="btn primary" href="#play">Dive now</a></div>
       </div>
     </li>
     <li id="w-plenty">
@@ -216,7 +220,7 @@
   <ul class="facts">
     <li><b>One tank</b>255 air. A step costs 1, or 2 with the chest. Time takes the rest.</li>
     <li><b>Play it by ear</b>Your breathing quickens when air runs low. The jellyfish pulses, and the shark beats lower and quicker.</li>
-    <li><b>32K, no extra chip</b>A 3E cartridge with RAM. The console's own 6507 does every sum and draws every dot.</li>
+    <li><b>64K, no extra chip</b>A 3E cartridge with RAM. The console's own 6507 does every sum and draws every dot.</li>
     <li><b>Tested every build</b>A cycle-exact 6507 plays the dive beside a model of the rules and checks every picture dot for dot.</li>
   </ul>
 </section>
@@ -224,9 +228,9 @@
 <section id="download">
   <p class="over">Take it home</p>
   <h2>Download</h2>
-  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is a play test build: one wreck, finished and playable, not yet released.</p>
+  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is a play test build: two wrecks, finished and playable, not yet released.</p>
   <div class="buttons">
-    <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 32 KB · 3E</small></a>
+    <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 64 KB · 3E</small></a>
     <a class="btn" href="manual.html">Manual</a>
     <a class="btn" href="https://github.com/retroverse-studios/wake-diver">Source <small>MIT</small></a>
   </div>
@@ -240,7 +244,8 @@
     <li class="done"><b>Done</b>One wreck, the Kittiwake: a maze, a jellyfish, an eel, a shark, a harpoon, the pay chest and a map.</li>
     <li class="done"><b>Done</b>The title, the descent down the line and the walk into the hull, and three levels.</li>
     <li class="done"><b>Done</b>Ladders between decks. The Kittiwake has a main deck and a hold, each with its own map and colour, and you watch your diver climb between them.</li>
-    <li class="next"><b>Next</b>A second wreck, and Calder's chart on the title to choose between them.</li>
+    <li class="done"><b>Done</b>The second wreck, the Wick: dark, with a lamp on the console's Colour/B&amp;W switch and a hunter that sees by it. Chosen on the title.</li>
+    <li class="next"><b>Next</b>Calder's chart on the title, once there are three or four wrecks to choose from.</li>
     <li><b>Later</b>The other wrecks, each with its own rule: the lamp, the weed, the song, the sleepers.</li>
     <li><b>Later</b>The last mark, and what happened to Ruth Calder.</li>
   </ol>
@@ -288,7 +293,7 @@
   });
   var wrecks = [
     { id: 'kittiwake', name: 'KITTIWAKE', lon: 152, lat: -18, live: true },
-    { id: 'wick', name: 'WICK', lon: -50, lat: 46 },
+    { id: 'wick', name: 'WICK', lon: -50, lat: 46, live: true },
     { id: 'plenty', name: 'PLENTY', lon: 15, lat: 36.5 },
     { id: 'evensong', name: 'EVENSONG', lon: 62, lat: -24 },
     { id: 'dulcie', name: 'DULCIE MAY', lon: -91, lat: -1 },
@@ -358,6 +363,7 @@
   var reset = document.getElementById('reset');
   var select = document.getElementById('select');
   var sound = document.getElementById('sound');
+  var lamp = document.getElementById('lamp');
   if (!window.WakeDiverPlayer) {            // the player's script did not arrive
     power.disabled = true;
     status.textContent = 'The player did not load. Reload the page to try again.';
@@ -375,7 +381,7 @@
     status.textContent = 'Loading...';
     player.start().then(function () {
       cover.hidden = true;
-      [reset, select].forEach(function (b) { b.disabled = false; });
+      [reset, select, lamp].forEach(function (b) { b.disabled = false; });
       screen.focus();
     }).catch(function (e) {
       power.disabled = false;
@@ -421,6 +427,23 @@
   });
   screen.addEventListener('keydown', function (e) {
     if ((e.key === 'm' || e.key === 'M') && !e.repeat) setSound(!soundOn);
+  });
+
+  // The lamp: the console's Colour/B&W switch, which the Wick reads.
+  var lampOn = true;
+  function setLamp(on) {
+    lampOn = on;
+    player.lamp(on);
+    lamp.textContent = on ? 'Lamp on' : 'Lamp off';
+    lamp.setAttribute('aria-pressed', on ? 'true' : 'false');
+    lamp.classList.toggle('off', !on);
+  }
+  lamp.addEventListener('click', function () {
+    setLamp(!lampOn);
+    screen.focus();
+  });
+  screen.addEventListener('keydown', function (e) {
+    if ((e.key === 'l' || e.key === 'L') && !e.repeat && !lamp.disabled) setLamp(!lampOn);
   });
 
   // Keep the arrow keys and Space for the game while the screen has focus.

@@ -189,6 +189,8 @@ CWordUnit
         lda vmsg
         and #$7F
         tay
+        lda #0
+        sta aval
         txa
         sec
         sbc #U_CWORDS
@@ -288,16 +290,25 @@ BaseUnit
         txa
         sec
         sbc #U_BASE
-        ldy #SL_MAP
-        ldx #MAP_BANK
+        ldx #0                  ; the main deck's
         cmp #30
         bcc .deck
         sbc #30                 ; the hold's
-        ldy #SL_MAP2
-        ldx #MAP_BANK+1
-.deck   sty dslice
-        stx dbank
+        inx
+.deck   sta t1
+        txa
+        ora #MAP_BANK
+        sta dbank
+        lda wreck               ; this wreck's: 0 or 2, and the deck
+        lsr
+        lsr
+        lsr
+        stx t2
+        ora t2
         tax
+        lda MapSlice,x
+        sta dslice
+        ldx t1
         jmp Whole
 DropUnit
         lda #SL_DROP
@@ -357,7 +368,24 @@ ViewUnit
         lsr
         sta t1                  ; half * 32
         ldy ColDepth,x
+        lda vfront              ; is the column out of the lamp's reach?
+        and #$F0
+        sta t2                  ; the reach * 16
         lda vfront
+        and #7
+        sta t3                  ; the wall ahead
+        cmp ColDepth,x
+        bcc .near
+        tya                     ; what the column shows is at its depth, or the wall's if nearer
+.near   asl
+        asl
+        asl
+        asl
+        cmp t2
+        bcc .lit
+        lda #DARK_STRIP
+        bne .strip
+.lit    lda t3
         cmp ColDepth,x
         bcc .have               ; a wall nearer than this column: its look is the distance
         lda vopen
@@ -370,14 +398,14 @@ ViewUnit
         adc #0
         cpy #3
         bne .have
-        ldy vfront
+        ldy t3
         cpy #4
         bne .have
         clc
         adc #2                  ; the middle, with open water beyond
 .have   clc
         adc ColFirst,x          ; the strip's number
-        jsr StripAddr
+.strip  jsr StripAddr
         lda t2
         lsr
         lsr
@@ -538,7 +566,7 @@ BarPart sta t3                  ; the bank
         sta sptr+1
         lda t3
         sta dbank
-        lda #SL_HUD+1
+        lda #SL_HUD+HUD_EXTRA
         sta dslice
         ldx #10
         jsr .eight
@@ -565,7 +593,7 @@ BarPart sta t3                  ; the bank
         sta sptr+1
         lda #8
         jsr SetCol
-        lda #SL_HUD+1
+        lda #SL_HUD+HUD_EXTRA
         sta dslice
         ldy #7
         jmp WkCopy
@@ -576,6 +604,8 @@ WordUnit
         lda vmsg
         and #$7F
         tay
+        lda #0                  ; the bottom line
+        sta aval
         txa
         sec
         sbc #U_WORDS
@@ -583,7 +613,7 @@ WordUnit
         ; falls into Words
 
 ; Words: third A, 0 to 2, of message Y, into rows 72 to 79 of the picture in
-; bank X.
+; bank X, or with aval 8 rows 64 to 71.
 Words   stx dbank
         sty t3
         asl
@@ -615,7 +645,7 @@ Words   stx dbank
         ora sptr
         sta sptr
 .even   ldx t2
-        lda #0
+        lda aval
         jsr SetCol
         ldy #7
         jsr WkCopy
@@ -625,10 +655,15 @@ Words   stx dbank
         bne .col
         rts
 
-; LineUnit: a third of the title's bottom line, into the picture on screen: the
-; level, or on the way down "fire skips". barpart counts the thirds, 1 to 3.
+; LineUnit: a third of the title's two lines, into the picture on screen.
+; barpart counts the pieces: 1 to 3 the bottom line, the level, or on the way
+; down "fire skips"; then at the title 4 to 6 the line above it, the wreck, or
+; on the way down 4 takes "press fire" out of the sky.
         SUBROUTINE
 LineUnit
+        lda barpart
+        cmp #4
+        bcs .upper
         ldy #M_SKIPS
         lda desc
         cmp #TITLE
@@ -637,21 +672,68 @@ LineUnit
         clc
         adc #M_EASY
         tay
-.which  lda barpart
+.which  lda #0
+        sta aval
+        lda barpart
         sec
         sbc #1
         ldx front
         jsr Words
         inc barpart
+        rts
+.upper  lda desc
+        cmp #TITLE
+        beq .name
+        jsr SkyOff
+        jmp .done
+.name   lda wreck               ; the wreck's name, in the order of WRECKS
+        lsr
+        lsr
+        lsr
+        lsr
+        clc
+        adc #M_W_KITTIWAKE
+        tay
+        lda #8
+        sta aval
         lda barpart
-        cmp #4
+        sec
+        sbc #4
+        ldx front
+        jsr Words
+        inc barpart
+        lda barpart
+        cmp #7
         bcc .out
-        lda #0
+.done   lda #0
         sta barpart
 .out    rts
 
+; SkyOff: "press fire" out of the sky, rows 11 to 15 of the columns it is in.
+        SUBROUTINE
+SkyOff  lda #0
+        sta amask
+        sta aval
+        lda #PRESS_COL
+        sta t2
+.col    ldx t2
+        lda #PRESS_LOW
+        jsr SetCol
+        ldy #4
+        ldx front
+        jsr WkRmw
+        inc t2
+        lda t2
+        cmp #12
+        bne .col
+        rts
+
         IF M_NORMAL != M_EASY + NORMAL || M_HARD != M_EASY + HARD
             ECHO "the levels' messages must be in the order of the levels"
+            ERR
+        ENDIF
+        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / 16
+            ECHO "the wrecks' names must be in the order of their slices"
             ERR
         ENDIF
 
@@ -961,6 +1043,7 @@ MapRows lda #80
 
 ; ---------------------------------------------------------------- tables
 PtBit   .byte 1, 2, 4, 8
+MapSlice .byte SL_MAP, SL_MAP2, SL_WMAP, SL_WMAP2       ; each wreck's maps: main deck, hold
 LeftBits .byte $00,$80,$C0,$E0,$F0,$F8,$FC,$FE,$FF
 BarFrom .byte 2, 4, 6, 8
 BarTo   .byte 4, 6, 8, 10

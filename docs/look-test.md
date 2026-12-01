@@ -15,7 +15,7 @@ make run     play it in Stella, with phosphor blending on
 make test    check it in the lab kit's 6507 model
 ```
 
-Needs dasm, Python 3 and Stella. The tests take about fifteen minutes.
+Needs dasm, Python 3 and Stella. The tests take about twenty minutes for each wreck; `WRECK=1 python3 tests/test_dive.py` tests the Wick alone.
 
 **Upright black bars mean you are seeing only half the frames.** Each frame draws every other column of 8 dots, and the next frame draws the rest. Two things cause the bars.
 
@@ -95,13 +95,14 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | --- | --- |
 | The descent and the walk | 5.1 seconds from pressing fire to the first view |
 | A turn, from push to new picture | 11 to 14 frames, up to about a quarter of a second. The old view stays up until then. A climb shows for 51 frames more |
-| Looking round, at its longest | 44.7 of the 52 timer ticks its spell has, over 15,432 placings |
+| Looking round, at its longest | 45.0 of the 52 timer ticks its spell has in the Kittiwake, over 15,432 placings; 42.3 in the Wick, lamp on and off, over 29,736 |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
-| Pictures against the Python model | 2,072 of the title and the descent, 3,334 views, 104 maps of both decks and 1,950 frames of climbs matched, dot for dot |
-| Winning unhurt | A solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare, and the harpoon is not needed. On Hard the air also goes faster with time, so a slow player feels it |
+| Pictures against the Python model | Kittiwake: 2,074 of the title and the descent, 3,334 views, 104 maps and 1,950 frames of climbs. Wick: 2,072, 3,654 views with the lamp on and off, 106 maps and 2,200 frames of climbs. All dot for dot |
+| Winning unhurt | Kittiwake: a solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare. Wick: 119 pushes, 124 to spare, at every level. The harpoon is not needed in either. On Hard the air also goes faster with time, so a slow player feels it |
+| The lamp | With it out, the Wick's hunter never once saw the diver over 500 pushes spent going after it |
 | Climbing | The cutaway and the diver at each of 35 places on the ladder match the model, down and up |
-| Space left | 186, 209 and 1,062 bytes in the three code slices, 56 in the fixed slice. Slice 13 holds the hold's map and slice 14 the climb: no slice is empty now |
+| Space left | The cartridge is 64K. 103 bytes in the Kittiwake's rules slice and 37 in the Wick's, 46 in the drawing's, 1,030 in colour and sound's, 25 in the fixed slice. Slices 19 to 30 are empty |
 
 The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
 

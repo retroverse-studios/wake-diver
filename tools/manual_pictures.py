@@ -2,6 +2,7 @@
 """Draw the manual's pictures from the cartridge itself.
 
     python3 tools/manual_pictures.py [out_dir]       (default manual/pictures)
+    WRECK=1 python3 tools/manual_pictures.py         the Wick's, named wick-*.png
 
 Also draws manual/dive.gif: the title, the descent, the walk in and the whole
 armed dive, a picture for each turn.
@@ -33,7 +34,8 @@ CHECK = os.environ.get("CHECK_MJS", os.path.expanduser("~/.claude/skills/atari-2
 ROM = os.path.join(ROOT, "build", "wake-diver.bin")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "manual", "pictures")
 
-START = 480         # the first frame in the wreck: fire at 150 sends the diver down
+FIRE = 180 if T.WRECK else 150     # fire sends the diver down; for the Wick, down at 100 chose it first
+START = FIRE + 330  # the first frame in the wreck
 GAP = 34            # frames from one push to the next
 MAP_HOLD = 90       # fire held this long, once, to show the map
 
@@ -43,7 +45,7 @@ def armed_plan():
     m, script = T.Dive(), ""
     for want, left in ((lambda s: s.spears == 3, lambda s: T.distances(T.HARPOON)[s.pos]),
                        (lambda s: s.srest == T.DEAD, lambda s: 0),
-                       (lambda s: s.eel == T.EEL_DEAD, lambda s: 0),
+                       (lambda s: s.eel == T.EEL_DEAD or not T.EEL, lambda s: 0),
                        (lambda s: s.got and says(s) == "M_HATCH", lambda s: 0),
                        (lambda s: s.state == 2, T.homeward)):
         path, m = T.search(m, want, left)
@@ -64,7 +66,7 @@ def sights_plan():
     eyes show, to the chest, in the shark's line, then in sight of the ladder
     up."""
     m, script = T.Dive(), ""
-    for msg in ("M_DOWN", "M_EYES", "M_GLINT", "M_SHARK", "M_UP"):
+    for msg in ("M_DOWN", "M_LURE", "M_JAWS") if T.V.DARK else ("M_DOWN", "M_EYES", "M_GLINT", "M_SHARK", "M_UP"):
         path, m = T.search(m, lambda s, msg=msg: says(s) == msg, lambda s: 0)
         script += path
     return script
@@ -86,7 +88,7 @@ def capture(script, want, fixed=None, map_after=None, turns=None):
     message. turns: a list, given the names of every turn's picture and the
     map's, in the order they come. -> {name: picture}"""
     said = states(script)
-    taps = ["--tap", "fire@150"]
+    taps = ["--tap", f"fire@{FIRE}"] + (["--tap", "down@100"] if T.WRECK else [])
     t, at, shots = START, [], dict(fixed or {})
     for i, k in enumerate(script):
         name = dict(U="up", D="down", L="left", R="right", W="fire")[k]
@@ -137,9 +139,24 @@ def animation(script, path):
     quiet[0].save(path, save_all=True, append_images=quiet[1:], duration=times, loop=0, optimize=True)
 
 
+def wick():
+    """The Wick's: the title with it chosen, the dark, the hunter's light and
+    its jaws, the lens and the hold's map."""
+    armed, unarmed = armed_plan(), sights_plan()
+    pictures = capture(armed, {"harpoon": "M_HARPOON", "lens": "M_GOT", "hatch": "M_HATCH"},
+                       fixed={"title": 170, "inside": START - 20}, map_after="M_GOT")
+    pictures.update(capture(unarmed, {"down": "M_DOWN", "lure": "M_LURE", "jaws": "M_JAWS"}))
+    os.makedirs(OUT, exist_ok=True)
+    for name, im in pictures.items():
+        im.save(os.path.join(OUT, f"wick-{name}.png"), optimize=True)
+    print(f"{len(pictures)} pictures of the Wick in {os.path.relpath(OUT, ROOT)}")
+
+
 def main():
     if not os.path.exists(ROM):
         sys.exit(f"{ROM}: run make first")
+    if T.WRECK:
+        return wick()
     armed = armed_plan()
     unarmed = sights_plan()
     pictures = capture(armed, {"jellyfish": "M_JELLY", "harpoon": "M_HARPOON", "fin": "M_FIN",

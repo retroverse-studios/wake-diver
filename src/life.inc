@@ -52,9 +52,10 @@ Colours lda stung
         ldx skill
         lda LevelCol,x
         sta zc+9
-.down   lda barpart             ; the bottom line part written: not shown yet
+.down   lda barpart             ; the lines part written: not shown yet
         beq .done
         lda #0
+        sta zc+8
         sta zc+9
 .done   rts
 .dive   ldx #7
@@ -73,12 +74,19 @@ Colours lda stung
 .view   lda red
         ora stung
         bne .red
+        lda wreck               ; each wreck's colours: 8 a wreck
+        lsr
+        ora #7
+        tay
         bit pos
         bmi .hold
-.blue   lda Water,x
+.blue   lda Water,y
         sta zc,x
+        dey
         dex
         bpl .blue
+        lda wreck               ; no light comes down into a dark wreck
+        bne .bar
         lda frame               ; a band of light drifting down the top half
         lsr
         lsr
@@ -89,8 +97,9 @@ Colours lda stung
         inc zc,x
         inc zc,x
         jmp .bar
-.hold   lda Hold,x              ; the hold is murky green, and no light comes down
+.hold   lda Hold,y              ; the hold is murky green, and no light comes down
         sta zc,x
+        dey
         dex
         bpl .hold
         jmp .bar
@@ -488,17 +497,19 @@ LifeCol clc
 ; ---------------------------------------------------------------- tables
 ; calm, glint, moves, jelly, stung, got, bump, back, out, won, wait, hatch, find
 ; shark, fin, bite, hole, eyes, eel, metal, harpoon, hit, ladder down, up,
-; down into the hold, up to the main deck
+; down into the hold, up to the main deck, jaws, a light, lamp on, lamp out
 MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
-        .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA,$9C,$9C,$9C,$9C
+        .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA,$9C,$9C,$9C,$9C,$46,$3A,$1E,$0A
 
 ; the descent: the name, the flag, the boat and the surface, four bands of
 ; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
 Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
 LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
 
-Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom
+Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom: the Kittiwake
+        .byte $98,$96,$96,$94,$94,$94,$94,$94   ; the Wick, colder and darker
 Hold    .byte $BA,$B8,$B6,$B6,$B4,$B4,$B4,$B4
+        .byte $C8,$C6,$C6,$C4,$C4,$C4,$C4,$C4
 CutCol  .byte $AE,$AA,$9A,$98,$BC,$B8,$B6,$B4   ; the main deck in its blue, the hold in its green
 Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42
 
@@ -517,5 +528,5 @@ BubIndex .byte 79-3, 79-2, 79           ; the kernel's index of each piece's low
 BubLast .byte 0, 1, 0                   ; its rows, less one
 BubBits .byte $60,$30, $90,$48, $60,$30        ; bottom, middle, top, each two ways
 
-SiltRow .byte 5, 18, 31, 44, 55
-SiltX   .byte 26, 70, 40, 58, 33
+SiltRow .byte 5, 22, 39, 55
+SiltX   .byte 26, 70, 40, 58

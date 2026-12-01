@@ -41,37 +41,76 @@ SLICE = 2048
 # down and U, under it, the ladder up: to swim onto either is to climb it, to
 # the other.
 #
-# build() checks what the rules need of it: a longer way round the jellyfish's
-# shaft, the eel on every way to the salvage, and shark water that holds its
-# lairs, goes round in a ring, and keeps clear of the start, the jellyfish, the
-# eel and the ladder. tests/test_dive.py shows the dive can be won unhurt.
-MAZE = [
-    # the main deck
-    "################",
-    "#H.......#.....#",
-    "###.###..#.###.#",
-    "#...###.##.#...#",
-    "#.###...##.#.#.#",
-    "#.....J...#..#D#",
-    "#S#####.....####",
-    "################",
-    # the hold
-    "################",
-    "#Loooooo#......#",
-    "#o##o##o#.####.#",
-    "#o$#o##oE......#",
-    "#o##o##o#.##.#.#",
-    "#oooooLo#....#U#",
-    "#########.##...#",
-    "################",
-]
-DECKS = ("MAIN DECK", "THE HOLD")
+# A wreck may lack the eel. build() checks what the rules need of each: a
+# longer way round the jellyfish's shaft, the eel (if any) on every way to the
+# salvage, and shark water that holds its lairs, goes round in a ring, and
+# keeps clear of the start, the jellyfish, the eel and the ladder.
+# tests/test_dive.py shows each can be won unhurt.
 NORTH, EAST, SOUTH, WEST = range(4)
 STEP = [-16, 1, 16, -1]
-START_DIR = NORTH
-JELLY_DIR = SOUTH
-LAIR_DIRS = [EAST, WEST]        # which way it faces in each lair
-LAIR_SPLIT = 11                 # bitten above this row it goes to the second lair, else the first
+DECKS = ("MAIN DECK", "THE HOLD")
+WRECKS = [
+    {"name": "kittiwake", "title": "KITTIWAKE", "dark": False, "start_dir": NORTH, "jelly_dir": SOUTH,
+     "lair_dirs": [EAST, WEST],     # which way the shark faces in each lair
+     "lair_split": 11,              # bitten above this row it goes to the second lair, else the first
+     "maze": [
+         # the main deck
+         "################",
+         "#H.......#.....#",
+         "###.###..#.###.#",
+         "#...###.##.#...#",
+         "#.###...##.#.#.#",
+         "#.....J...#..#D#",
+         "#S#####.....####",
+         "################",
+         # the hold
+         "################",
+         "#Loooooo#......#",
+         "#o##o##o#.####.#",
+         "#o$#o##oE......#",
+         "#o##o##o#.##.#.#",
+         "#oooooLo#....#U#",
+         "#########.##...#",
+         "################",
+     ]},
+    # The Wick is dark. Your lamp lights your square and the next; past them
+    # you see only the hunter, by the light it carries. The Colour/B&W switch
+    # puts the lamp out, and then the hunter cannot see you, nor you anything.
+    # The shark's water is the hunter's, and its lens is the salvage.
+    {"name": "wick", "title": "WICK", "dark": True, "start_dir": NORTH, "jelly_dir": SOUTH,
+     "lair_dirs": [WEST, SOUTH], "lair_split": 11,
+     "maze": [
+         # the main deck
+         "################",
+         "#.....#.......H#",
+         "#.###.#..###.###",
+         "#...#.##.###...#",
+         "#.#.#.##...###.#",
+         "#D#..#...J.....#",
+         "####.....#####S#",
+         "################",
+         # the hold
+         "################",
+         "#.......#oooooL#",
+         "#.#####.#o##o#o#",
+         "#.#...#..o##o$o#",
+         "#.#.#.#.#o#L##o#",
+         "#U..#...#oooooo#",
+         "#..#######.....#",
+         "################",
+     ]},
+]
+
+
+def use(n):
+    """Make wreck n the one the functions below describe."""
+    global WRECK, MAZE, START_DIR, JELLY_DIR, LAIR_DIRS, LAIR_SPLIT, DARK
+    w = WRECKS[n]
+    WRECK, MAZE, START_DIR, JELLY_DIR = n, w["maze"], w["start_dir"], w["jelly_dir"]
+    LAIR_DIRS, LAIR_SPLIT, DARK = w["lair_dirs"], w["lair_split"], w["dark"]
+
+
+use(int(os.environ.get("WRECK", "0")))
 SHARK_WATER = "oL$"
 
 
@@ -79,6 +118,8 @@ def find(ch):
     for y, row in enumerate(MAZE):
         if ch in row:
             return y * 16 + row.index(ch)
+    if ch == "E":
+        return 0                # no eel: square 0 is hull, and nobody is ever there
     raise ValueError(ch)
 
 
@@ -636,11 +677,54 @@ DOWN = [                # a ladder down, its rails standing out of a dark openin
 .######.
 """),
 ]
+ANGLER = [              # the Wick's hunter, head on: a light on a stalk over a mouth full of teeth
+    art("""
+............###.............
+...........#####............
+............###.............
+.............#..............
+..............#.............
+..............#.............
+........############........
+......################......
+.....###..########..###.....
+....####..########..####....
+...######################...
+..#.#.#.#.#.#.#.#.#.#.#.#...
+.##......................##.
+.#.#.#.#.#.#.#.#.#.#.#.#.#..
+..######################....
+....##################......
+......##############........
+"""),
+    art("""
+......##......
+.....####.....
+......#.......
+.......#......
+...########...
+..##.####.##..
+.############.
+.#.#.#.#.#.#..
+.#..........#.
+..#.#.#.#.#.#.
+...########...
+"""),
+    art("""
+...#...
+..###..
+...#...
+.#####.
+##.#.##
+#.#.#.#
+.#####.
+"""),
+]
 # The overlays, by kind: the jellyfish, the shark, the eel's hole quiet, with
 # eyes in it and with the eel out of it, the chest, the harpoon, the ladder up
-# (the hatch is one), the ladder down.
-PICTURES = [JELLY, SHARK, EEL_QUIET, EEL_EYES, EEL_OUT, CHEST, HARPOON, HATCH, DOWN]
-JELLYFISH, K_SHARK, K_HOLE, K_EYES, K_OUT, K_CHEST, K_HARPOON, K_HATCH, K_DOWN = range(9)
+# (the hatch is one), the ladder down, the Wick's hunter.
+PICTURES = [JELLY, SHARK, EEL_QUIET, EEL_EYES, EEL_OUT, CHEST, HARPOON, HATCH, DOWN, ANGLER]
+JELLYFISH, K_SHARK, K_HOLE, K_EYES, K_OUT, K_CHEST, K_HARPOON, K_HATCH, K_DOWN, K_ANGLER = range(10)
 # For each size: the row the picture's top goes on. The jellyfish and the shark
 # float. The rest stand on the deck, whose rows at the three sizes are these.
 DECK = [48, 41, 37]
@@ -651,6 +735,8 @@ def top_of(kind, dist):
         return [15, 25, 28][dist - 1]
     if kind == K_SHARK:
         return [21, 27, 29][dist - 1]
+    if kind == K_ANGLER:
+        return [14, 24, 28][dist - 1]
     return DECK[dist - 1] - len(PICTURES[kind][dist - 1])
 
 
@@ -718,12 +804,19 @@ MESSAGES = [
     ("M_UP", "A LADDER UP"),
     ("M_INTO", "DOWN INTO THE HOLD"),
     ("M_ONTO", "UP TO THE MAIN DECK"),
+    ("M_JAWS", "JAWS! GET CLEAR"),
+    ("M_LURE", "A LIGHT IN THE DARK"),
+    ("M_LAMP", "YOUR LAMP IS ON"),
+    ("M_DARK", "LAMP OUT. LISTEN."),
     # the title's bottom line: the level, in the order of the levels, and what
     # takes its place on the way down. The spaces keep the word in the middle.
     ("M_EASY", "  EASY >"),
     ("M_NORMAL", "< NORMAL >"),
     ("M_HARD", "< HARD  "),
     ("M_SKIPS", "FIRE SKIPS"),
+    # the title's upper line: the wreck, in the order of WRECKS. { and } are
+    # arrows, up and down
+    *((f"M_W_{w['name'].upper()}", "{ " + w["title"] + " }") for w in WRECKS),
 ]
 
 
@@ -735,11 +828,13 @@ NAMES = [name for name, _ in MESSAGES]
 WIDE = {
     "M": ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
     "W": ["#...#", "#...#", "#.#.#", "##.##", "#...#"],
+    "{": ["..#..", ".###.", "#.#.#", "..#..", "..#.."],
+    "}": ["..#..", "..#..", "#.#.#", ".###.", "..#.."],
 }
 
 
 def glyph(ch):
-    return WIDE.get(ch, FONT[ch])
+    return WIDE[ch] if ch in WIDE else FONT[ch]
 
 
 def dots_wide(s):
@@ -761,11 +856,12 @@ def pack(dots, c, top, bottom):
     return [sum(0x80 >> i for i in range(8) if (c * 8 + i, y) in dots) for y in range(bottom, top - 1, -1)]
 
 
-def message_dots(n):
+def message_dots(n, y=73):
+    """Message n on the bottom line, or with y=65 on the line above it."""
     s = MESSAGES[n][1]
     if dots_wide(s) > 96:
         raise SystemExit(f"too long for a line: {s}")
-    return text_dots(s, (96 - dots_wide(s)) // 2, 73)
+    return text_dots(s, (96 - dots_wide(s)) // 2, y)
 
 
 SPEARS = 3
@@ -793,10 +889,19 @@ def bar_dots(air, spears=0):
 
 
 # ------------------------------------------------------------------ a whole view
-def scene(front, open_left, open_right, objects=()):
-    """The dots of the top 64 rows. objects: (kind, dist), far ones first."""
+def unlit(c, front, reach):
+    """Is column c dark, the lamp lighting reach squares? What a column shows
+    lies at its own depth, or at the wall ahead if that is nearer."""
+    return min(front, COL_DEPTH[c]) >= reach
+
+
+def scene(front, open_left, open_right, objects=(), reach=4):
+    """The dots of the top 64 rows. objects: (kind, dist), far ones first.
+    reach: squares the lamp lights, 4 for all of them."""
     dots = set()
     for c in range(12):
+        if unlit(c, front, reach):
+            continue
         v = variant_of(c, front, open_left, open_right)
         dots.update((x, y) for y in range(64) for x in range(c * 8, c * 8 + 8) if dot(c, v, x, y))
     for kind, dist in objects:
@@ -821,10 +926,16 @@ KIND_OF = [JELLYFISH, K_SHARK, K_HOLE, K_CHEST, K_HARPOON, K_HATCH, K_DOWN]
 THINGS = len(KIND_OF)
 
 
-def look(pos, facing, where, eel=0):
+def reach(lamp=True):
+    """Squares the lamp lights: all of them in a wreck that is not dark."""
+    return 4 if not DARK else 2 if lamp else 0
+
+
+def look(pos, facing, where, eel=0, lamp=True):
     """What is seen from square pos. where: the seven things' squares, None for
-    not there. eel: 0 quiet, 1 eyes, 2 out.
-    -> front, open_left, open_right, objects, and each thing's distance."""
+    not there. eel: 0 quiet, 1 eyes, 2 out. lamp: on, in a dark wreck.
+    -> front, open_left, open_right, objects, the lamp's reach, and each
+    thing's distance. Out of the lamp's reach only the hunter is seen."""
     grid = cells()
     ahead, left = STEP[facing], STEP[(facing - 1) & 3]
     front, ol, orr, seen = 4, 0, 0, [0] * THINGS
@@ -842,10 +953,12 @@ def look(pos, facing, where, eel=0):
             front = d
             break
         p += ahead
+    r = reach(lamp)
+    seen = [d if n == 1 or d < r else 0 for n, d in enumerate(seen)]
     # the nearest three, then drawn from the far end of that list
-    kinds = KIND_OF[:6] + [K_HATCH if pos & 128 else K_DOWN]
+    kinds = [JELLYFISH, K_ANGLER if DARK else K_SHARK] + KIND_OF[2:6] + [K_HATCH if pos & 128 else K_DOWN]
     near = [(kinds[n] + (eel if n == 2 else 0), d) for d in (1, 2, 3) for n in range(THINGS) if seen[n] == d][:3]
-    return front, ol, orr, near[::-1], seen
+    return front, ol, orr, near[::-1], r, seen
 
 
 # ------------------------------------------------------------------ the map
@@ -989,10 +1102,17 @@ def big(words, y):
     return {(left + 2 * x + i, y + 2 * r + j) for x, r in text_dots(words, 0, 0) for i in (0, 1) for j in (0, 1)}
 
 
+PRESS = (50, 11)                # "press fire", in the sky: on the title only (SkyOff in src/paint.inc)
+
+
+def press_dots():
+    return text_dots("PRESS FIRE", *PRESS)
+
+
 def sea_scene():
-    """All of the title's and the descent's picture that does not move, with
-    "press fire" above the bottom line. The bottom line is written as the
-    cartridge runs: the level, or "fire skips" (LineUnit in src/paint.inc)."""
+    """All of the title's and the descent's picture that does not move. The
+    two lines under it are written as the cartridge runs (LineUnit in
+    src/paint.inc): the wreck, and the level or "fire skips"."""
     out = big("WAKE DIVER", 0)
     # the boat, its mast and flag
     for y, (x0, x1) in zip(range(17, 22), [(8, 31), (8, 31), (9, 30), (11, 28), (13, 26)]):
@@ -1022,7 +1142,6 @@ def sea_scene():
     for y in range(58, 63):
         out.update((x, y) for x in range(96) if (x * 5 + y * 11) % (13 - (y - 57)) == 0)
     out |= segment(0, 57, 39, 56) | segment(88, 56, 95, 57)
-    out |= text_dots("PRESS FIRE", (96 - dots_wide("PRESS FIRE")) // 2, 65)
     # the moving column is drawn from the strip
     return {(x, y) for x, y in out
             if not (8 * DIVER_COL <= x < 8 * DIVER_COL + 8 and DIVER_TOP <= y < DIVER_TOP + WINDOW)}
@@ -1040,13 +1159,14 @@ def walk_dots(pace):
     return out
 
 
-def descent_dots(step, legs=None, skill=1):
+def descent_dots(step, legs=None, skill=1, wreck=0):
     """The picture at a step of the descent, 0 to DESC_END. Step 0 is the title,
-    where the legs (0 or 1) kick on their own time and the bottom line is the
-    level, 0 to 2."""
+    where the legs (0 or 1) kick on their own time, "press fire" is in the sky
+    and the bottom line is the level, 0 to 2. The line above it names the
+    wreck, None for neither line."""
     p = min(step >> 1, TRAVEL)
     frame = (1 if step & 4 else 0) if legs is None else legs
-    out = sea_scene()
+    out = sea_scene() | (press_dots() if step == 0 else set())
     for y in range(DIVER_TOP, DIVER_TOP + WINDOW):
         b = diver_row(frame, y - DIVER_TOP + TRAVEL - p)
         out.update((8 * DIVER_COL + i, y) for i in range(8) if b & (0x80 >> i))
@@ -1054,8 +1174,10 @@ def descent_dots(step, legs=None, skill=1):
         out = {(x, y) for x, y in out
                if not (8 * DIVER_COL <= x < 8 * (DIVER_COL + WALK_COLS) and WALK_TOP <= y < WALK_TOP + WALK_ROWS)}
         out |= walk_dots(min((step - WALK_FROM) // 2, WALK_PACES - 1))
+    if wreck is None:
+        return out
     line = NAMES.index("M_SKIPS" if step else SKILLS[skill])
-    return out | message_dots(line)
+    return out | message_dots(line) | message_dots(NAMES.index("M_W_" + WRECKS[wreck]["name"].upper()), 65)
 
 
 # ------------------------------------------------------------------ the climb
@@ -1147,7 +1269,7 @@ def checks():
     round_trip = distance(start, chest, shaft())
     if round_trip is None or round_trip <= out_trip:
         raise SystemExit("the maze: there must be a longer way round the jellyfish's shaft")
-    if distance(start, chest, {eel}) is not None:
+    if eel and distance(start, chest, {eel}) is not None:
         raise SystemExit("the maze: the eel must be on every way to the salvage")
     if distance(start, harpoon, {eel} | {p for p in range(len(grid)) if not water[p]}) is None:
         raise SystemExit("the maze: the harpoon must lie this side of the eel and the shark")
@@ -1193,30 +1315,36 @@ def overlays():
 
 
 def build(out):
-    grid = cells()
-    out_trip, round_trip = checks()
+    trips = []
+    for n in range(len(WRECKS)):
+        use(n)
+        trips.append(checks())
+    use(0)
     views = []
     for c in range(12):
         for v in range(variants(c)):
             views += strip(c, v)
+    dark_strip = len(views) // 64
+    views += [0] * 64                   # out of the lamp's reach
 
     over, table = overlays()
 
-    # hud.bin, two slices: each message is 12 columns of 8 rows (72 to 79),
+    # hud.bin, three slices: each message is 12 columns of 8 rows (72 to 79),
     # bottom first, padded to 128 bytes. Then the bar's label, and its two
-    # right-hand columns for 0 to 3 spears. These fall in the second slice.
+    # right-hand columns for 0 to 3 spears, in the slice the messages end in.
     hud = []
     for n in range(len(MESSAGES)):
         d = message_dots(n)
         for c in range(12):
             hud += pack(d, c, 72, 79)
         hud += [0xFF] * 32
-    assert SLICE <= len(hud) < 2 * SLICE
-    label = len(hud) - SLICE
+    extra = len(hud) // SLICE
+    assert len(hud) + 80 <= (extra + 1) * SLICE <= 3 * SLICE
+    label = len(hud) - extra * SLICE
     d = text_dots("AIR", 0, 65)
     for c in range(2):
         hud += pack(d, c, 64, 71)
-    spears = len(hud) - SLICE
+    spears = len(hud) - extra * SLICE
     for n in range(SPEARS + 1):
         d = bar_dots(0, n)
         for c in (10, 11):
@@ -1232,7 +1360,7 @@ def build(out):
             data += pack(dots, c, 64, 79)
         return data
 
-    drop = screen(descent_dots(0))
+    drop = screen(descent_dots(0, wreck=None))
     diver = len(drop)
     drop += diver_strip(0) + diver_strip(1)
     walk = len(drop)
@@ -1249,32 +1377,46 @@ def build(out):
         cut += cut_window(place)
     assert CUT_TOP - 4 >= 0 and CUT_TOP + CUT_TRAVEL - 1 + 11 <= 63
 
-    for name, data, slices in (("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 2),
-                               ("map.bin", screen(map_base(0)), 1), ("map2.bin", screen(map_base(1)), 1),
-                               ("drop.bin", drop, 1), ("cut.bin", cut, 1)):
+    files = [("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 3), ("drop.bin", drop, 1),
+             ("cut.bin", cut, 1)]
+    for n, w in enumerate(WRECKS):
+        use(n)
+        files += [(f"map_{w['name']}_{deck}.bin", screen(map_base(deck)), 1) for deck in (0, 1)]
+    use(0)
+    for name, data, slices in files:
         with open(os.path.join(out, name), "wb") as f:
             f.write(padded(data, slices, name))
 
     def bits(solid):        # a bit a square, the leftmost of eight in bit 7
         return [sum(0x80 >> i for i in range(8) if solid[at + i]) for at in range(0, len(solid), 8)]
 
-    with open(os.path.join(out, "coretab.inc"), "w") as f:
+    # What every slice may use: the messages' numbers and the descent's
+    # sizes. Then each wreck's own, for its copy of src/dive.inc.
+    with open(os.path.join(out, "common.inc"), "w") as f:
         f.write("; Made by tools/views.py. Do not edit.\n")
         for n, (name, _) in enumerate(MESSAGES):
-            f.write(f"{name:<10}= {n}\n")
-        f.write(f"START_POS = {find('S')}\nSTART_DIR = {START_DIR}\n")
-        f.write(f"JELLY_POS = {find('J')}\nJELLY_DIR = {STEP[JELLY_DIR] & 255}\nCHEST_POS = {find('$')}\n")
-        f.write(f"EEL_POS   = {find('E')}\nHARP_POS  = {find('H')}\n")
-        f.write(f"LADDER_D  = {ladders()[0]}\nLADDER_U  = {ladders()[1]}\nMAP_TOP   = {MAP_TOP}\n")
-        for n, name in enumerate("AB"):
-            f.write(f"LAIR_{name}    = {lairs()[n]}\nLAIR_{name}_DIR = {LAIR_DIRS[n]}\n")
-        f.write(f"LAIR_ROW  = {LAIR_SPLIT * 16}\nDIVE_TRAVEL = {TRAVEL}\nDESC_END  = {DESC_END}\n")
-        f.write("Maze\n" + byte_lines(bits(grid), 2))
-        f.write("Sea\n" + byte_lines(bits(sea()), 2))
+            f.write(f"{name:<12}= {n}\n")
+        f.write(f"MAP_TOP   = {MAP_TOP}\nDIVE_TRAVEL = {TRAVEL}\nDESC_END  = {DESC_END}\n"
+                f"WRECKS    = {len(WRECKS)}\n")
+    for n, w in enumerate(WRECKS):
+        use(n)
+        with open(os.path.join(out, f"coretab_{w['name']}.inc"), "w") as f:
+            f.write(f"; Made by tools/views.py. Do not edit. The {w['title'].title()}.\n")
+            f.write(f"START_POS = {find('S')}\nSTART_DIR = {START_DIR}\n")
+            f.write(f"JELLY_POS = {find('J')}\nJELLY_DIR = {STEP[JELLY_DIR] & 255}\nCHEST_POS = {find('$')}\n")
+            f.write(f"EEL_POS   = {find('E')}\nHARP_POS  = {find('H')}\n")
+            f.write(f"LADDER_D  = {ladders()[0]}\nLADDER_U  = {ladders()[1]}\n")
+            for k, name in enumerate("AB"):
+                f.write(f"LAIR_{name}    = {lairs()[k]}\nLAIR_{name}_DIR = {LAIR_DIRS[k]}\n")
+            f.write(f"LAIR_ROW  = {LAIR_SPLIT * 16}\nDARK      = {int(DARK)}\n")
+            f.write("Maze\n" + byte_lines(bits(cells()), 2))
+            f.write("Sea\n" + byte_lines(bits(sea()), 2))
+    use(0)
 
     with open(os.path.join(out, "painttab.inc"), "w") as f:
         f.write("; Made by tools/views.py. Do not edit.\n")
-        f.write(f"HUD_LABEL = $F000 + {label}\nHUD_SPEARS = $F000 + {spears}\n")
+        f.write(f"HUD_LABEL = $F000 + {label}\nHUD_SPEARS = $F000 + {spears}\nHUD_EXTRA = {extra}\n")
+        f.write(f"DARK_STRIP = {dark_strip}\nPRESS_COL = {PRESS[0] // 8}\nPRESS_LOW = {79 - (PRESS[1] + 4)}\n")
         f.write(f"DIVER_STRIPS = $F000 + {diver}\nSTRIP_LEN = {STRIP_LEN}\nDIVER_COL = {DIVER_COL}\n")
         f.write(f"DIVER_LOW = {79 - (DIVER_TOP + WINDOW - 1)}\nDIVER_ROWS = {WINDOW}\n")
         f.write(f"WALK_FRAMES = $F000 + {walk}\nWALK_LOW = {79 - (WALK_TOP + WALK_ROWS - 1)}\n")
@@ -1289,7 +1431,8 @@ def build(out):
         for i, marks in enumerate(MARKS):
             f.write(("MarkBits\n" if not i else "") + byte_lines(marks))
     print(f"views: {STRIPS} strips, {len(views)} bytes; overlays {len(over)} bytes; words {len(hud)} bytes; "
-          f"salvage {out_trip} squares from the hatch, {round_trip} the way round")
+          + "; ".join(f"{w['title'].title()}: salvage {a} squares from the hatch, {b} the way round"
+                      for w, (a, b) in zip(WRECKS, trips)))
 
 
 def sheet(path):

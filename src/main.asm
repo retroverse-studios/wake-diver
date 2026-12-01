@@ -7,14 +7,16 @@
 ;
 ; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K
 ; RAM banks. The dive is the kit's room 0. Its code is in three slices: the
-; controls and rules in the room's own, the drawing and the life round them in
-; two more, reached through Far in the fixed slice. tools/views.py draws the
-; pictures.
+; controls and rules in the wreck's own, the drawing and the life round them in
+; two more, reached through Far in the fixed slice. Each wreck has its own copy
+; of the rules (tools/wreck_rules.py), in its own slice, and the zero page
+; variable wreck says which: the fixed slice sends the room's work there.
+; tools/views.py draws the pictures.
 
         processor 6502
 
-SLICES          = 16            ; 32K. Each slice is 2K; the last is the kit's fixed slice
-SL_MENU         = 0             ; room 0: the controls and the rules
+SLICES          = 32            ; 64K. Each slice is 2K; the last is the kit's fixed slice
+SL_MENU         = 0             ; room 0: the Kittiwake's controls and rules
 SL_SQUARES      = 1             ; the kit's multiply tables. Nothing multiplies; the kit needs the slice
 SL_DATA         = 2             ; the kit's help pages. None; the kit needs the labels
 SL_VIEWS        = 3             ; 3 and 4: the view's strips
@@ -23,9 +25,12 @@ SL_MAP          = 7             ; the map before anything is swum
 SL_PAINT        = 8             ; code: drawing
 SL_LIFE         = 9             ; code: colour, sound, silt and bubbles
 SL_DROP         = 10            ; the descent's picture, and the diver on the line
-SL_HUD          = 11            ; 11 and 12: the words
-SL_MAP2         = 13            ; the hold's map before anything is swum
+SL_HUD          = 11            ; 11 to 13: the words
 SL_CUT          = 14            ; the ship cut open, and the diver on the ladder
+SL_MAP2         = 15            ; the Kittiwake's hold's map before anything is swum
+SL_WICK         = 16            ; the Wick's controls and rules
+SL_WMAP         = 17            ; the Wick's maps, its main deck's
+SL_WMAP2        = 18            ; and its hold's
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
@@ -34,7 +39,7 @@ AIR_FULL        = 255
 AIR_LOW         = 64
 GONE            = $7F           ; a bubble that is not there
 BAR_PARTS       = 5             ; four of the bar, and the spears
-SPECKS          = 5             ; of silt
+SPECKS          = 4             ; of silt
 EASY            = 0             ; the levels, chosen at the title. What each changes
 NORMAL          = 1             ; is in tables with the rules (src/dive.inc)
 HARD            = 2
@@ -72,6 +77,10 @@ U_CSHOW         = 169           ; show it, and draw the view of the deck you cli
 U_END           = 170
 U_LOOK          = $FE           ; a turn taken: look round, in the next spell (NewView)
 TITLE           = $FE           ; desc: the title screen, waiting for fire
+SWITCH          = $FD           ; desc: another wreck chosen at the title, to start at the end of the work
+REDRAW          = $FC           ; desc: the title kept on screen while it is drawn for the wreck chosen
+SWITCH_TICKS    = 24            ; time the start of another wreck takes (tests/test_dive.py measures it)
+DRIFT_TICKS     = 24            ; and a bubble's and a speck's move
 
 ; FARCALL slice, routine: call a routine in another slice. Spoils A.
         MAC FARCALL
@@ -84,6 +93,7 @@ TITLE           = $FE           ; desc: the title screen, waiting for fire
         ENDM
 
         include "kit_defs.inc"
+        include "common.inc"    ; the messages' numbers, and sizes every slice uses (tools/views.py)
 
         org ROOMZP
         include "dive_zp.inc"
@@ -97,8 +107,8 @@ ZPEND
 
         org SL_MENU * $800
         rorg $F000
-        include "dive.inc"
-        ECHO "slice 0, the rules:", [$F800 - *]d, "bytes free"
+        include "dive_kittiwake.inc"
+        ECHO "slice 0, the Kittiwake's rules:", [$F800 - *]d, "bytes free"
 
         org SL_SQUARES * $800
         rorg $F000
@@ -119,7 +129,7 @@ HelpHi  .byte 0
 
         org SL_MAP * $800
         rorg $F000
-        incbin "map.bin"
+        incbin "map_kittiwake_0.bin"
 
         org SL_PAINT * $800
         rorg $F000
@@ -137,14 +147,29 @@ HelpHi  .byte 0
 
         org SL_HUD * $800
         rorg $F000
-        incbin "hud.bin"        ; two slices
-
-        org SL_MAP2 * $800
-        rorg $F000
-        incbin "map2.bin"
+        incbin "hud.bin"        ; three slices
 
         org SL_CUT * $800
         rorg $F000
         incbin "cut.bin"
+
+        org SL_MAP2 * $800
+        rorg $F000
+        incbin "map_kittiwake_1.bin"
+
+        org SL_WICK * $800
+        rorg $F000
+        include "dive_wick.inc"
+        ECHO "slice 16, the Wick's rules:", [$F800 - *]d, "bytes free"
+
+        org SL_WMAP * $800
+        rorg $F000
+        incbin "map_wick_0.bin"
+        incbin "map_wick_1.bin" ; the next slice
+
+; The empty slices, up to the fixed one.
+        org (SL_WMAP2 + 1) * $800
+        rorg $F000
+        ds (SLICES - SL_WMAP2 - 2) * $800, $FF
 
         include "kit_fixed.inc"

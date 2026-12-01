@@ -2,13 +2,13 @@
 ### Instructions · RetroVerse Studios · For the Atari 2600
 
 *Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for the
-play test cartridge, which holds the first wreck on the chart.*
+play test cartridge, which holds the first two wrecks on the chart.*
 
 ---
 
 <!-- DRAFT, 2026-12-01. The story, the chart and the wrecks' notes are a
-first draft for the author to rewrite, as Deep Six's were. Only the
-Kittiwake is in the cartridge. The other five wrecks are story so far: their
+first draft for the author to rewrite, as Deep Six's were. The Kittiwake and
+the Wick are in the cartridge. The other four wrecks are story so far: their
 creatures and rules come from docs/setting-ideas.md and nothing about them
 is decided. The rules sections describe the cartridge as built and tested. -->
 
@@ -43,7 +43,8 @@ Start where she started. The first mark is the easy one.
 ## The chart
 
 Calder's six wrecks, in the order she marked them. This cartridge holds the
-first. The others are on the chart, and they are not in the cartridge yet.
+first two. The others are on the chart, and they are not in the cartridge
+yet.
 
 ### 1. Kittiwake
 
@@ -65,9 +66,10 @@ Below it the hold is dark.
 
 She was carrying a new lens for a lighthouse that never got it. Cold,
 green and dark below her rails. Your lamp is the only light aboard, and
-something in her lamp room hunts by it.
+something in her hold hunts by it.
 
-> *Black as a pocket. Keep the lamp low and count your turns.*
+> *Black as a pocket. Count your turns. When you see its light, put yours
+> out.*
 
 ### 3. Plenty
 
@@ -113,13 +115,14 @@ to it, and her boat came back without her.
 Insert the cartridge with the power off, then switch the console on. Use
 the left joystick.
 
-<img src="manual/pictures/title.png" width="448" alt="The title: WAKE DIVER over a boat on the surface, a diver at the water line, a wreck on the sea bed, and PRESS FIRE over NORMAL">
+<img src="manual/pictures/title.png" width="448" alt="The title: WAKE DIVER and PRESS FIRE over a boat on the surface, a diver at the water line, a wreck on the sea bed, then KITTIWAKE between arrows up and down, over NORMAL">
 
-*The title. Your boat, your diver at the surface, and the Kittiwake on the
-sand below.*
+*The title. Your boat, your diver at the surface, and the wreck on the sand
+below.*
 
-Choose a level under **Press fire**. Push the stick left or right to change
-it, or press SELECT to step through all three. Then press the button.
+Under the picture are the wreck and the level. Push the stick up or down to
+choose the wreck, the Kittiwake or the Wick. Push it left or right to choose
+the level, or press SELECT to step through all three. Then press the button.
 
 The diver goes down the line, crosses the sand and walks in through a door
 in the hull. Press the button again to skip straight to the wreck.
@@ -209,6 +212,42 @@ through. Your arrow blinks where you are and points the way you face.
 
 Your air keeps going while the map is open. Let go of the button to look
 around again.
+
+---
+
+## The Wick
+
+<img src="manual/pictures/wick-title.png" width="448" alt="The title with WICK between the arrows">
+
+The Wick is dark. Your lamp lights your own square and the next. Past them
+the view is black, so count your turns and use your map. Things show only
+once they are a square away.
+
+<img src="manual/pictures/wick-inside.png" width="448" alt="A corridor lit only near you, black in the middle, and FIND THE SALVAGE">
+
+Your lamp is the **Colour/B&W switch** on the console. Colour is on, B&W is
+off. With it off you see nothing at all, but the words still tell you when
+you bump the hull, and you can still hear.
+
+Something lives in her hold where the Kittiwake has its shark. It goes
+round its own water the same way, and comes for you down a straight run of
+it, but only if it can see your light. It carries a light of its own, so
+you see it in the dark from three squares off.
+
+<img src="manual/pictures/wick-lure.png" width="448" alt="Two squares of corridor lit, and far off in the dark a small fish with a light over its head, A LIGHT IN THE DARK">
+<img src="manual/pictures/wick-jaws.png" width="448" alt="The view in red, the hunter's mouth full of teeth close in front, JAWS! GET CLEAR">
+
+When you see its light, put yours out. It cannot find you in the dark, and
+it goes back to its round. Turning the lamp off or on is not a turn. The
+harpoon works on it as on the shark.
+
+Its salvage is the lens, in the hold. The Wick has a jellyfish too, and no
+eel.
+
+<img src="manual/pictures/wick-map.png" width="448" alt="The map of the Wick's hold, and THE HOLD">
+
+In Stella, F3 is Colour and F4 is B&W. On the web page, use the Lamp
+button or the L key.
 
 ---
 
@@ -328,6 +367,8 @@ The difficulty switches do nothing.
 - The shark can only see straight down a passage. Step round a corner and
   it loses you.
 - Take the harpoon first. Two spears are enough for the shark and the eel.
+- In the Wick, put the lamp out the moment you see a light that is not
+  yours. Count your steps in the dark, and light it again to look.
 - Before you take the chest, check your map for the shortest way back to
   the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you

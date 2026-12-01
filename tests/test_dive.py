@@ -6,7 +6,10 @@ unhurt at each level, with the harpoon or without, and the cartridge is driven
 along its answers. Then each piece of work's time is checked against what is
 asked for.
 
-    python3 tests/test_dive.py
+    python3 tests/test_dive.py              the Kittiwake
+    WRECK=1 python3 tests/test_dive.py      the Wick, chosen on the title
+
+Each wreck has its own copy of the rules, so each is tested on its own.
 """
 import heapq
 import itertools
@@ -23,6 +26,10 @@ from labtest import Lab, report  # noqa: E402
 import views as V  # noqa: E402
 
 NAMES = [n for n, _ in V.MESSAGES]
+WRECK = V.WRECK                 # tools/views.py takes it from the environment
+RULES = 16 * WRECK              # the slice of the wreck's rules
+NEWVIEW = "NewView" + ("" if WRECK == 0 else "_W")
+SHARK_SAID = ("M_JAWS", "M_LURE") if V.DARK else ("M_SHARK", "M_FIN")
 GRID, SEA = V.cells(), V.sea()
 START, CHEST, EEL, HARPOON = (V.find(c) for c in "S$EH")
 LADDER_D, LADDER_U = V.ladders()
@@ -41,8 +48,8 @@ LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's botto
 class Dive:
     """The rules, as src/dive.inc has them."""
 
-    def __init__(self, skill=NORMAL):
-        self.skill = skill
+    def __init__(self, skill=NORMAL, lamp=True):
+        self.skill, self.lamp = skill, lamp
         self.pos, self.facing = START, V.START_DIR
         self.jpos, self.jdir, self.jwait = V.find("J"), V.STEP[V.JELLY_DIR], 0
         self.spos, self.sdir, self.srest = LAIRS[0], V.LAIR_DIRS[0], 0
@@ -61,7 +68,7 @@ class Dive:
 
     def key(self):
         return (self.pos, self.facing, self.jpos, self.jdir, self.jwait, self.spos, self.sdir, self.srest,
-                self.eel, self.spears, self.got, self.state)
+                self.eel if EEL else 0, self.spears, self.got, self.state, self.lamp)
 
     @property
     def hurts(self):
@@ -115,7 +122,8 @@ class Dive:
             self.srest -= 1
             return
         way = None
-        for d in (3, 2, 1, 0):          # does it see you down a straight run of its water?
+        sees = self.lamp or not V.DARK      # a dark wreck's hunter sees only your light
+        for d in (3, 2, 1, 0) if sees else ():          # does it see you down a straight run of its water?
             p = self.spos
             for _ in range(SIGHT[self.skill]):
                 p += V.STEP[d]
@@ -236,7 +244,7 @@ class Dive:
     def look(self):
         self.swum.add(self.pos)
         eel = 0 if self.eel == EEL_DEAD else self.eel
-        *view, seen = V.look(self.pos, self.facing, self.where(), eel)
+        *view, seen = V.look(self.pos, self.facing, self.where(), eel, self.lamp)
         self.seen = view
         jelly, shark, hole, chest, harpoon, hatch, ladder = seen
         self.red = 0
@@ -250,7 +258,7 @@ class Dive:
             if event == "M_WAIT" and (jelly or shark or hole):
                 event = None            # what is ahead says more
             self.msg = event or (
-                ("M_SHARK" if shark == 1 else "M_FIN") if shark else
+                SHARK_SAID[0 if shark == 1 else 1] if shark else
                 ("M_HOLE", "M_EYES", "M_EEL")[eel] if hole else
                 ("M_JELLY" if jelly == 1 else "M_MOVES") if jelly else
                 "M_GLINT" if chest else "M_METAL" if harpoon else
@@ -258,6 +266,11 @@ class Dive:
                 ("M_UP" if self.pos & 128 else "M_DOWN") if ladder else
                 "M_BACK" if self.got else
                 "M_FIND" if self.pos == START else "M_CALM")
+
+    def set_lamp(self, on):
+        """The Colour/B&W switch: not a turn."""
+        self.lamp, self.event = on, "M_LAMP" if on else "M_DARK"
+        self.look()
 
     def shown_spears(self):
         return 0 if self.spears == LYING else self.spears
@@ -350,7 +363,7 @@ def drifting(lab):
             end, mid = (0x30, 0x48) if w else (0x60, 0x90)
             for r, bits in zip(range(row, row + 4), (end, mid, mid, end)):
                 out ^= {(col * 8 + b, r) for b in range(8) if bits & (0x80 >> b)}
-    for i in range(5):
+    for i in range(4):
         row = lab.z("ps", i)
         if row & 0x80:
             out ^= {(lab.z("px", i), row & 0x7F)}
@@ -361,7 +374,9 @@ PIECES = ["DropUnit", "Show", "BaseUnit", "CellUnit", "ViewUnit", "ObjUnit", "Ba
           "CutUnit", "CBarUnit", "CWordUnit", "CShow"]
 TIMED = {name: 8 for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "Lower", "LineUnit"]}
 TIMED["Drift"] = 9              # name: its slice
-TIMED["NewView"] = 0
+TIMED[NEWVIEW] = RULES
+if WRECK:
+    TIMED["SwitchWreck"] = 0    # the title chose this wreck, from the first's rules
 LOOK_TICKS = 48                 # the second spell of a frame has 52
 
 
@@ -383,7 +398,9 @@ class Rig:
         self.tick = 0
         self.dives = []
         self.skill = NORMAL
+        self.bw = False             # the Colour/B&W switch: in B&W a dark wreck's lamp is out
         self.hidden = 0             # frames the bottom line has been black
+        self.slow = []              # turns that took long to draw, and where
         self.places = []            # (down, place) of the diver on the ladder, each frame of a climb
         self.cuts = 0
 
@@ -406,8 +423,12 @@ class Rig:
     def z(self, name, i=0):
         return self.lab.z(name, i)
 
-    def frame(self, **inputs):
-        self.lab.frame(**inputs)
+    def frame(self, stick="", fire=False, reset=False, select=False):
+        lab = self.lab
+        lines = lab.run.frame(stick=stick, fire=fire, reset=reset, select=select, bw=self.bw)
+        if lines != 262:
+            lab.bad_frames.append((lab.n, lines))
+        lab.n += 1
         t = self.z("airtick")
         if self.model and not self.model.state and t < self.tick:
             self.model.tick()
@@ -444,7 +465,7 @@ class Rig:
         return {"pos": m.pos, "facing": m.facing, "jpos": m.jpos, "jdir": m.jdir & 255, "jwait": m.jwait,
                 "spos": m.spos, "sdir": m.sdir, "srest": m.srest, "eel": m.eel, "spears": m.spears,
                 "state": m.state, "got": m.got, "air": m.air, "desc": 0, "msg": NAMES.index(m.msg), "red": m.red,
-                "skill": m.skill}
+                "skill": m.skill, "lamp": 8 if m.lamp else 0, "wreck": RULES}
 
     def check(self, what):
         self.settle()
@@ -473,7 +494,11 @@ class Rig:
             self.frame(**held)
         self.frame()
         self.frame()
-        return None if self.model.msg in ("M_INTO", "M_ONTO") else frames     # a climb is shown, not drawn
+        if self.model.msg in ("M_INTO", "M_ONTO") or (playing and self.model.state == 1):
+            return None             # a climb is shown, not drawn; and air running out mid-turn starts it again
+        if frames > 18:
+            self.slow.append((frames, key, self.model.msg, self.model.pos, self.model.event))
+        return frames
 
     def words(self, what, title):
         """The title blinks "press fire" over the level, in the level's colour.
@@ -487,12 +512,12 @@ class Rig:
         if title:
             self.blinks.add(upper)
 
-    def title_check(self, what):
+    def title_check(self, what, wreck=WRECK):
         """Compare the title on screen: the diver at the top, legs kicking."""
         legs = 1 if self.z("frame") & 32 else 0
         got = self.lab.picture(bank=self.z("front")) ^ drifting(self.lab)
         self.words(what, title=True)
-        want = V.descent_dots(0, legs, self.skill)
+        want = V.descent_dots(0, legs, self.skill, wreck)
         if got != want or self.z("skill") != self.skill:
             self.wrong.append((what, "the title", len(got - want), len(want - got), sorted(got ^ want)[:6]))
         self.drops += 1
@@ -509,16 +534,28 @@ class Rig:
         self.title()
 
     def title(self):
-        """Wait for the title to be up, its level written."""
+        """Wait for the title to be up, its lines written, and this test's
+        wreck chosen."""
         n = 0
-        while self.z("desc") != TITLE or self.z("barpart"):
+        while self.z("desc") != TITLE or self.z("barpart") or self.z("wreck") != RULES:
+            if self.z("desc") == TITLE and not self.z("barpart") and self.z("wreck") != RULES:
+                for _ in range(3):
+                    self.frame(stick="D")   # the other wreck
             self.frame()
             n += 1
-            if n > 90:
+            if n > 300:
                 raise SystemExit("no title")
         self.frame()
         self.frame()
         self.hidden = 0
+
+    def lamp(self, on, what):
+        """Turn the Colour/B&W switch, and compare the view it gives."""
+        self.bw = not on
+        self.frame()
+        if not self.model.state:
+            self.model.set_lamp(on)
+        self.check(what)
 
     def choose(self, level):
         """At the title, push the stick until the level is this one."""
@@ -544,7 +581,7 @@ class Rig:
             n += 1
             if n > 700:
                 raise SystemExit("the descent never ended")
-        self.model, self.tick = Dive(self.skill), self.z("airtick")
+        self.model, self.tick = Dive(self.skill, not self.bw), self.z("airtick")
         self.frame()
         return n
 
@@ -569,10 +606,10 @@ class Rig:
             d = self.z("desc")
             if 0 < d < V.DESC_END and (fire_after is None or n <= fire_after):
                 got = self.lab.picture(bank=self.z("front")) ^ drifting(self.lab)
-                want = V.descent_dots(d)
-                if self.z("barpart"):       # "fire skips" is part written: leave its rows
-                    got = {dot for dot in got if dot[1] < 72}
-                    want = {dot for dot in want if dot[1] < 72}
+                want = V.descent_dots(d, wreck=WRECK)
+                if self.z("barpart"):       # "fire skips" part written, "press fire" not yet gone: leave them
+                    got = {dot for dot in got if dot[1] < 72 and not (11 <= dot[1] <= 15 and dot[0] >= 48)}
+                    want = {dot for dot in want if dot[1] < 72 and not (11 <= dot[1] <= 15 and dot[0] >= 48)}
                     if d > 3:
                         self.wrong.append((what, "the bottom line is late", d, 0, []))
                 if got != want:
@@ -593,7 +630,7 @@ class Rig:
                     self.wrong.append((what, "something happened on the way down", self.z("air"), self.z("pos"), []))
             if n > 700:
                 raise SystemExit("the descent never ended")
-        self.model, self.tick = Dive(self.skill), self.z("airtick")
+        self.model, self.tick = Dive(self.skill, not self.bw), self.z("airtick")
         self.frame()
         return n, steps
 
@@ -673,12 +710,13 @@ def hunt(rig, q, prey, pushes, armed):
 
 
 def armed(rig, results):
-    """Fetch the harpoon, spear the shark, spear the eel, and go home."""
+    """Fetch the harpoon, spear the shark, spear the eel if there is one, and
+    go home."""
     legs, m = [], Dive(rig.skill)
     for name, want, left in (
             ("the harpoon", lambda s: s.spears == SPEARS[s.skill], lambda s: distances(HARPOON)[s.pos]),
             ("the shark speared", lambda s: s.srest == DEAD, lambda s: 0),
-            ("the eel speared", lambda s: s.eel == EEL_DEAD, lambda s: 0),
+            *((("the eel speared", lambda s: s.eel == EEL_DEAD, lambda s: 0),) if EEL else ()),
             ("home", lambda s: s.state == 2, homeward)):
         path, m = search(m, want, left)
         if path is None:
@@ -689,11 +727,12 @@ def armed(rig, results):
     for n, path in enumerate(legs):
         drive(rig, path, f"{LEVELS[rig.skill]}, armed leg {n}", charts=9)
     c = rig.model.counts
-    spare = SPEARS[rig.skill] - 2
-    results.append((rig.z("state") == 2 and rig.z("srest") == DEAD and rig.z("eel") == EEL_DEAD
-                    and rig.z("spears") == spare and c["speared the shark"] == 1 and c["speared the eel"] == 1,
-                    f"{LEVELS[rig.skill]}: armed, it spears the shark and the eel and gets home, in "
-                    f"{sum(map(len, legs))} pushes, with {spare} spears left"))
+    spare = SPEARS[rig.skill] - (2 if EEL else 1)
+    results.append((rig.z("state") == 2 and rig.z("srest") == DEAD and (rig.z("eel") == EEL_DEAD or not EEL)
+                    and rig.z("spears") == spare and c["speared the shark"] == 1
+                    and c["speared the eel"] == (1 if EEL else 0),
+                    f"{LEVELS[rig.skill]}: armed, it spears the shark" + (" and the eel" if EEL else "")
+                    + f" and gets home, in {sum(map(len, legs))} pushes, with {spare} spears left"))
 
 
 def longest_look():
@@ -709,15 +748,17 @@ def longest_look():
             while len(ahead) < 4 and not GRID[p + V.STEP[facing]]:
                 p += V.STEP[facing]
                 ahead.append(p)
-            for jpos, spos, got, eel in itertools.product(ahead, ahead, (0, 1), (0, 2, EEL_DEAD)):
+            for jpos, spos, got, eel, lamp in itertools.product(ahead, ahead, (0, 1), (0, 2, EEL_DEAD),
+                                                                 (8, 0) if V.DARK else (8,)):
                 for name, value in (("pos", pos), ("facing", facing), ("jpos", jpos), ("spos", spos),
                                     ("srest", 0), ("got", got), ("eel", eel), ("spears", LYING), ("state", 0),
-                                    ("desc", 0), ("event", 0xFF), ("curslice", 0)):
+                                    ("desc", 0), ("event", 0xFF), ("curslice", RULES), ("wreck", RULES),
+                                    ("lamp", lamp)):
                     m.ram[sym[name] & 0x7F] = value
-                m.e3slice, m.e3bank = 0, None
+                m.e3slice, m.e3bank = RULES, None
                 m.sp = 0xFD
                 m.ram[0x7F], m.ram[0x7E] = (back - 1) >> 8, (back - 1) & 255
-                m.pc = sym["NewView"]
+                m.pc = sym[NEWVIEW]
                 start = m.clk
                 while m.pc != back:
                     m.step()
@@ -752,23 +793,42 @@ def main():
     rig = Rig(scramble=5)
     results = []
 
-    # the title waits, whatever the stick does
+    # the title waits
     rig.title()
     legs, still = set(), True
     for n in range(700):
-        rig.frame(stick="U" if n % 40 < 4 else "")
+        rig.frame()
         legs.add(rig.title_check(f"the title, frame {n}"))
         still &= rig.z("desc") == TITLE and rig.z("air") == AIR_FULL and rig.z("pos") == START
     results.append((still and legs == {0, 1} and rig.blinks == {0x0E, 0x06},
                     "the title waits for fire, with the cartridge's RAM scrambled, the diver's legs kick and "
-                    "\"press fire\" blinks"))
+                    "the wreck's name blinks"))
+
+    # up and down choose the wreck: the title is drawn again for it, and kept
+    # on screen meanwhile
+    shown, before = [], len(rig.wrong)
+    for k in "DU":
+        for _ in range(3):
+            rig.frame(stick=k)
+        n = 0
+        while rig.z("desc") != TITLE or rig.z("barpart"):
+            rig.frame()
+            n += 1
+            if n > 120:
+                raise SystemExit("the title never came back")
+        rig.frame()
+        rig.frame()
+        shown.append(rig.z("wreck") // 16)
+        rig.title_check(f"the title after {k}", shown[-1])
+    results.append((shown == [1 - WRECK, WRECK] and len(rig.wrong) == before,
+                    f"up and down at the title choose the wreck, and the title names it: {shown}"))
 
     # the stick and SELECT set the level, and only that
     chosen, before = True, len(rig.wrong)
     for how, level in ((dict(stick="R"), HARD), (dict(stick="R"), HARD), (dict(stick="L"), NORMAL),
                        (dict(stick="L"), EASY), (dict(stick="L"), EASY), (dict(select=True), NORMAL),
-                       (dict(select=True), HARD), (dict(select=True), EASY), (dict(stick="D"), EASY),
-                       (dict(select=True), NORMAL), (dict(select=True), HARD)):
+                       (dict(select=True), HARD), (dict(select=True), EASY),
+                       (dict(select=True), NORMAL), (dict(select=True), HARD), (dict(select=True), EASY)):
         for _ in range(3):
             rig.frame(**how)
         for _ in range(9):
@@ -881,10 +941,33 @@ def main():
         if q.random() < 0.04 and not rig.model.state:
             rig.chart(f"after swim push {n}", linger=q.randrange(50))
 
+    # a dark wreck: the lamp turned off and on as you swim, and with it off the
+    # hunter never sees you
+    if V.DARK:
+        for n in range(300):
+            if rig.model.state:
+                rig.restart(fire=True)
+                continue
+            if q.random() < 0.15:
+                rig.lamp(not rig.model.lamp, f"the lamp at swim push {n}")
+                continue
+            k = route(rig.model) if q.random() < 0.35 else q.choice("UUUULRDWW")
+            rig.redraws.append(rig.push(k))
+            rig.check(f"lamp swim push {n} {k}")
+        rig.bw = True
+        before = sum((d.counts for d in rig.dives), Counter())["the shark saw you"] + rig.model.counts["the shark saw you"]
+        hunt(rig, q, "shark", 300, False)
+        hunt(rig, q, "shark", 200, True)
+        after = sum((d.counts for d in rig.dives), Counter())["the shark saw you"] + rig.model.counts["the shark saw you"]
+        rig.bw = False
+        rig.begin()
+        results.append((after == before, "with the lamp out the hunter never sees you, over 500 pushes after it"))
+
     # go after each creature, waiting in its path now and then, armed or not
     for prey, pushes, spear in (("jelly", 150, False), ("eel", 150, False), ("shark", 250, False),
                                 ("eel", 150, True), ("shark", 350, True)):
-        hunt(rig, q, prey, pushes, spear)
+        if prey != "eel" or EEL:
+            hunt(rig, q, prey, pushes, spear)
 
     # the easy and the hard dive: won, armed, and the creatures met
     for level in (EASY, HARD):
@@ -913,7 +996,8 @@ def main():
                         f"{LEVELS[level]}: left alone, the air goes 1 every {sorted(gaps)} frames"))
         for prey, pushes, spear in (("jelly", 60, False), ("eel", 80, True), ("shark", 150, False),
                                     ("shark", 150, True)):
-            hunt(rig, q, prey, pushes, spear)
+            if prey != "eel" or EEL:
+                hunt(rig, q, prey, pushes, spear)
     rig.begin()
     rig.choose(NORMAL)
 
@@ -959,19 +1043,22 @@ def main():
     wanted = ["jelly in the way", "jelly drifted in", "swam at the shark", "the shark came", "the shark saw you",
               "swam at the eel", "the eel came out", "took the harpoon", "speared the shark", "speared the eel",
               "bumps", "waits", "climbed down", "climbed up"]
+    if not EEL:
+        wanted = [k for k in wanted if "eel" not in k]
     results.append((all(c[k] for k in wanted), f"over {len(rig.dives)} dives: "
                     + ", ".join(f"{k} {c[k]}" for k in wanted)))
 
     r = sorted(n for n in rig.redraws if n is not None)
     results.append((r[-1] <= 18, f"a turn is drawn in {r[0]} to {r[-1]} frames, half within {r[len(r) // 2]} "
-                    f"(a frame is a sixtieth of a second)"))
+                    f"(a frame is a sixtieth of a second)" + (f"; slow: {rig.slow[:5]}" if rig.slow else "")))
 
     sym, rom = rig.lab.sym, rig.lab.rom
     table = 8 * 2048 + sym["UnitTime"] - 0xF000
     asked = {name: rom[table + i] for i, name in enumerate(PIECES)}
-    asked.update({"Drift": 34, "MapBlink": 34, "MarkXor": sym.get("MARK_TICKS", 34),
+    asked.update({"Drift": sym.get("DRIFT_TICKS", 24), "MapBlink": 34, "MarkXor": sym.get("MARK_TICKS", 34),
                   "BarPart": sym.get("BAR_TICKS", 32), "Lower": sym.get("LOWER_TICKS", 24),
-                  "LineUnit": sym.get("LINE_TICKS", 30), "NewView": LOOK_TICKS})
+                  "LineUnit": sym.get("LINE_TICKS", 30), NEWVIEW: LOOK_TICKS,
+                  "SwitchWreck": sym.get("SWITCH_TICKS", 24)})
     short = [(k, -(-c // 64) + 2, asked[k]) for k, c in rig.longest.items() if -(-c // 64) + 2 > asked[k]]
     missing = sorted(set(TIMED) - set(rig.longest))
     worst = max(rig.longest.items(), key=lambda kv: kv[1])
@@ -980,9 +1067,10 @@ def main():
                     + (f"; NOT (piece, needs, asks): {sorted(short)}" if short else "")
                     + (f"; never ran: {missing}" if missing else "")))
 
-    wrong = eager()
-    results.append((not wrong, "fire on any of the first 24 frames after power on leaves title, view and map whole"
-                    + (f"; NOT: {wrong[:3]}" if wrong else "")))
+    if WRECK == 0:                      # power on is the first wreck's
+        wrong = eager()
+        results.append((not wrong, "fire on any of the first 24 frames after power on leaves title, view and "
+                        "map whole" + (f"; NOT: {wrong[:3]}" if wrong else "")))
 
     longest, looks = longest_look()
     results.append((-(-longest // 64) + 2 <= LOOK_TICKS,

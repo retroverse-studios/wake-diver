@@ -32,7 +32,19 @@ Michael agreed the next two on 2026-12-01.
 
 **12. More wrecks, chosen on a flat chart of the world.** Each wreck is a blinking dot on the chart. Built when there are three or four wrecks to choose from.
 
-**13. The cartridge stays at 32K** while that is enough, and grows only when it runs out. No ARM chip, as before.
+**13. The cartridge stays at 32K** while that is enough, and grows only when it runs out. No ARM chip, as before. It ran out with the second wreck and is 64K now.
+
+Michael agreed this on 2026-12-01, after playing the two-deck Kittiwake.
+
+**14. No going home empty-handed.** The hatch takes you aboard only with the salvage. Short of air without it, the dive ends when the air does, or RESET starts again.
+
+Michael chose these on 2026-12-01.
+
+**15. The second wreck is the Wick**, the dark one. Its lamp lights your square and the next; past them you see only the hunter, by the light it carries. The hunter comes for you only when it can see your lamp.
+
+**16. The wreck is chosen on the title**, with the stick up and down, its name on the line above the level. Both wrecks are open from the start. Calder's chart (decision 12) waits for three or four wrecks.
+
+**17. The lamp is the console's Colour/B&W switch.** Colour is on, B&W is off. With it off you see nothing, and the hunter cannot see you.
 
 Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 
@@ -55,6 +67,13 @@ Michael asked for ladders between decks, and how a player would know which way t
 - The hold is a murky green, the main deck blue, with no band of light from above.
 - Each deck has its own map, with its name under it. Both show the ladder from the start, and the main deck's the hatch.
 - Nothing is heard through the deck.
+
+**Two wrecks (2026-12-01)**
+
+- Each wreck has its own copy of the rules in its own slice, made from `src/dive.inc` by `tools/wreck_rules.py` with the wreck's squares as constants. Looking round only just fits its time, so the rules never look a wreck's numbers up. The fixed slice sends the room's work to the wreck chosen.
+- The Wick is the Kittiwake's layout turned east for west, with no eel; its hunter is the shark's rules and the shark's water. Its lens is the salvage. "JAWS! GET CLEAR" and "A LIGHT IN THE DARK" take the shark's words' places.
+- Turning the lamp off or on is not a turn. It says "LAMP OUT. LISTEN." or "YOUR LAMP IS ON". It waits while the map is up or a climb is shown.
+- "Press fire" moved into the sky over the title, to leave the line above the level for the wreck's name. It goes when the descent starts.
 
 **Levels**
 

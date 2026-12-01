@@ -66,6 +66,8 @@ rnd     ds 1
 pb      ds 4                    ; bubbles' rows. Bit 7: on screen. $7F: gone
 ps      ds SPECKS               ; silt's rows. Bit 7: on screen
 px      ds SPECKS               ; silt's dots across
+wreck   ds 1                    ; the slice of the rules of the wreck dived: SL_MENU or SL_WICK
+lamp    ds 1                    ; the Colour/B&W switch as last seen: 8 the lamp is on, 0 off
 t1      ds 1
 t2      ds 1
 t3      ds 1
