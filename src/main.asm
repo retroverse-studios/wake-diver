@@ -1,5 +1,6 @@
 ; Wake Diver, a play test. Go down a line from a boat, walk into the wreck,
-; swim its flooded maze to a chest and bring it back up the ladder you came down: shaded walls, a colour
+; swim its flooded maze, two decks and a ladder between, to a chest and bring it back up the ladder
+; you came down: shaded walls, a colour
 ; for every row, silt, bubbles, breathing, a jellyfish and an eel to time, a
 ; shark to flee or spear, waiting, and a map of where you have been. It is not
 ; yet the game's design.
@@ -23,11 +24,14 @@ SL_PAINT        = 8             ; code: drawing
 SL_LIFE         = 9             ; code: colour, sound, silt and bubbles
 SL_DROP         = 10            ; the descent's picture, and the diver on the line
 SL_HUD          = 11            ; 11 and 12: the words
+SL_MAP2         = 13            ; the hold's map before anything is swum
 
-MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the map
+MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
+                                ; hold's: bit 1 of the bank on screen says the map is up
 HOLD            = 20            ; frames of fire that make a hold, not a tap
-AIR_FULL        = 128
-AIR_LOW         = 32
+AIR_FULL        = 255
+AIR_LOW         = 64
+CLIMB           = 40            ; frames the bands of a climb pass over the view
 GONE            = $7F           ; a bubble that is not there
 BAR_PARTS       = 5             ; four of the bar, and the spears
 SPECKS          = 5             ; of silt
@@ -46,20 +50,22 @@ SFX_STING       = 4
 SFX_GOLD        = 5
 SFX_SHOT        = 6
 SFX_SPLASH      = 7
+SFX_UP          = 8
+SFX_DOWN        = 9
 SPLASH_LEN      = 36
 
 ; The pieces of drawing, in order. A new dive starts at U_DROP, a new view at
-; U_CELL.
+; U_CELL. Below U_LOOK, unit is a piece still to draw.
 U_DROP          = 0             ; 30: the descent's picture
 U_SHOW          = 30            ; show it
-U_BASE          = 31            ; 30: the map as it starts
-U_CELL          = 61            ; the square just reached, onto the map
-U_VIEW          = 62            ; 24: half a column of the view each
-U_OBJ           = 86            ; 12: three things, four columns each
-U_BAR           = 98            ; the air bar
-U_WORDS         = 103           ; 3: the words
-U_FLIP          = 106           ; show it, once the descent is over
-U_END           = 107
+U_BASE          = 31            ; 60: the maps as they start, the main deck's and the hold's
+U_CELL          = 91            ; the square just reached, onto the map
+U_VIEW          = 92            ; 24: half a column of the view each
+U_OBJ           = 116           ; 12: three things, four columns each
+U_BAR           = 128           ; the air bar
+U_WORDS         = 133           ; 3: the words
+U_FLIP          = 136           ; show it, once the descent is over
+U_END           = 137
 U_LOOK          = $FE           ; a turn taken: look round, in the next spell (NewView)
 TITLE           = $FE           ; desc: the title screen, waiting for fire
 
@@ -129,9 +135,13 @@ HelpHi  .byte 0
         rorg $F000
         incbin "hud.bin"        ; two slices
 
-; The empty slices, up to the fixed one.
-        org 13 * $800
+        org SL_MAP2 * $800
         rorg $F000
-        ds (SLICES - 14) * $800, $FF
+        incbin "map2.bin"
+
+; The empty slices, up to the fixed one.
+        org 14 * $800
+        rorg $F000
+        ds (SLICES - 15) * $800, $FF
 
         include "kit_fixed.inc"

@@ -88,7 +88,8 @@ DiveWork
         bcc .draw
         bcs .life
 .dive   lda unit
-        bpl .draw
+        cmp #U_LOOK
+        bcc .draw
         TIME_LEFT 34
         bcc .draw
         lda front
@@ -127,7 +128,8 @@ Controls
         cmp #HOLD
         bne .stick
         lda unit
-        bpl .later
+        cmp #U_LOOK
+        bcc .later
         jmp OpenMap
 .later  dec fheld               ; a view is half drawn: next frame
         jmp .stick
@@ -155,7 +157,8 @@ Controls
         ora pend
         sta pend
         lda unit
-        bpl .out                ; still drawing: the push waits
+        cmp #U_LOOK
+        bcc .out                ; still drawing: the push waits
         lda pend
         beq .out
         ldx #0
@@ -291,7 +294,10 @@ Choose  lda btnNew
 .out    rts
 
         SUBROUTINE
-OpenMap lda #MAP_BANK
+OpenMap lda pos                 ; the map of your deck
+        asl
+        lda #MAP_BANK
+        adc #0
         sta front
         lda #0
         sta pend
@@ -378,7 +384,25 @@ Move    cmp jpos
         adc #1
         jsr SpendAir
         jsr Creatures
-        lda spears
+        lda pos                 ; the ladder: climb it, to the other deck
+        cmp #LADDER_D
+        beq .climb
+        cmp #LADDER_U
+        bne .found
+.climb  eor #$80
+        sta pos
+        ldx #M_INTO
+        lda #SFX_DOWN
+        bit pos
+        bmi .went
+        ldx #M_ONTO
+        lda #SFX_UP
+.went   stx event
+        jsr Play
+        lda #CLIMB
+        sta climb
+        jmp Look
+.found  lda spears
         bpl .nothing            ; the harpoon is taken
         lda pos
         cmp #HARP_POS
@@ -686,7 +710,7 @@ NewView lda #0
 .water  dey
         bpl .round
 ; where each thing to be seen is: the jellyfish, shark, eel, chest, harpoon
-; and ladder
+; and hatch. The seventh, the ladder on your deck, is looked for as it goes
         lda jpos
         sta where
         lda spos
@@ -714,7 +738,7 @@ NewView lda #0
         lda pos
         sta t1
         lda #0
-        ldx #5
+        ldx #6
 .clear  sta seen,x
         dex
         bpl .clear
@@ -730,6 +754,11 @@ NewView lda #0
         sty seen,x
 .not    dex
         bpl .here
+        lda t1                  ; the ladder: the square of it on this deck
+        and #$7F
+        cmp #LADDER_D
+        bne .sides
+        sty seen+6
 .sides  ldx #1                  ; the squares to the right (1) and left (0)
 .side   stx t3
         lda SideTurn,x
@@ -779,9 +808,15 @@ NewView lda #0
         bne .other
         lda KindOf,y
         cpy #2
-        bne .kind
+        bne .notel
         clc
         adc eel                 ; the hole, eyes, or out
+        bcc .kind               ; always
+.notel  cpy #6
+        bne .kind
+        bit pos
+        bpl .kind
+        lda #K_UP               ; in the hold the ladder goes up
 .kind   sta t3
         asl                     ; kind * 3 + distance - 1
         adc t3
@@ -793,7 +828,7 @@ NewView lda #0
         bmi .full
 .other  inc t2
         lda t2
-        cmp #6
+        cmp #7
         bne .thing
         ldy t1
         iny
@@ -869,12 +904,22 @@ NewView lda #0
         bne .set
 .nometal
         lda got
-        beq .empty
+        beq .ladder
         lda seen+5
-        beq .back
+        beq .ladder
         lda #M_HATCH
         bne .set
-.back   lda #M_BACK
+.ladder lda seen+6
+        beq .noladder
+        lda #M_DOWN
+        bit pos
+        bpl .set
+        lda #M_UP
+        bne .set
+.noladder
+        lda got
+        beq .empty
+        lda #M_BACK
         bne .set
 .empty  lda pos
         cmp #START_POS
@@ -883,8 +928,13 @@ NewView lda #0
         bne .set
 .quiet  lda #M_CALM
 .set    sta vmsg
-        stx vred
-        lda #U_CELL
+        txa                     ; danger into bit 7
+        lsr
+        bcc .safe
+        lda vmsg
+        ora #$80
+        sta vmsg
+.safe   lda #U_CELL
         ldx desc
         beq .draw
         lda #U_DROP             ; a new dive: the descent's picture comes first
@@ -901,10 +951,12 @@ StepT   .byte $F0, $01, $10, $FF        ; north, east, south, west
 BitLo   .byte 1, 2, 4, 8
 SideTurn .byte 3, 1                     ; left, right
 Turns   .byte 2, 3, 0, 1                ; the shark's choices, read backwards: right, ahead, left, back
-KindOf  .byte 0, 1, 2, 5, 6, 7          ; the overlay of each thing (tools/views.py PICTURES)
+KindOf  .byte 0, 1, 2, 5, 6, 7, 8       ; the overlay of each thing (tools/views.py PICTURES)
+K_UP    = 7                             ; the ladder, seen from the hold
 ; what each level changes: easy, normal, hard
-HurtT   .byte 12, 20, 30                ; air a sting or a bite takes
+HurtT   .byte 24, 40, 60                ; air a sting or a bite takes
 SpearsT .byte 3, 3, 2                   ; with the harpoon
 SightT  .byte 3, 6, 6                   ; squares the shark sees along its water
-TimeT   .byte 150, 150, 100             ; frames for each breath of air time takes
-SfxLen  .byte 9, 5, 14, 32, 30, 18, SPLASH_LEN  ; step, turn, bump, sting, salvage, spear, splash
+TimeT   .byte 150, 150, 100             ; frames for each 1 of air time takes
+SfxLen  .byte 9, 5, 14, 32, 30, 18, SPLASH_LEN, 28, 28  ; step, turn, bump, sting, salvage, spear,
+                                        ; splash, up the ladder, down it

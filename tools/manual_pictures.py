@@ -3,8 +3,12 @@
 
     python3 tools/manual_pictures.py [out_dir]       (default manual/pictures)
 
+Also draws manual/dive.gif: the title, the descent, the walk in and the whole
+armed dive, a picture for each turn.
+
 The rules model in tests/test_dive.py plans a dive on Normal: take the
-harpoon, spear the shark and the eel, take the chest and swim home. Then
+harpoon, go down to the hold, spear the shark and the eel, take the chest and
+swim home. Then
 6502.ts, the emulator the web page plays the game in, runs the cartridge
 with those pushes on the stick and saves the frames. Each picture is two
 frames laid over each other, as the eye sees the 30 Hz flicker.
@@ -40,6 +44,7 @@ def armed_plan():
     for want, left in ((lambda s: s.spears == 3, lambda s: T.distances(T.HARPOON)[s.pos]),
                        (lambda s: s.srest == T.DEAD, lambda s: 0),
                        (lambda s: s.eel == T.EEL_DEAD, lambda s: 0),
+                       (lambda s: s.got and says(s) == "M_HATCH", lambda s: 0),
                        (lambda s: s.state == 2, T.homeward)):
         path, m = T.search(m, want, left)
         script += path
@@ -55,10 +60,11 @@ def says(m):
 
 
 def sights_plan():
-    """Unarmed: past the eel's hole while its eyes show, to the chest, then
-    in the shark's line."""
+    """Unarmed: in sight of the ladder down, past the eel's hole while its
+    eyes show, to the chest, in the shark's line, then in sight of the ladder
+    up."""
     m, script = T.Dive(), ""
-    for msg in ("M_EYES", "M_GLINT", "M_SHARK"):
+    for msg in ("M_DOWN", "M_EYES", "M_GLINT", "M_SHARK", "M_UP"):
         path, m = T.search(m, lambda s, msg=msg: says(s) == msg, lambda s: 0)
         script += path
     return script
@@ -73,11 +79,12 @@ def states(script):
     return out
 
 
-def capture(script, want, fixed=None, map_after=None):
+def capture(script, want, fixed=None, map_after=None, turns=None):
     """Play script after the title and the descent. want: picture name ->
     the message whose first showing it catches. fixed: name -> frame.
     map_after: hold fire for the map after the push that first shows this
-    message. -> {name: picture}"""
+    message. turns: a list, given the names of every turn's picture and the
+    map's, in the order they come. -> {name: picture}"""
     said = states(script)
     taps = ["--tap", "fire@150"]
     t, at, shots = START, [], dict(fixed or {})
@@ -90,6 +97,10 @@ def capture(script, want, fixed=None, map_after=None):
             taps += ["--tap", f"fire@{t}-{t + MAP_HOLD}"]
             shots["map"] = t + MAP_HOLD - 10
             t += MAP_HOLD + 30
+    if turns is not None:
+        for i, f in enumerate(at):
+            shots[f"turn{i:03}"] = f
+        turns += sorted((n for n in shots if n.startswith("turn") or n == "map"), key=shots.get)
     for name, msg in want.items():
         if msg not in said:
             sys.exit(f"{name}: the plan never shows {msg}")
@@ -112,6 +123,18 @@ def capture(script, want, fixed=None, map_after=None):
     return pictures
 
 
+def animation(script, path):
+    """The title, the way down and the walk in, then a picture for each turn."""
+    descent = {f"down{f:03}": f for f in range(150, START, 8)}
+    turns = []
+    pictures = capture(script, {}, fixed={"title": 60, **descent}, map_after="M_GOT", turns=turns)
+    names = ["title", *sorted(descent), *turns]
+    times = [1500] + [130] * len(descent) + [1500 if n == "map" else 260 for n in turns]
+    times[-1] = 2500
+    quiet = [pictures[n].quantize(16, dither=Image.Dither.NONE) for n in names]
+    quiet[0].save(path, save_all=True, append_images=quiet[1:], duration=times, loop=0, optimize=True)
+
+
 def main():
     if not os.path.exists(ROM):
         sys.exit(f"{ROM}: run make first")
@@ -119,14 +142,15 @@ def main():
     unarmed = sights_plan()
     pictures = capture(armed, {"jellyfish": "M_JELLY", "harpoon": "M_HARPOON", "fin": "M_FIN",
                                "spear": "M_HIT", "eel": "M_EEL", "salvage": "M_GOT", "hatch": "M_HATCH",
-                               "home": "M_WIN"},
+                               "home": "M_WIN", "into": "M_INTO", "onto": "M_ONTO"},
                        fixed={"title": 60, "descent": 236, "walk": 378, "door": 404, "inside": START - 20},
                        map_after="M_GOT")
     pictures.update(capture(unarmed, {"hole": "M_HOLE", "eyes": "M_EYES", "glint": "M_GLINT",
-                                       "shark": "M_SHARK"}))
+                                       "shark": "M_SHARK", "down": "M_DOWN", "up": "M_UP"}))
     os.makedirs(OUT, exist_ok=True)
     for name, im in pictures.items():
         im.save(os.path.join(OUT, f"{name}.png"), optimize=True)
+    animation(armed, os.path.join(ROOT, "manual", "dive.gif"))
     print(f"{len(pictures)} pictures in {os.path.relpath(OUT, ROOT)}, from {len(armed)} and {len(unarmed)} pushes")
 
 

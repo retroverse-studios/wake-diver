@@ -13,10 +13,14 @@ amask   ds 1
 aval    ds 1
 farp    ds 2                    ; the routine Far calls
 ; NewView's own, laid over those, none of which is wanted while it runs
-where   = sptr                  ; 6: the squares of the six things to be seen, 0 not there
-seen    = where + 6             ; 6: how far off each is, 0 not seen
+where   = sptr                  ; 6: the squares of six things to be seen, 0 not there
+seen    = where + 6             ; 7: how far off each is, 0 not seen, and the ladder's
+        IF seen + 7 != farp + 2
+            ECHO "where and seen must fill the arguments, and no more"
+            ERR
+        ENDIF
 ; the dive
-pos     ds 1                    ; square: row * 16 + column
+pos     ds 1                    ; square: row * 16 + column. Bit 7: in the hold
 facing  ds 1                    ; 0 north, 1 east, 2 south, 3 west
 jpos    ds 1                    ; the jellyfish
 jdir    ds 1                    ; what it adds to jpos
@@ -44,6 +48,7 @@ stime   ds 1
 mark    ds 1                    ; your mark is on the map's picture
 eel     ds 1                    ; 0 quiet, 1 eyes, 2 out, or EEL_DEAD
 srest   ds 1                    ; turns the shark has still to rest, or DEAD
+climb   ds 1                    ; frames of a climb still to show, 0 none
 FRESHEND
 fheld   ds 1                    ; frames fire has been down; $FF, ignore until let go
 skill   ds 1                    ; EASY, NORMAL or HARD. A new dive keeps it
@@ -52,8 +57,7 @@ unit    ds 1                    ; the next piece of drawing, $FF none
 vfront  ds 1                    ; the wall ahead: 0 to 3 squares, 4 open water
 vopen   ds 2                    ; open sides, a bit for each square: left, right
 objk    ds 3                    ; to lay over it, far first: kind * 3 + distance - 1, $FF none
-vmsg    ds 1
-vred    ds 1
+vmsg    ds 1                    ; and bit 7: danger
 ; sound
 bphase  ds 1                    ; breath: 0 in, 1 held, 2 out, 3 rest
 btime   ds 1

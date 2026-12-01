@@ -64,6 +64,8 @@ Colours lda stung
         lda red
         ora stung
         bne .red
+        bit pos
+        bmi .hold
 .blue   lda Water,x
         sta zc,x
         dex
@@ -77,6 +79,31 @@ Colours lda stung
         tax
         inc zc,x
         inc zc,x
+        jmp .climb
+.hold   lda Hold,x              ; the hold is darker, and no light comes down
+        sta zc,x
+        dex
+        bpl .hold
+; A climb: dark bands pass over the view, up it when you go down the ladder
+; and down it when you go up, as the rungs would.
+.climb  lda climb
+        beq .bar
+        dec climb
+        lsr
+        lsr
+        bit pos
+        bpl .q
+        eor #$FF                ; the other way
+.q      sta t1
+        ldx #7
+.band   txa
+        clc
+        adc t1
+        and #3
+        bne .clear
+        sta zc,x
+.clear  dex
+        bpl .band
         jmp .bar
 .chart  lda #CHART_COL
 .c      sta zc,x
@@ -97,11 +124,12 @@ Colours lda stung
         beq .air
         ldx #$42
 .air    stx zc+8
+        lda front
+        and #MAP_BANK
+        beq .said
         lda #$0A
-        ldx front
-        cpx #MAP_BANK
-        beq .words
-        ldx msg
+        bne .words
+.said   ldx msg
         lda MsgColour,x
 .words  sta zc+9
         rts
@@ -192,7 +220,14 @@ Sound   lsr rnd
         cpx #SFX_GOLD
         bne .nf
         lda stime               ; rising
-.nf     cpx #SFX_STING
+.nf     cpx #SFX_UP
+        bcc .rung
+        lda stime               ; a rung at a time: up rises, down falls
+        and #$1C
+        cpx #SFX_DOWN
+        bne .rung
+        eor #$1C
+.rung   cpx #SFX_STING
         bne .f
         lda rnd
         and #7
@@ -256,9 +291,16 @@ Sound   lsr rnd
 .quiet  stx AUDV1
         rts
 
-; HowFar: squares from you to square A, across and down. Uses t1 and t2.
+; HowFar: squares from you to square A, across and down, or $7F from the
+; other deck: nothing is heard through it. Uses t1 and t2.
         SUBROUTINE
-HowFar    pha
+HowFar  sta t1
+        eor pos
+        bpl .deck
+        lda #$7F
+        rts
+.deck   lda t1
+        pha
         and #15
         sta t1
         lda pos
@@ -456,9 +498,10 @@ LifeCol clc
 
 ; ---------------------------------------------------------------- tables
 ; calm, glint, moves, jelly, stung, got, bump, back, out, won, wait, hatch, find
-; shark, fin, bite, hole, eyes, eel, metal, harpoon, hit
+; shark, fin, bite, hole, eyes, eel, metal, harpoon, hit, ladder down, up,
+; down into the hold, up to the main deck
 MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
-        .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA
+        .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA,$9C,$9C,$9C,$9C
 
 ; the descent: the name, the flag, the boat and the surface, four bands of
 ; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
@@ -466,16 +509,17 @@ Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
 LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
 
 Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom
+Hold    .byte $96,$94,$94,$86,$84,$84,$84,$84
 Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42
 
 ; in, held, out, rest: calm, then quick
 Breath  .byte 48, 16, 56, 90,  26, 6, 34, 10
 
-; step, turn, bump, sting, salvage, spear, splash. Their lengths are with the
-; rules (Play)
-SfxC    .byte 6, 8, 6, 3, 4, 8, 8
-SfxF    .byte 31, 6, 20, 8, 28, 1, 6
-SfxV    .byte 5, 2, 9, 9, 6, 8, 9
+; step, turn, bump, sting, salvage, spear, splash, up the ladder, down it.
+; Their lengths are with the rules (Play)
+SfxC    .byte 6, 8, 6, 3, 4, 8, 8, 12, 12
+SfxF    .byte 31, 6, 20, 8, 28, 1, 6, 0, 0
+SfxV    .byte 5, 2, 9, 9, 6, 8, 9, 6, 6
 
 BubStart .byte 56, 58, 60, 52
 BubCol  .byte 2, 3, 9, 8

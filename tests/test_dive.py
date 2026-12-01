@@ -25,14 +25,15 @@ import views as V  # noqa: E402
 NAMES = [n for n, _ in V.MESSAGES]
 GRID, SEA = V.cells(), V.sea()
 START, CHEST, EEL, HARPOON = (V.find(c) for c in "S$EH")
+LADDER_D, LADDER_U = V.ladders()
 LAIRS = V.lairs()
-HOLD, MAP_BANK, AIR_FULL = 20, 2, 128
+HOLD, MAP_BANK, AIR_FULL = 20, 2, V.AIR_FULL
 TITLE = 0xFE
 DEAD, EEL_DEAD, LYING = 0xFF, 0x80, 0xFF
 REST = 3
 EASY, NORMAL, HARD = 0, 1, 2
 LEVELS = ("easy", "normal", "hard")
-HURT, SPEARS, SIGHT = (12, 20, 30), (3, 3, 2), (3, 6, 6)     # by level
+HURT, SPEARS, SIGHT = (24, 40, 60), (3, 3, 2), (3, 6, 6)     # by level
 AIR_TIME = (150, 150, 100)      # frames for each 1 of air that time takes, by level
 LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's bottom line
 
@@ -207,6 +208,12 @@ class Dive:
         self.pos, self.event = t, None
         self.spend(1 + self.got)
         self.creatures()
+        if self.pos in (LADDER_D, LADDER_U):
+            self.pos ^= 128
+            down = bool(self.pos & 128)
+            self.event = "M_INTO" if down else "M_ONTO"
+            self.counts["climbed down" if down else "climbed up"] += 1
+            return
         if self.spears == LYING and self.pos == HARPOON:
             self.spears, self.event = SPEARS[self.skill], "M_HARPOON"
             self.counts["took the harpoon"] += 1
@@ -223,14 +230,15 @@ class Dive:
     def where(self):
         """The squares of what can be seen, in views.look()'s order."""
         return [self.jpos, None if self.srest == DEAD else self.spos, None if self.eel == EEL_DEAD else EEL,
-                None if self.got else CHEST, HARPOON if self.spears == LYING else None, START]
+                None if self.got else CHEST, HARPOON if self.spears == LYING else None, START,
+                LADDER_U if self.pos & 128 else LADDER_D]
 
     def look(self):
         self.swum.add(self.pos)
         eel = 0 if self.eel == EEL_DEAD else self.eel
         *view, seen = V.look(self.pos, self.facing, self.where(), eel)
         self.seen = view
-        jelly, shark, hole, chest, harpoon, hatch = seen
+        jelly, shark, hole, chest, harpoon, hatch, ladder = seen
         self.red = 0
         if self.state == 1:
             self.msg, self.red = "M_OUT", 1
@@ -246,7 +254,9 @@ class Dive:
                 ("M_HOLE", "M_EYES", "M_EEL")[eel] if hole else
                 ("M_JELLY" if jelly == 1 else "M_MOVES") if jelly else
                 "M_GLINT" if chest else "M_METAL" if harpoon else
-                ("M_HATCH" if hatch else "M_BACK") if self.got else
+                "M_HATCH" if self.got and hatch else
+                ("M_UP" if self.pos & 128 else "M_DOWN") if ladder else
+                "M_BACK" if self.got else
                 "M_FIND" if self.pos == START else "M_CALM")
 
     def shown_spears(self):
@@ -258,24 +268,35 @@ class Dive:
         dots |= V.message_dots(NAMES.index(self.msg))
         return dots
 
+    def deck(self):
+        return self.pos >> 7
+
     def chart(self, marked):
-        dots = V.map_base() | V.bar_dots(self.air, self.shown_spears())
+        """The map of your deck."""
+        dots = V.map_base(self.deck()) | V.bar_dots(self.air, self.shown_spears())
         for p in self.swum:
-            dots |= V.map_cell(p)
+            if p >> 7 == self.deck():
+                dots |= V.map_cell(p)
         if marked:
             dots ^= V.map_mark(self.pos, self.facing)
         return dots
 
 
+FROM = {}                       # square -> the squares one swim from which ends there
+for _p in (p for p, hull in enumerate(GRID) if not hull):
+    for _q in V.moves(_p):
+        FROM.setdefault(_q, set()).add(_p)
+
+
 def distances(goal):
-    """Squares from everywhere to goal, hull aside."""
+    """Swims from everywhere to goal, the ladder too."""
     far, todo = {goal: 0}, deque([goal])
     while todo:
-        p = todo.popleft()
-        for s in V.STEP:
-            if p + s not in far and not GRID[p + s]:
-                far[p + s] = far[p] + 1
-                todo.append(p + s)
+        q = todo.popleft()
+        for p in FROM.get(q, ()):
+            if p not in far:
+                far[p] = far[q] + 1
+                todo.append(p)
     return far
 
 
@@ -362,6 +383,7 @@ class Rig:
         self.dives = []
         self.skill = NORMAL
         self.hidden = 0             # frames the bottom line has been black
+        self.dark, self.passes = None, set()    # a climb's dark bands, and which way they went
 
     def watch(self):
         """Time every piece of work, from its first instruction to its return."""
@@ -388,9 +410,13 @@ class Rig:
         if self.model and not self.model.state and t < self.tick:
             self.model.tick()
         self.tick = t
+        dark = [i for i in range(8) if self.z("zc", i) == 0] if self.z("climb") and not self.mapon() else None
+        if dark and self.dark and dark != self.dark:      # 3: a band up the view, 1: down it
+            self.passes.add(((dark[0] - self.dark[0]) % 4, "hold" if self.z("pos") & 128 else "main deck"))
+        self.dark = dark
 
     def mapon(self):
-        return self.z("front") == MAP_BANK
+        return bool(self.z("front") & MAP_BANK)
 
     def settle(self, **inputs):
         n = 0
@@ -576,7 +602,10 @@ class Rig:
         marked = self.z("mark")
         self.marks.add(marked)
         self.charts += 1
-        self.differ(what + ": the map", self.lab.picture(bank=MAP_BANK), self.model.chart(marked), self.state())
+        if self.z("front") != MAP_BANK + self.model.deck():
+            self.wrong.append((what, "the map of the other deck", self.z("front"), 0, []))
+        self.differ(what + ": the map", self.lab.picture(bank=MAP_BANK + self.model.deck()),
+                    self.model.chart(marked), self.state())
         self.frame()
         self.frame()
         if self.mapon():
@@ -591,7 +620,8 @@ def route(model, goal=None):
     far = distances(goal)
     if model.pos == goal:
         return "W"
-    t = min((model.pos + s for s in V.STEP if model.pos + s in far), key=far.get)
+    t = min((model.pos + s for s in V.STEP if not GRID[model.pos + s] and V.lands(model.pos + s) in far),
+            key=lambda q: far[V.lands(q)])
     d = V.STEP.index(t - model.pos)
     turn = (d - model.facing) % 4
     return "U" if turn == 0 else "D" if turn == 2 else "R" if turn == 1 else "L"
@@ -811,6 +841,9 @@ def main():
                     f"{(way or '').count('W')} of them waits, with {end.air if end else 0} air to spare"))
     drive(rig, way or "", "solver", charts=6)
     results.append((rig.z("state") == 2 and not rig.model.hurts, "the cartridge, driven that way, wins"))
+    results.append((rig.passes == {(3, "hold"), (1, "main deck")},
+                    "a climb sends dark bands up the view on the way down to the hold, and down it on the "
+                    f"way up: {sorted(rig.passes)}"))
     rig.push("U")
     rig.check("a push after the end does nothing")
     rig.restart(fire=True)
@@ -914,7 +947,7 @@ def main():
     c = sum((d.counts for d in rig.dives), Counter())
     wanted = ["jelly in the way", "jelly drifted in", "swam at the shark", "the shark came", "the shark saw you",
               "swam at the eel", "the eel came out", "took the harpoon", "speared the shark", "speared the eel",
-              "bumps", "waits"]
+              "bumps", "waits", "climbed down", "climbed up"]
     results.append((all(c[k] for k in wanted), f"over {len(rig.dives)} dives: "
                     + ", ".join(f"{k} {c[k]}" for k in wanted)))
 

@@ -9,11 +9,11 @@ drawn here once (42 strips of 64 bytes), and the cartridge picks twelve of
 them for each step. Creatures and treasure are laid over the strips with a
 mask. The bottom 16 rows are the air bar and one line of words.
 
-Also drawn here: the map screen, as it is before anywhere has been swum, and
-the descent from the boat.
+Also drawn here: the map screens, one for each deck, as they are before
+anywhere has been swum, and the descent from the boat.
 
-Writes views.bin, over.bin and hud.bin (2 slices each), map.bin and drop.bin
-(1 slice each), coretab.inc (the maze and the rules' numbers) and
+Writes views.bin, over.bin and hud.bin (2 slices each), map.bin, map2.bin and
+drop.bin (1 slice each), coretab.inc (the maze and the rules' numbers) and
 painttab.inc (the drawing's tables). The test imports this module and compares
 the cartridge's pictures with scene(), bar_dots(), message_dots(), the map's
 and the descent's, dot for dot.
@@ -29,34 +29,48 @@ from make_font import G as FONT  # noqa: E402
 SLICE = 2048
 
 # ------------------------------------------------------------------ the maze
+# Two decks, 16 squares by 8 each, one above the other in a grid of 256: the
+# main deck in rows 0 to 7 and the hold in rows 8 to 15, with hull between, so
+# nothing passes from one to the other but by the ladder. A square on the main
+# deck and the one under it in the hold differ by 128, bit 7 of the square.
+#
 # '#' hull, '.' water, S the hatch (start, facing north), J a jellyfish, H the
 # harpoon, E the eel's hole, o water a shark can swim, L a shark's lair (it
-# starts in the first), $ the salvage, which lies in shark water.
+# starts in the first), $ the salvage, which lies in shark water. D the ladder
+# down and U, under it, the ladder up: to swim onto either is to climb it, to
+# the other.
 #
 # build() checks what the rules need of it: a longer way round the jellyfish's
 # shaft, the eel on every way to the salvage, and shark water that holds its
-# lairs, goes round in a ring, and keeps clear of the start, the jellyfish and
-# the eel. tests/test_dive.py shows the dive can be won unhurt.
+# lairs, goes round in a ring, and keeps clear of the start, the jellyfish, the
+# eel and the ladder. tests/test_dive.py shows the dive can be won unhurt.
 MAZE = [
+    # the main deck
     "################",
-    "#H.......##oLoo#",
-    "###.###.###o##o#",
-    "#...###..E.oooo#",
-    "#.###...##.#o#o#",
-    "#.....J.##..o$o#",
-    "#.###.#.####o#o#",
-    "#.###.####.oooo#",
-    "#.....#######.L#",
-    "#.##############",
-    "#S##############",
+    "#H.......#.....#",
+    "###.###..#.###.#",
+    "#...###.##.#...#",
+    "#.###...##.#.#.#",
+    "#.....J...#..#D#",
+    "#S#####.....####",
+    "################",
+    # the hold
+    "################",
+    "#Loooooo#......#",
+    "#o##o##o#.####.#",
+    "#o$#o##oE......#",
+    "#o##o##o#.##.#.#",
+    "#oooooLo#....#U#",
+    "#########.##...#",
     "################",
 ]
+DECKS = ("MAIN DECK", "THE HOLD")
 NORTH, EAST, SOUTH, WEST = range(4)
 STEP = [-16, 1, 16, -1]
 START_DIR = NORTH
 JELLY_DIR = SOUTH
-LAIR_DIRS = [WEST, NORTH]       # which way it faces in each lair
-LAIR_SPLIT = 5                  # bitten above this row it goes to the second lair, else the first
+LAIR_DIRS = [EAST, WEST]        # which way it faces in each lair
+LAIR_SPLIT = 11                 # bitten above this row it goes to the second lair, else the first
 SHARK_WATER = "oL$"
 
 
@@ -92,14 +106,29 @@ def shaft():
     return out
 
 
+def ladders():
+    """The ladder's two squares: down from the main deck, and up from the hold."""
+    return find("D"), find("U")
+
+
+def lands(q):
+    """Where a swim onto square q ends: up or down the ladder, or there."""
+    return q ^ 128 if q in ladders() else q
+
+
+def moves(p):
+    """The squares one swim from p can end on."""
+    grid = cells()
+    return [lands(p + s) for s in STEP if not grid[p + s]]
+
+
 def distance(a, b, banned=()):
-    """Steps from cell a to cell b, keeping out of the banned cells."""
-    grid, seen, todo = cells(), {a: 0}, deque([a])
+    """Swims from cell a to cell b, keeping out of the banned cells."""
+    seen, todo = {a: 0}, deque([a])
     while todo:
         p = todo.popleft()
-        for s in STEP:
-            q = p + s
-            if q not in seen and not grid[q] and q not in banned:
+        for q in moves(p):
+            if q not in seen and q not in banned:
                 seen[q] = seen[p] + 1
                 todo.append(q)
     return seen.get(b)
@@ -573,10 +602,44 @@ HATCH = [               # a ladder up, and the way home
 #....#
 """),
 ]
+DOWN = [                # a ladder down, its rails standing out of a dark opening in the deck. 'o' is dark
+    art("""
+.....##............##.....
+.....##............##.....
+.....################.....
+.....##............##.....
+.....##............##.....
+.....################.....
+.....##............##.....
+..######################..
+.##oo##oooooooooooo##oo##.
+##ooo################ooo##
+##ooo##oooooooooooo##ooo##
+.##oo##oooooooooooo##oo##.
+..######################..
+"""),
+    art("""
+...##....##...
+...########...
+...##....##...
+.############.
+##o##oooo##o##
+##o########o##
+.############.
+"""),
+    art("""
+..#..#..
+..####..
+.######.
+#o#oo#o#
+.######.
+"""),
+]
 # The overlays, by kind: the jellyfish, the shark, the eel's hole quiet, with
-# eyes in it and with the eel out of it, the chest, the harpoon, the ladder.
-PICTURES = [JELLY, SHARK, EEL_QUIET, EEL_EYES, EEL_OUT, CHEST, HARPOON, HATCH]
-JELLYFISH, K_SHARK, K_HOLE, K_EYES, K_OUT, K_CHEST, K_HARPOON, K_HATCH = range(8)
+# eyes in it and with the eel out of it, the chest, the harpoon, the ladder up
+# (the hatch is one), the ladder down.
+PICTURES = [JELLY, SHARK, EEL_QUIET, EEL_EYES, EEL_OUT, CHEST, HARPOON, HATCH, DOWN]
+JELLYFISH, K_SHARK, K_HOLE, K_EYES, K_OUT, K_CHEST, K_HARPOON, K_HATCH, K_DOWN = range(9)
 # For each size: the row the picture's top goes on. The jellyfish and the shark
 # float. The rest stand on the deck, whose rows at the three sizes are these.
 DECK = [48, 41, 37]
@@ -605,8 +668,9 @@ def overlay(kind, dist):
         on = [i for i, ch in enumerate(row) if ch == "#"]
         if on:
             lit.update((x0 + i, top + j) for i in on)
-            if kind == K_HATCH:  # what is behind a ladder shows between its rungs
+            if kind in (K_HATCH, K_DOWN):   # what is behind a ladder shows between its rungs
                 hole.update((x0 + i + k, top + j) for i in on for k in (-1, 0, 1))
+                hole.update((x0 + i, top + j) for i, ch in enumerate(row) if ch == "o")
             else:
                 hole.update((x0 + i, top + j) for i in range(on[0] - 1, on[-1] + 2))
     c0 = min(x for x, _ in hole) // 8
@@ -649,6 +713,10 @@ MESSAGES = [
     ("M_METAL", "METAL ON THE DECK"),
     ("M_HARPOON", "YOU HAVE A HARPOON"),
     ("M_HIT", "THE SPEAR STRIKES"),
+    ("M_DOWN", "A LADDER DOWN"),
+    ("M_UP", "A LADDER UP"),
+    ("M_INTO", "DOWN INTO THE HOLD"),
+    ("M_ONTO", "UP TO THE MAIN DECK"),
     # the title's bottom line: the level, in the order of the levels, and what
     # takes its place on the way down. The spaces keep the word in the middle.
     ("M_EASY", "  EASY >"),
@@ -709,9 +777,12 @@ def spear_dots(n):
             for i, ch in enumerate(row) if ch == "#"}
 
 
+AIR_FULL = 255
+
+
 def bar_dots(air, spears=0):
-    """The air bar and the spears, rows 64 to 71: air 0 to 128, spears 0 to 3."""
-    n = air >> 1
+    """The air bar and the spears, rows 64 to 71: air 0 to 255, spears 0 to 3."""
+    n = air >> 2
     out = text_dots("AIR", 0, 65)
     for i in range(64):
         if i < n and i % 4 != 3:
@@ -742,17 +813,20 @@ def scene(front, open_left, open_right, objects=()):
 
 
 # What can be seen, in the order it is wanted when there is not room for all:
-# the jellyfish, the shark, the eel, the chest, the harpoon, the ladder.
-KIND_OF = [JELLYFISH, K_SHARK, K_HOLE, K_CHEST, K_HARPOON, K_HATCH]
+# the jellyfish, the shark, the eel, the chest, the harpoon, the hatch, the
+# ladder. The ladder is the one on your deck: down from the main deck, up from
+# the hold, and looks so.
+KIND_OF = [JELLYFISH, K_SHARK, K_HOLE, K_CHEST, K_HARPOON, K_HATCH, K_DOWN]
+THINGS = len(KIND_OF)
 
 
 def look(pos, facing, where, eel=0):
-    """What is seen from square pos. where: the six things' squares, None for
+    """What is seen from square pos. where: the seven things' squares, None for
     not there. eel: 0 quiet, 1 eyes, 2 out.
     -> front, open_left, open_right, objects, and each thing's distance."""
     grid = cells()
     ahead, left = STEP[facing], STEP[(facing - 1) & 3]
-    front, ol, orr, seen = 4, 0, 0, [0] * 6
+    front, ol, orr, seen = 4, 0, 0, [0] * THINGS
     p = pos
     for d in range(4):
         if d:
@@ -768,14 +842,16 @@ def look(pos, facing, where, eel=0):
             break
         p += ahead
     # the nearest three, then drawn from the far end of that list
-    near = [(KIND_OF[n] + (eel if n == 2 else 0), d) for d in (1, 2, 3) for n in range(6) if seen[n] == d][:3]
+    kinds = KIND_OF[:6] + [K_HATCH if pos & 128 else K_DOWN]
+    near = [(kinds[n] + (eel if n == 2 else 0), d) for d in (1, 2, 3) for n in range(THINGS) if seen[n] == d][:3]
     return front, ol, orr, near[::-1], seen
 
 
 # ------------------------------------------------------------------ the map
-# A square of the maze is 6 dots by 5 rows. It is drawn when it is swum, with
-# the hull on the sides that have it. These three must agree with CellXY,
-# CellUnit and MarkXor in src/paint.inc.
+# Each deck has a map of its own. A square of the maze is 6 dots by 5 rows. It
+# is drawn when it is swum, with the hull on the sides that have it. These must
+# agree with CellXY, CellUnit and MarkXor in src/paint.inc.
+MAP_TOP = 12                    # the row a deck's top row of squares starts on
 MARKS = [       # you, facing north, east, south, west: a solid wedge in the three rows inside a square.
     [0x30, 0x10, 0x78],     # These dots are turned over. The middle rows leave out $20, the square's own
     [0x60, 0x58, 0x60],     # dot, which is lit already and stays so.
@@ -785,8 +861,8 @@ MARKS = [       # you, facing north, east, south, west: a solid wedge in the thr
 
 
 def cell_at(pos):
-    row, col = divmod(pos, 16)
-    return col * 6 - 3, row * 5 + 2
+    row, col = divmod(pos & 127, 16)
+    return col * 6 - 3, row * 5 + MAP_TOP
 
 
 def bits_at(x, y, bits):
@@ -821,17 +897,25 @@ def map_mark(pos, facing):
     return out
 
 
-def map_base():
-    """The ship's outline, the hatch and the words, rows 0 to 79."""
+RUNGS = [0x84, 0xFC, 0x84, 0xFC, 0x84]     # a ladder up, and the hatch
+OPENING = [0xFC, 0x84, 0xB4, 0x84, 0xFC]   # a ladder down
+
+
+def map_base(deck=0):
+    """A deck's map before anything is swum: the ship's outline, its ladders,
+    the hatch on the main deck, and the deck's name. Rows 0 to 79."""
     out = set()
-    hull = [(0, 3), (86, 3), (95, 32), (86, 61), (0, 61), (0, 3)]
+    top, bottom = MAP_TOP + 1, MAP_TOP + 39
+    hull = [(0, top), (86, top), (95, (top + bottom) // 2), (86, bottom), (0, bottom), (0, top)]
     for (x0, y0), (x1, y1) in zip(hull, hull[1:]):
         n = max(abs(x1 - x0), abs(y1 - y0))
         out.update((round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)) for i in range(n + 1))
-    x, y = cell_at(find("S"))
-    for r, bits in enumerate([0x84, 0xFC, 0x84, 0xFC, 0x84]):
-        out |= bits_at(x, y + r, bits)
-    out |= text_dots("YOUR MAP", (96 - dots_wide("YOUR MAP")) // 2, 73)
+    marks = [(find("S"), RUNGS), (ladders()[0], OPENING)] if deck == 0 else [(ladders()[1], RUNGS)]
+    for at, rows in marks:
+        x, y = cell_at(at)
+        for r, bits in enumerate(rows):
+            out |= bits_at(x, y + r, bits)
+    out |= text_dots(DECKS[deck], (96 - dots_wide(DECKS[deck])) // 2, 73)
     return out
 
 
@@ -1002,9 +1086,16 @@ def checks():
         raise SystemExit("the maze: the harpoon must lie this side of the eel and the shark")
     if len(lairs()) != 2 or lairs()[0] // 16 >= LAIR_SPLIT or lairs()[1] // 16 < LAIR_SPLIT:
         raise SystemExit("the maze: two lairs, the first above the split and the second below")
+    down, up = ladders()
+    if (len(grid) != 256 or start & 128 or down & 128 or up != down + 128
+            or sum(row.count(c) for row in MAZE for c in "DU") != 2):
+        raise SystemExit("the maze: two decks of 128 squares, the hatch and the ladder down on the main "
+                         "deck, and the ladder up right under it in the hold")
+    if {down, up} & (shaft() | {eel, start, chest, harpoon}):
+        raise SystemExit("the maze: the ladder must keep clear of the jellyfish, the eel and the things")
     swim = {p for p in range(len(grid)) if not water[p]}
-    if swim & (shaft() | {start, eel}):
-        raise SystemExit("the maze: the shark must keep clear of the start, the jellyfish and the eel")
+    if swim & (shaft() | {start, eel, down, up}):
+        raise SystemExit("the maze: the shark must keep clear of the start, the jellyfish, the eel and the ladder")
     seen, todo = {lairs()[0]}, [lairs()[0]]
     while todo:
         p = todo.pop()
@@ -1086,7 +1177,8 @@ def build(out):
 
     os.makedirs(out, exist_ok=True)
     for name, data, slices in (("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 2),
-                               ("map.bin", screen(map_base()), 1), ("drop.bin", drop, 1)):
+                               ("map.bin", screen(map_base(0)), 1), ("map2.bin", screen(map_base(1)), 1),
+                               ("drop.bin", drop, 1)):
         with open(os.path.join(out, name), "wb") as f:
             f.write(padded(data, slices, name))
 
@@ -1100,6 +1192,7 @@ def build(out):
         f.write(f"START_POS = {find('S')}\nSTART_DIR = {START_DIR}\n")
         f.write(f"JELLY_POS = {find('J')}\nJELLY_DIR = {STEP[JELLY_DIR] & 255}\nCHEST_POS = {find('$')}\n")
         f.write(f"EEL_POS   = {find('E')}\nHARP_POS  = {find('H')}\n")
+        f.write(f"LADDER_D  = {ladders()[0]}\nLADDER_U  = {ladders()[1]}\nMAP_TOP   = {MAP_TOP}\n")
         for n, name in enumerate("AB"):
             f.write(f"LAIR_{name}    = {lairs()[n]}\nLAIR_{name}_DIR = {LAIR_DIRS[n]}\n")
         f.write(f"LAIR_ROW  = {LAIR_SPLIT * 16}\nDIVE_TRAVEL = {TRAVEL}\nDESC_END  = {DESC_END}\n")
@@ -1127,7 +1220,7 @@ def build(out):
 def sheet(path):
     """A look at some views, in one colour, at the picture's shape."""
     from PIL import Image, ImageDraw
-    shots = [(4, 0b0001, 0b0100, [(k, d)]) for k in range(KINDS) for d in (1, 2, 3)]
+    shots = [(4, 0b0001, 0b0100, [(k, d)]) for k in range(KINDS) for d in (1, 2, 3)]  # noqa: E501
     sx, sy = 4, 5
     im = Image.new("RGB", (3 * (96 * sx + 16), KINDS * (64 * sy + 16)), (40, 40, 40))
     draw = ImageDraw.Draw(im)

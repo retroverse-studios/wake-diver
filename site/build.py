@@ -97,7 +97,7 @@ def main():
         if name.endswith(".png") and not name.startswith("._"):
             shutil.copyfile(os.path.join(pics, name), os.path.join(SITE, "pictures", name))
             n += 1
-    shutil.copyfile(os.path.join(ROOT, "docs", "look-test", "walk.gif"), os.path.join(SITE, "pictures", "dive.gif"))
+    shutil.copyfile(os.path.join(ROOT, "manual", "dive.gif"), os.path.join(SITE, "pictures", "dive.gif"))
     rom = os.path.join(ROOT, "build", "wake-diver.bin")
     if not os.path.exists(rom) or os.path.getsize(rom) != 32768:
         sys.exit(f"{rom}: build the game first, and it must be 32,768 bytes")

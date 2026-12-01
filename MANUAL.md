@@ -50,12 +50,14 @@ first. The others are on the chart, and they are not in the cartridge yet.
 *Coral Sea · coastal steamer · sank 1931 · 30 metres*
 
 A little coastal steamer that went down in a squall with a mining
-company's pay chest in her strongroom. She sits upright on white sand in
-warm water, close enough to the surface that the light reaches her decks.
+company's pay chest in her hold. She sits upright on white sand in warm
+water, close enough to the surface that the light reaches her main deck.
+Below it the hold is dark.
 
-> *Pay chest still aboard, aft. Jellyfish in the forward passage, wait for
-> it. Eel in a hole in the deck, go when the hole is quiet. Shark keeps the
-> stern. Someone left a harpoon aboard. Take it.*
+> *Pay chest still aboard, down in the hold. Jellyfish on the main deck,
+> wait for it. Ladder down at the far end. Eel in a hole in the deck below,
+> go when the hole is quiet. Shark keeps the hold. Someone left a harpoon
+> aboard. Take it.*
 
 ### 2. Wick
 
@@ -153,9 +155,34 @@ walls are side passages. Walls fade the further off they are.
 
 ---
 
+## Ladders
+
+The Kittiwake has two decks: the main deck, where you come in, and the
+hold below it. One ladder joins them.
+
+<img src="manual/pictures/down.png" width="448" alt="A corridor with the rails of a ladder standing out of a dark opening in the deck, and A LADDER DOWN">
+<img src="manual/pictures/up.png" width="448" alt="A darker corridor with a ladder rising to the ceiling, and A LADDER UP">
+
+A ladder down is a dark opening in the deck with the top of the ladder
+standing out of it. A ladder up rises to the ceiling. Swim onto either one
+to climb it. The climb is a turn, like a step.
+
+<img src="manual/pictures/into.png" width="448" alt="The hold, in deeper blue, with a dark band across the view, and DOWN INTO THE HOLD">
+<img src="manual/pictures/onto.png" width="448" alt="The main deck, with dark bands across the view, and UP TO THE MAIN DECK">
+
+As you climb, dark bands pass over the view the way the rungs would. They
+go up it as you go down, and down it as you go up. The notes of the climb
+fall or rise with you, and the words say where you are. The hold is a
+deeper, darker blue than the main deck, so you can always tell which deck
+you are on.
+
+You cannot hear anything on the other deck.
+
+---
+
 ## Your air
 
-The green bar is your air. A full tank is 128.
+The green bar is your air. A full tank is 255.
 
 - A step costs 1. With the chest aboard it costs 2, because the chest is
   heavy.
@@ -172,11 +199,12 @@ words say **No air**. Press the button to go back to the title.
 
 ## Your map
 
-Hold the button down and your map appears inside the outline of the ship.
-It shows only the squares you have swum through. Your arrow blinks where
-you are and points the way you face.
+Hold the button down and the map of the deck you are on appears inside
+the outline of the ship, with the deck's name under it. It shows the
+ladder, the hatch on the main deck, and only the squares you have swum
+through. Your arrow blinks where you are and points the way you face.
 
-<img src="manual/pictures/map.png" width="448" alt="The map: the outline of the ship in green, with the passages swum so far drawn inside it">
+<img src="manual/pictures/map.png" width="448" alt="The map of the hold: the outline of the ship in green, with the passages swum so far drawn inside it, and THE HOLD">
 
 Your air keeps going while the map is open. Let go of the button to look
 around again.
@@ -203,6 +231,8 @@ You hear it before you see it: a soft pulse that grows louder as you near.
 ### The eel
 
 <img src="manual/pictures/hole.png" width="448" alt="A dark hole in the deck of the corridor ahead">
+
+Down in the hold:
 <img src="manual/pictures/eyes.png" width="448" alt="Two eyes showing in the hole, and EYES IN THE HOLE">
 <img src="manual/pictures/eel.png" width="448" alt="The eel reared up out of its hole, and THE EEL IS OUT">
 
@@ -222,8 +252,7 @@ while the hole is quiet.
 <img src="manual/pictures/fin.png" width="448" alt="A small shark far down the corridor, and A SHARK IS NEAR">
 <img src="manual/pictures/shark.png" width="448" alt="The view in red, the shark's open jaws filling the corridor, and SHARK! GET CLEAR">
 
-It keeps the stern, circling the far part of the wreck one square every
-turn. If you are in line with it and it can see you, it comes straight
+It keeps the hold, circling the far part of it one square every turn. If you are in line with it and it can see you, it comes straight
 for you. It cannot leave its own water, so you are safe outside it.
 
 After a bite it swims off to one of its lairs and lies still for three
@@ -261,12 +290,12 @@ it to take it.
 
 <img src="manual/pictures/salvage.png" width="448" alt="A corridor, and SALVAGE. IT IS HEAVY.">
 
-Now get back to the ladder you came in by. Every step costs double, so
-use your map and take the short way. When you see the ladder, the words
-say **The hatch is ahead**.
+Now get back up the ladder to the main deck, and on to the ladder you came
+in by. Every step costs double, so use your map and take the short way.
+When you see the hatch, the words say **The hatch is ahead**.
 
 <img src="manual/pictures/hatch.png" width="448" alt="A corridor with the ladder at the end, and THE HATCH IS AHEAD">
-<img src="manual/pictures/home.png" width="448" alt="The ladder up close, and ABOARD! PRESS FIRE">
+<img src="manual/pictures/home.png" width="448" alt="A corridor, and ABOARD! PRESS FIRE">
 
 Reach it with the chest and you are aboard. Press the button to go back to
 the title and dive again.
@@ -280,7 +309,7 @@ switched off.
 
 | | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Air a sting or a bite takes, of 128 | 12 | 20 | 30 |
+| Air a sting or a bite takes, of 255 | 24 | 40 | 60 |
 | Spears with the harpoon | 3 | 3 | 2 |
 | How far the shark sees, in squares | 3 | 6 | 6 |
 | Air that time takes | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
@@ -298,7 +327,8 @@ The difficulty switches do nothing.
 - The shark can only see straight down a passage. Step round a corner and
   it loses you.
 - Take the harpoon first. Two spears are enough for the shark and the eel.
-- Before you take the chest, check your map for the shortest way home.
+- Before you take the chest, check your map for the shortest way back to
+  the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you
   what is near.
 

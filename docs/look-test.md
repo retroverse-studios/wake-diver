@@ -2,7 +2,7 @@
 
 Built 2026-11-30, changed 2026-12-01. A small cartridge to play before there is a spec. `decisions.md` says which of its choices are agreed and which were made while building.
 
-![The title, a change of level, the descent and the walk, then an armed dive on Normal](look-test/walk.gif)
+![The title, the descent and the walk, then an armed dive on Normal, down to the hold and back](../manual/dive.gif)
 
 ![Moments from a dive](look-test/stills.png)
 
@@ -15,7 +15,7 @@ make run     play it in Stella, with phosphor blending on
 make test    check it in the lab kit's 6507 model
 ```
 
-Needs dasm, Python 3 and Stella. The tests take about ten minutes.
+Needs dasm, Python 3 and Stella. The tests take about fifteen minutes.
 
 **Upright black bars mean you are seeing only half the frames.** Each frame draws every other column of 8 dots, and the next frame draws the rest. Two things cause the bars.
 
@@ -45,7 +45,7 @@ The level stays as you left it until the console is switched off. No player has 
 
 | | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Air a sting or a bite takes, of 128 | 12 | 20 | 30 |
+| Air a sting or a bite takes, of 255 | 24 | 40 | 60 |
 | Spears with the harpoon | 3 | 3 | 2 |
 | Squares the shark sees along its water | 3 | 6 | 6 |
 | Air that time takes | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
@@ -56,12 +56,13 @@ A step, a wait and a shot are turns. Turning round is not, and creatures move on
 | --- | --- | --- |
 | Jellyfish | Drifts up and down a short shaft, every second turn | Wait until it has moved aside, or take the longer way |
 | Eel | Three turns over and over: its hole is quiet, then eyes show, then it is out | Swim onto the hole while it is quiet, and off it on the next turn. Or spear it while you can see it |
-| Shark | Circles the far part of the wreck. Comes for you when you are in line with it | Get out of the line, get out of its water, or spear it |
+| Shark | Circles the far part of the hold. Comes for you when you are in line with it | Get out of the line, get out of its water, or spear it |
 
-- A step costs 1 of the 128 air, or 2 with the chest. Air also goes with time, with the map open too.
+- A step costs 1 of the 255 air, or 2 with the chest. Air also goes with time, with the map open too.
+- Swimming onto the ladder climbs it, to the other deck. Dark bands pass over the view the way you went, and the hold is a darker blue.
 - Swimming into any of them hurts, and so does being where one is going.
 - Spears fly three squares, and the hull and the jellyfish stop them.
-- The map shows only the squares you have been in. Your arrow blinks.
+- Each deck has its own map. It shows the ladder, and only the squares you have been in. Your arrow blinks.
 
 ## What is in it
 
@@ -70,7 +71,7 @@ A step, a wait and a shot are turns. Turning round is not, and creatures move on
 - Walls shaded with dot patterns, side openings, and a colour for each band of rows. The view turns red next to a creature that is about to be a danger.
 - Silt, bubbles, an air bar, spears left, and one line of words.
 - Sound: breathing that quickens in danger or on low air, steps, bumps, a sting, the salvage, a shot, a soft pulse when the jellyfish is near and a lower, quicker one for the shark.
-- One maze, a jellyfish, an eel, a shark, a harpoon, one chest and the ladder.
+- One wreck of two decks joined by a ladder, a jellyfish, an eel, a shark, a harpoon, one chest and the hatch.
 
 ## How it is put together
 
@@ -80,7 +81,9 @@ A turn is worked out in the blank time before one picture, and what can then be 
 
 A view is twelve columns, 8 dots wide. A column depends only on how far off the wall ahead is and whether the side at its own depth is open. `tools/views.py` draws every look of every column at build time, 42 strips and 2,688 bytes. For each turn the cartridge copies twelve strips into a hidden RAM bank, lays up to three things over them, adds the words, and then shows that bank.
 
-The map is a picture in a third RAM bank. Each square is added to it as you reach it, so opening the map only changes which bank is on screen.
+The two decks are one grid of 256 squares, the hold under the main deck, with hull between them. A square's bit 7 says which deck it is on, and the ladder only turns that bit over, so nothing else in the rules had to know about decks.
+
+Each deck's map is a picture in a RAM bank of its own, banks 2 and 3. Each square is added to it as you reach it, so opening the map only changes which bank is on screen.
 
 The title, the descent and the walk are one picture. On the way down the line and the diver are one column of dots, read from a taller strip, and reading it from further along moves the diver down. The walk is 13 ready-made pictures of the three columns they cross, drawn at build time with the diver in front of the sand and out of sight past the door. The bottom line is written over the picture as it runs: the level, then "fire skips". The first view is drawn behind the title, so it is ready whenever fire skips.
 
@@ -91,13 +94,14 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | What | Result |
 | --- | --- |
 | The descent and the walk | 5.1 seconds from pressing fire to the first view |
-| A turn, from push to new picture | 11 to 14 frames, up to about a quarter of a second. The old view stays up until then |
-| Looking round, at its longest | 42.4 of the 52 timer ticks its spell has, over 10,800 placings |
+| A turn, from push to new picture | 11 to 13 frames, up to about a quarter of a second. The old view stays up until then |
+| Looking round, at its longest | 44.9 of the 52 timer ticks its spell has, over 15,432 placings |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
-| Pictures against the Python model | 2,072 of the title and the descent, 2,899 views and 61 maps matched, dot for dot |
-| Winning unhurt | At every level a solver does it in 55 pushes with 62 of 128 air to spare, and the harpoon is not needed. On Hard the air also goes faster with time, so a slow player feels it |
-| Space left | 336, 423 and 1,149 bytes in the three code slices, 56 in the fixed slice. Slices 13 and 14 are empty |
+| Pictures against the Python model | 2,072 of the title and the descent, 3,334 views and 104 maps of both decks matched, dot for dot |
+| Winning unhurt | A solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare, and the harpoon is not needed. On Hard the air also goes faster with time, so a slow player feels it |
+| Climbing | The dark bands go up the view on the way down and down it on the way up |
+| Space left | 220, 371 and 1,058 bytes in the three code slices, 56 in the fixed slice. Slice 13 holds the hold's map; slice 14 is empty |
 
 The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
 

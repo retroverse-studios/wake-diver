@@ -43,7 +43,18 @@ Nobody has agreed these. Change any of them.
 **Turns and air**
 
 - Turning is free. A step, a wait and a shot are turns, and the creatures move only on turns.
-- There is 128 air. A step costs 1, or 2 with the chest aboard. A wait or a shot costs 1. Air also goes with time, 1 every two and a half seconds.
+- There is 255 air, shown 4 to a dot of the bar. A step costs 1, or 2 with the chest aboard. A wait or a shot costs 1. Air also goes with time, 1 every two and a half seconds. The tank was 128 until the wreck had two decks and the dive grew twice as long; stings, bites and time were doubled with it, so they take the same share as before.
+
+**Decks and ladders (2026-12-01)**
+
+Michael asked for ladders between decks, and how a player would know which way they went.
+
+- The Kittiwake has two decks, the main deck and the hold, each 16 squares by 8. One ladder joins them. Swimming onto it climbs it, as a turn.
+- A ladder down is a dark opening in the deck with the ladder's rails standing out of it. A ladder up rises to the ceiling, as the hatch does. The words say "A LADDER DOWN" or "A LADDER UP".
+- Climbing says "DOWN INTO THE HOLD" or "UP TO THE MAIN DECK". Dark bands pass over the view for two thirds of a second, up it on the way down and down it on the way up, as rungs would, and the notes fall or rise.
+- The hold is a deeper blue than the main deck, with no band of light from above.
+- Each deck has its own map, with its name under it. Both show the ladder from the start, and the main deck's the hatch.
+- Nothing is heard through the deck.
 
 **Levels**
 
@@ -85,6 +96,6 @@ Nobody has agreed these. Change any of them.
 ## Open
 
 1. Settled by 11: Earth's oceans.
-2. How many wrecks, and how long is a sitting? The test's one wreck has no name on screen. Ladders between decks are a candidate for making a wreck bigger.
+2. How many wrecks, and how long is a sitting? The test's one wreck has no name on screen. With two decks it takes a solver about 120 pushes.
 3. Does the lamp rule from `setting-ideas.md` go in?
 4. Which other creatures from `setting-ideas.md` survive the move underwater?

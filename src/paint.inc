@@ -30,7 +30,8 @@ DrawSome
         bcc .units
         jsr LineUnit
 .units  ldx unit
-        bmi .idle
+        cpx #U_LOOK
+        bcs .idle
         cpx #U_FLIP             ; the view is ready: not shown until you are down
         bne .go
         lda desc
@@ -123,8 +124,12 @@ Flip    lda back
         sta front
         stx back
         lda vmsg
+        and #$7F
         sta msg
-        lda vred
+        lda vmsg
+        rol                     ; the danger
+        lda #0
+        rol
         sta red
         lda #0
         sta desc                ; down
@@ -168,19 +173,24 @@ StripAddr
         rts
 
 ; A whole picture from a slice, in 30 pieces: the descent's into the back one,
-; or the map as a dive starts into its own bank. X 0 to 23: half a column of
-; rows 0 to 63. X 24 to 29: two columns of rows 64 to 79.
+; or the maps as a dive starts, each into its own bank. X 0 to 23: half a
+; column of rows 0 to 63. X 24 to 29: two columns of rows 64 to 79.
         SUBROUTINE
 BaseUnit
         txa
         sec
         sbc #U_BASE
+        ldy #SL_MAP
+        ldx #MAP_BANK
+        cmp #30
+        bcc .deck
+        sbc #30                 ; the hold's
+        ldy #SL_MAP2
+        ldx #MAP_BANK+1
+.deck   sty dslice
+        stx dbank
         tax
-        lda #SL_MAP
-        sta dslice
-        lda #MAP_BANK
-        sta dbank
-        bne Whole
+        jmp Whole
 DropUnit
         lda #SL_DROP
         sta dslice
@@ -364,7 +374,8 @@ BarPart sta t3                  ; the bank
         ldy #7
         ldx t3
         jsr WkRmw
-        lda air                 ; how many of the column's dots are lit
+        lda air                 ; how many of the column's dots are lit: a dot is 4 of air
+        lsr
         lsr
         sta aval
         lda t2
@@ -454,10 +465,12 @@ BarPart sta t3                  ; the bank
 ; Four columns of the words.
         SUBROUTINE
 WordUnit
+        lda vmsg
+        and #$7F
+        tay
         txa
         sec
         sbc #U_WORDS
-        ldy vmsg
         ldx back
         ; falls into Words
 
@@ -651,7 +664,9 @@ SetCol  clc
         rts
 
 ; ---------------------------------------------------------------- the map
-; A square is 6 dots by 5 rows, at column * 6 - 3 across and row * 5 + 2 down.
+; Each deck has its own, in the bank after MAP_BANK's for the hold. A square is
+; 6 dots by 5 rows, at column * 6 - 3 across and its row on its deck * 5 +
+; MAP_TOP down.
 ; These borrow the arguments of the copies, which are idle: sptr the byte
 ; column and the shift, iptr the top row and 1 to turn dots over.
 
@@ -679,12 +694,13 @@ CellXY  lda pos
         lsr
         lsr
         lsr
+        and #7                  ; the row on its deck
         sta iptr
         asl
         asl
         clc
         adc iptr                ; row * 5
-        adc #2
+        adc #MAP_TOP
         sta iptr
         rts
 
@@ -827,7 +843,11 @@ MapRows lda #80
         jsr SetCol
         ldy t2
         dey
-        ldx #MAP_BANK
+        lda pos                 ; your deck's map
+        asl
+        lda #MAP_BANK
+        adc #0
+        tax
         jmp WkRmw
 .none   rts
 
