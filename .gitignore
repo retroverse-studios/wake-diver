@@ -7,3 +7,6 @@ build/
 *.lst
 *.sym
 __pycache__/
+
+# the web player's build tools
+site/player-src/node_modules/

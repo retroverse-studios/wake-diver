@@ -1,0 +1,15 @@
+{
+  "name": "wake-diver-player",
+  "private": true,
+  "description": "Builds site/player: the 6502.ts emulator (Stellerator, MIT) as two static scripts for the web page. The same as Deep Six's hub/player-src, with a stronger phosphor for the 30 Hz picture and the cartridge type set to 3E",
+  "scripts": {
+    "build": "esbuild player.js --bundle --minify --format=iife --outfile=../player/player.js --alias:fs=./empty.js --alias:path=./empty.js --alias:crypto=./empty.js && esbuild worker.js --bundle --minify --format=iife --outfile=../player/worker.js --alias:fs=./empty.js --alias:path=./empty.js --alias:crypto=./empty.js"
+  },
+  "dependencies": {
+    "6502.ts": "1.1.4",
+    "worker-rpc": "0.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake Diver</title>
+<meta name="description" content="Wake Diver, a first-person salvage game for the Atari 2600. A dead diver's chart, six wrecks, one tank of air. Play the first wreck in the browser.">
+<meta property="og:title" content="Wake Diver">
+<meta property="og:description" content="A first-person salvage game for the Atari 2600. Six wrecks on a dead diver's chart, and one tank of air.">
+<meta property="og:image" content="https://wake-diver.retroverse.studio/art/poster.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#03101a">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Wake Diver</a>
+  <nav>
+    <a href="#play">Play</a>
+    <a href="#chart">The chart</a>
+    <a href="manual.html">Manual</a>
+    <a href="#download">Download</a>
+    <a href="#log">Log</a>
+  </nav>
+</div></header>
+
+<div class="gauge" aria-hidden="true">
+  <span>Depth</span>
+  <div class="tube"><div class="fill" id="gauge-fill"></div></div>
+  <b id="gauge-m">0 m</b>
+</div>
+
+<section class="poster" style="padding:0">
+  <img src="art/poster.jpg" width="1344" height="768" alt="A painting: a diver kneels on pale sand before the rusted hull of a sunken steamer, with light slanting down through green water">
+  <div class="rays" aria-hidden="true"></div>
+  <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="over">RetroVerse Studios · Atari 2600 · One player</p>
+    <h1>Wake <span>Diver</span></h1>
+    <p class="lede">Six wrecks on a dead diver's chart. One tank of air. Something lives aboard every one.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#play">Dive in the browser <small>the first wreck</small></a>
+      <a class="btn" href="manual.html">Read the manual</a>
+      <a class="btn" href="#chart">See the chart</a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section id="story">
+  <div class="story">
+    <div>
+      <p class="over">The story so far</p>
+      <h2>Sitting the wake</h2>
+      <p class="first">A wake is the watch kept over the dead. Old salvage hands say the same of a diver who goes down to a lost ship. They call it sitting the ship's wake.</p>
+      <p>Ruth Calder sat more wakes than anyone working. Thirty years, every ocean, one small boat. She went down alone, came up with what she was sent for, and wrote it all on a chart she kept rolled in a tube under her bunk.</p>
+      <p>Last spring her boat was found drifting in the Southern Ocean with nobody aboard. The tube was on the chart table, addressed to you.</p>
+      <p>Six wrecks are marked on it, each with a few lines in pencil: the ship's name, the depth, what she carried, and what lives aboard her now. The sixth mark has no name at all.</p>
+      <p class="note">Start where I started. The first one is the easy one. R.C.</p>
+    </div>
+    <img class="box" src="art/box-front.jpg" width="900" height="1200" alt="The box: WAKE DIVER in tall letters over a painting of a diver with a lamp in the flooded corridor of a wreck, a shark in the green water above">
+  </div>
+</section>
+
+<section id="play">
+  <p class="over">Wreck 1 · The Kittiwake · 30 metres</p>
+  <h2>Dive in the browser</h2>
+  <p>Choose a level, press fire, and the diver goes down the line and walks into the wreck. Find the pay chest and bring it back to the ladder before your air runs out.</p>
+  <div class="player">
+    <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
+      <canvas id="tv"></canvas>
+      <div class="cover" id="cover">
+        <img src="pictures/title.png" width="448" height="350" alt="">
+        <button class="btn primary" id="power" type="button">Switch on</button>
+        <span class="keys" id="status">Sound on. The cartridge runs in a 2600 emulator in your browser.</span>
+      </div>
+    </div>
+    <div class="side">
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Swim forward, back</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Turn. On the title, choose the level</td></tr>
+        <tr><td>Tap <kbd>Space</kbd></td><td>Wait a turn, or shoot with the harpoon</td></tr>
+        <tr><td>Hold <kbd>Space</kbd></td><td>Your map</td></tr>
+        <tr><td><kbd>Space</kbd> on the title</td><td>Go down. Again to skip</td></tr>
+      </table>
+      <h3>Console</h3>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+      </div>
+      <p class="keys">SELECT steps through the levels on the title. RESET goes back to it. A gamepad works too, and on a phone the left of the screen is the stick and the right is the button.</p>
+      <p class="keys">Turn the sound up. You will hear the jellyfish and the shark before you see them.</p>
+    </div>
+  </div>
+</section>
+
+<section id="chart">
+  <p class="over">Calder's chart</p>
+  <h2>Six wrecks, every ocean</h2>
+  <p>Each blinking dot is a wreck Calder marked. The white one is in the cartridge now. The others are charted and waiting, and each will come with its own creatures and its own rule to learn. Choose a dot to read her note.</p>
+  <div class="chart-box">
+    <svg id="chart-map" role="img" aria-label="A chart of the world drawn in dots, with six wrecks marked"></svg>
+    <div class="chart-legend"><span class="live">In the cartridge</span><span>Charted, not yet dived</span></div>
+  </div>
+
+  <ol class="wrecks" id="wrecks">
+    <li class="live" id="w-kittiwake">
+      <figure><img src="art/wreck-kittiwake.jpg" width="900" height="658" alt="A painting: a black and red coastal steamer resting on white sand among red coral, sharks circling"><span class="tag">In the cartridge</span></figure>
+      <div class="body">
+        <span class="no">Wreck 1</span>
+        <h3>Kittiwake</h3>
+        <span class="where">Coral Sea · coastal steamer · 1931 · 30 m</span>
+        <p>A little steamer that went down in a squall with a mining company's pay chest aboard. She sits upright on white sand in warm water, close enough to the surface for the light to reach her decks.</p>
+        <p class="note">Jellyfish forward, wait for it. Eel in the deck, go when the hole is quiet. Shark keeps the stern. Someone left a harpoon. Take it.</p>
+        <div class="buttons"><a class="btn primary" href="#play">Dive now</a></div>
+      </div>
+    </li>
+    <li id="w-wick">
+      <figure><img src="art/wreck-wick.jpg" width="900" height="658" alt="A painting: a small steamer in dark green water, its lamp glowing, a diver below it"><span class="tag">Charted</span></figure>
+      <div class="body">
+        <span class="no">Wreck 2</span>
+        <h3>Wick</h3>
+        <span class="where">North Atlantic · lighthouse tender · 1958 · 60 m</span>
+        <p>She was carrying a new lens for a lighthouse that never got it. Cold, green and dark below her rails. Your lamp is the only light aboard, and something in her lamp room hunts by it.</p>
+        <p class="note">Black as a pocket. Keep the lamp low and count your turns.</p>
+      </div>
+    </li>
+    <li id="w-plenty">
+      <figure><img src="art/wreck-plenty.jpg" width="900" height="658" alt="A painting: a diver at a lit doorway in a wreck overgrown with sea grass"><span class="tag">Charted</span></figure>
+      <div class="body">
+        <span class="no">Wreck 3</span>
+        <h3>Plenty</h3>
+        <span class="where">Mediterranean · grain ship · 1949 · 40 m</span>
+        <p>Her cargo swelled in the sea and split her open. Weed grows through every hatch, and it keeps growing while you are aboard.</p>
+        <p class="note">The way you came in may not be there when you turn back.</p>
+      </div>
+    </li>
+    <li id="w-evensong">
+      <figure><img src="art/wreck-evensong.jpg" width="900" height="658" alt="A painting: a great ocean liner under the sea, a diver on the steps of her deck"><span class="tag">Charted</span></figure>
+      <div class="body">
+        <span class="no">Wreck 4</span>
+        <h3>Evensong</h3>
+        <span class="where">Indian Ocean · liner · 1924 · 55 m</span>
+        <p>A liner on her side, with four funnels and a thousand portholes. The current runs through her and she sings, and the tune covers every sound you would listen for.</p>
+        <p class="note">You will not hear the shark. Look.</p>
+      </div>
+    </li>
+    <li id="w-dulcie">
+      <figure><img src="art/wreck-dulcie.jpg" width="900" height="658" alt="A painting: an old wooden sailing ship sunk among dark rocks, divers below"><span class="tag">Charted</span></figure>
+      <div class="body">
+        <span class="no">Wreck 5</span>
+        <h3>Dulcie May</h3>
+        <span class="where">Pacific, the Galápagos · schooner · 1912 · 25 m</span>
+        <p>A wooden trading schooner on black rock. Sea lions sleep in her hold, and they do not mind a diver who keeps quiet.</p>
+        <p class="note">Walk soft. One wakes, they all wake.</p>
+      </div>
+    </li>
+    <li class="unknown" id="w-noname">
+      <figure><img src="art/wreck-noname.jpg" width="900" height="658" alt="A painting: a dark ship among ice on the sea floor, a lone diver with a lamp"><span class="tag">Charted</span></figure>
+      <div class="body">
+        <span class="no">Wreck 6</span>
+        <h3>No name</h3>
+        <span class="where">Southern Ocean · on no list · depth ?</span>
+        <p>The last mark. No ship of this shape was ever registered. Calder went down to it, and her boat came back without her.</p>
+        <p class="note">Corridors that join up wrong. Going down at first light.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section id="aboard">
+  <div class="aboard">
+    <div>
+      <p class="over">What the cartridge shows you</p>
+      <h2>One square at a time</h2>
+      <p>You see the wreck through your mask, a corridor of shaded walls 96 dots wide. A step, a wait and a shot are each a turn, and nothing aboard moves until you take one. Turning on the spot is free, so stop, look round, and listen.</p>
+      <p>Three creatures share the Kittiwake with you. Each blocks the way in its own manner, and none of them can be fought by hand.</p>
+    </div>
+    <div class="crt"><img src="pictures/dive.gif" width="448" height="350" alt="A dive from the title: down the line, into the wreck, past the creatures to the chest and home"></div>
+  </div>
+  <div class="shots">
+    <figure><img src="pictures/jellyfish.png" width="448" height="350" alt="The view in red, a jellyfish filling the corridor"><figcaption><b>The jellyfish</b>Drifts up and down its passage every second turn. Wait, or go round.</figcaption></figure>
+    <figure><img src="pictures/eyes.png" width="448" height="350" alt="Two eyes in a hole in the deck"><figcaption><b>The eel</b>Quiet, then eyes, then out. Cross while the hole is quiet.</figcaption></figure>
+    <figure><img src="pictures/shark.png" width="448" height="350" alt="The view in red, a shark's jaws filling the corridor"><figcaption><b>The shark</b>Comes for you when you are in line with it. Step round a corner.</figcaption></figure>
+    <figure><img src="pictures/harpoon.png" width="448" height="350" alt="A corridor, and YOU HAVE A HARPOON"><figcaption><b>The harpoon</b>Two or three spears, three squares each. Spend them well.</figcaption></figure>
+    <figure><img src="pictures/map.png" width="448" height="350" alt="The map inside the outline of the ship"><figcaption><b>Your map</b>Hold the button. It shows only where you have swum.</figcaption></figure>
+    <figure><img src="pictures/home.png" width="448" height="350" alt="The ladder up close, and ABOARD! PRESS FIRE"><figcaption><b>The way home</b>With the chest every step costs double. Back to the ladder.</figcaption></figure>
+  </div>
+</section>
+
+<section id="levels">
+  <p class="over">Choose on the title</p>
+  <h2>Three levels</h2>
+  <div class="table-wrap">
+    <table class="levels">
+      <thead><tr><th></th><th>Easy</th><th>Normal</th><th>Hard</th></tr></thead>
+      <tbody>
+        <tr><th>Air a sting or a bite takes, of 128</th><td>12</td><td>20</td><td>30</td></tr>
+        <tr><th>Spears with the harpoon</th><td>3</td><td>3</td><td>2</td></tr>
+        <tr><th>How far the shark sees</th><td>3 squares</td><td>6 squares</td><td>6 squares</td></tr>
+        <tr><th>Air that time takes</th><td>1 every 2.5 s</td><td>1 every 2.5 s</td><td>1 every 1.7 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="facts">
+    <li><b>One tank</b>128 air. A step costs 1, or 2 with the chest. Time takes the rest.</li>
+    <li><b>Play it by ear</b>Your breathing quickens when air runs low. The jellyfish pulses, and the shark beats lower and quicker.</li>
+    <li><b>32K, no extra chip</b>A 3E cartridge with RAM. The console's own 6507 does every sum and draws every dot.</li>
+    <li><b>Tested every build</b>A cycle-exact 6507 plays the dive beside a model of the rules and checks every picture dot for dot.</li>
+  </ul>
+</section>
+
+<section id="download">
+  <p class="over">Take it home</p>
+  <h2>Download</h2>
+  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is a play test build: one wreck, finished and playable, not yet released.</p>
+  <div class="buttons">
+    <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 32 KB · 3E</small></a>
+    <a class="btn" href="manual.html">Manual</a>
+    <a class="btn" href="https://github.com/retroverse-studios/wake-diver">Source <small>MIT</small></a>
+  </div>
+  <p class="keys">In Stella, turn on phosphor blending (<kbd>Cmd</kbd>+<kbd>P</kbd> or <kbd>Alt</kbd>+<kbd>P</kbd>) and use a 60 Hz screen. Each frame draws every other column, and the blend lays two together.</p>
+</section>
+
+<section id="log">
+  <p class="over">Still a ways to go</p>
+  <h2>The dive log</h2>
+  <ol class="log">
+    <li class="done"><b>Done</b>One wreck, the Kittiwake: a maze, a jellyfish, an eel, a shark, a harpoon, the pay chest and a map.</li>
+    <li class="done"><b>Done</b>The title, the descent down the line and the walk into the hull, and three levels.</li>
+    <li class="next"><b>Next</b>A second wreck, and Calder's chart on the title to choose between them.</li>
+    <li class="next"><b>Next</b>Ladders between decks, so a wreck can be more than one floor.</li>
+    <li><b>Later</b>The other wrecks, each with its own rule: the lamp, the weed, the song, the sleepers.</li>
+    <li><b>Later</b>The last mark, and what happened to Ruth Calder.</li>
+  </ol>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>The game idea and the setting are Michael Borck's. The code, the sound and the test tools were developed with the help of generative AI models, working under his direction. He reviewed, edited and approved all of it. The paintings were made with a generative image model run on his own machine, from descriptions he approved.</p>
+  <p>Code under the MIT licence. Manual, story, text and paintings © Michael Borck, CC BY-NC-SA 4.0. The chart's coastlines are from Natural Earth, in the public domain. The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a></p>
+</div></footer>
+
+<script src="assets/chart.js"></script>
+<script>
+// The chart: the world in dots, 96 across like the game's picture, and a
+// blinking dot for each of Calder's wrecks.
+(function () {
+  var C = window.WAKE_CHART, svg = document.getElementById('chart-map');
+  if (!C || !svg) return;
+  var NS = 'http://www.w3.org/2000/svg', cols = C.rows[0].length, rows = C.rows.length;
+  var dh = (C.north - C.south) / 180 * cols / 2 / rows;      // a dot's height, so the world keeps its shape
+  var H = rows * dh;
+  svg.setAttribute('viewBox', '0 0 ' + cols + ' ' + H);
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  el('rect', { x: 0, y: 0, width: cols, height: H, 'class': 'sea' });
+  for (var lon = -150; lon < 180; lon += 30) {
+    var gx = (lon + 180) / 360 * cols;
+    el('line', { x1: gx, y1: 0, x2: gx, y2: H, 'class': 'grid' });
+  }
+  for (var lat = 60; lat > C.south; lat -= 30) {
+    var gy = (C.north - lat) / (C.north - C.south) * H;
+    el('line', { x1: 0, y1: gy, x2: cols, y2: gy, 'class': 'grid' });
+  }
+  var land = el('g', { 'class': 'land' });
+  C.rows.forEach(function (row, y) {
+    for (var x = 0; x < cols; x++) {
+      if (row[x] === '#') el('rect', { x: x + .1, y: y * dh + .08, width: .8, height: dh - .16 }, land);
+    }
+  });
+  var wrecks = [
+    { id: 'kittiwake', name: 'KITTIWAKE', lon: 152, lat: -18, live: true },
+    { id: 'wick', name: 'WICK', lon: -50, lat: 46 },
+    { id: 'plenty', name: 'PLENTY', lon: 15, lat: 36.5 },
+    { id: 'evensong', name: 'EVENSONG', lon: 62, lat: -24 },
+    { id: 'dulcie', name: 'DULCIE MAY', lon: -91, lat: -1 },
+    { id: 'noname', name: '?', lon: 128, lat: -57 }
+  ];
+  var cards = document.getElementById('wrecks');
+  function pick(id, scroll) {
+    [].forEach.call(svg.querySelectorAll('.wreck-dot'), function (d) { d.classList.toggle('on', d.dataset.id === id); });
+    [].forEach.call(cards.children, function (c) { c.classList.toggle('on', c.id === 'w-' + id); });
+    if (scroll) document.getElementById('w-' + id).scrollIntoView({ block: 'nearest' });
+  }
+  wrecks.forEach(function (w, i) {
+    var x = (w.lon + 180) / 360 * cols, y = (C.north - w.lat) / (C.north - C.south) * H;
+    var g = el('g', { 'class': 'wreck-dot' + (w.live ? ' live' : ''), tabindex: 0, role: 'button',
+                      'aria-label': 'Wreck ' + (i + 1) + ', ' + (w.name === '?' ? 'no name' : w.name.toLowerCase()) });
+    g.dataset.id = w.id;
+    el('circle', { cx: x, cy: y, r: 1.6, 'class': 'halo' }, g);
+    el('rect', { x: x - .5, y: y - .5, width: 1, height: 1, 'class': 'pip' }, g);
+    var right = x < cols - 14;
+    var t = el('text', { x: right ? x + 1.4 : x - 1.4, y: y + .5, 'text-anchor': right ? 'start' : 'end' }, g);
+    el('tspan', {}, t).textContent = String(i + 1);
+    el('tspan', { 'class': 'name' }, t).textContent = ' ' + w.name;
+    g.addEventListener('click', function () { pick(w.id, true); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(w.id, true); } });
+    g.addEventListener('mouseenter', function () { pick(w.id, false); });
+  });
+  pick('kittiwake', false);
+})();
+
+// Bubbles up the poster.
+(function () {
+  var box = document.getElementById('bubbles');
+  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (var i = 0; i < 14; i++) {
+    var b = document.createElement('i'), s = 4 + Math.random() * 12;
+    b.style.left = (8 + Math.random() * 84) + '%';
+    b.style.width = b.style.height = s + 'px';
+    b.style.animationDuration = (9 + Math.random() * 10) + 's';
+    b.style.animationDelay = (-Math.random() * 18) + 's';
+    box.appendChild(b);
+  }
+})();
+
+// The depth gauge: the page is the dive, from the surface to the Kittiwake's 30 metres.
+(function () {
+  var fill = document.getElementById('gauge-fill'), m = document.getElementById('gauge-m');
+  if (!fill) return;
+  function update() {
+    var max = document.documentElement.scrollHeight - innerHeight;
+    var f = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    fill.style.height = (f * 100) + '%';
+    m.textContent = Math.round(f * 30) + ' m';
+  }
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+})();
+</script>
+
+<script src="player/player.js"></script>
+<script>
+(function () {
+  var screen = document.getElementById('screen');
+  var cover = document.getElementById('cover');
+  var power = document.getElementById('power');
+  var status = document.getElementById('status');
+  var reset = document.getElementById('reset');
+  var select = document.getElementById('select');
+  if (!window.WakeDiverPlayer) {            // the player's script did not arrive
+    power.disabled = true;
+    status.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.WakeDiverPlayer.mount({
+    canvas: document.getElementById('tv'),
+    rom: 'wake-diver.bin',
+    worker: 'player/worker.js',
+    keys: screen
+  });
+
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    status.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      [reset, select].forEach(function (b) { b.disabled = false; });
+      screen.focus();
+    }).catch(function (e) {
+      power.disabled = false;
+      status.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+
+  // RESET and SELECT are held while the button is down, as on the console,
+  // and for a tenth of a second at least: the game reads them once a frame,
+  // and a quick click could fall between two reads.
+  function hold(button, set) {
+    var since = 0, isDown = false;
+    function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); set(true); } }
+    function up() {
+      if (!isDown) return;
+      isDown = false;
+      setTimeout(function () { set(false); }, Math.max(0, 100 - (Date.now() - since)));
+      screen.focus();
+    }
+    button.addEventListener('pointerdown', down);
+    button.addEventListener('pointerup', up);
+    button.addEventListener('pointerleave', up);
+    button.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+    button.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') up(); });
+  }
+  hold(reset, player.reset);
+  hold(select, player.select);
+
+  // Keep the arrow keys and Space for the game while the screen has focus.
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) e.preventDefault();
+  });
+  screen.addEventListener('click', function () { screen.focus(); });
+  window.addEventListener('resize', function () { player.resize(); });
+})();
+</script>
+</body>
+</html>

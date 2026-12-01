@@ -48,4 +48,13 @@ test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_dive.py
 
-.PHONY: all run test
+# The manual's pictures, from the cartridge running in 6502.ts.
+manual: $(ROM)
+	$(PY) tools/manual_pictures.py
+
+# The web page's generated parts: the manual page, the pictures, the paintings
+# and the ROM. Serve site/ as it is: python3 -m http.server -d site
+site: manual
+	$(PY) site/build.py
+
+.PHONY: all run test manual site

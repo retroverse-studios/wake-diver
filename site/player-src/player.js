@@ -1,0 +1,63 @@
+// The Wake Diver player: 6502.ts's embeddable emulator, Stellerator (MIT,
+// Christian Speckner and contributors), with the console's switches as page
+// buttons. Taken from Deep Six's hub/player-src. Built into ../player/player.js
+// by `npm run build`.
+//
+//   WakeDiverPlayer.mount({ canvas, rom: 'wake-diver.bin', worker: 'player/worker.js',
+//                           keys: element, onState: fn })
+//   -> { start(), reset(down), select(down), resize(), stop() }
+//
+// Each frame of Wake Diver draws every other column of the picture, so the
+// phosphor is turned well up to lay two frames together, as Stella's blend
+// does. The cartridge is 3E with RAM, set here rather than guessed.
+import * as stelleratorModule from '6502.ts/lib/web/embedded/stellerator/Stellerator';
+
+// The module is CommonJS and bundlers wrap its export in different ways.
+function unwrap(m) {
+  let v = m;
+  while (v && typeof v !== 'function' && 'Stellerator' in v) v = v.Stellerator;
+  while (v && typeof v !== 'function' && 'default' in v) v = v.default;
+  return v;
+}
+const Stellerator = unwrap(stelleratorModule);
+
+function mount({ canvas, rom, worker, keys, onState }) {
+  const s = new Stellerator(canvas, worker, {
+    keyboardTarget: keys || document,
+    fullscreenViaKeyboard: false,
+    pauseViaKeyboard: false,
+    resetViaKeyboard: false,
+    enableGamepad: true,
+    enableTouch: true,
+    pauseViaTouch: false,
+    fullscreenViaTouch: false,
+    tvEmulation: 'composite',
+    scalingMode: 'qis',
+    phosphorLevel: 0.75,
+    scanlineLevel: 0.15,
+  });
+  const panel = () => s.getControlPanel();
+  const say = (state) => onState && onState(state);
+  let bytes = null;
+  return {
+    async start() {
+      say('loading');
+      if (!bytes) {
+        const r = await fetch(rom);
+        if (!r.ok) throw new Error(`Could not load ${rom}: ${r.status}`);
+        bytes = new Uint8Array(await r.arrayBuffer());
+      }
+      const state = await s.run(bytes, 'ntsc', { cartridgeType: 'bankswitch_3E' });
+      if (state === 'error') throw s.lastError() || new Error('The emulator could not start the game.');
+      say('running');
+      s.resize();
+    },
+    // The console's switches. RESET and SELECT are buttons: held while down.
+    reset(down) { panel().reset().toggle(down); },
+    select(down) { panel().select().toggle(down); },
+    resize() { s.resize(); },
+    async stop() { await s.stop(); say('stopped'); },
+  };
+}
+
+window.WakeDiverPlayer = { mount };

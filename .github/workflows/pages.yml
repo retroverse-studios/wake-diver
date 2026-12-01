@@ -1,0 +1,38 @@
+# Publishes site/, the game's web page, to GitHub Pages at
+# wake-diver.retroverse.studio. The folder is served as it is: its generated
+# parts (the manual page, pictures, paintings, the ROM and the player) are
+# built on the author's machine with `make site` and committed, so nothing is
+# built here.
+name: Publish the site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leave the player's build tools out of the site
+        run: rm -rf site/player-src site/build.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

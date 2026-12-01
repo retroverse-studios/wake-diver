@@ -77,6 +77,11 @@ Nobody has agreed these. Change any of them.
 - The descent and the walk take about five seconds.
 - The ladder is the hatch.
 
+**Story (a draft, 2026-12-01)**
+
+- `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake is the cartridge's wreck. The Wick, the Plenty, the Evensong, the Dulcie May and the unnamed sixth are only story so far. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.
+- The chart on the web page is the world in dots, 96 across, as decision 12's chart might look in the game.
+
 ## Open
 
 1. Settled by 11: Earth's oceans.

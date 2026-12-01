@@ -1,0 +1,320 @@
+# WAKE DIVER
+### Instructions · RetroVerse Studios · For the Atari 2600
+
+*Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for the
+play test cartridge, which holds the first wreck on the chart.*
+
+---
+
+<!-- DRAFT, 2026-12-01. The story, the chart and the wrecks' notes are a
+first draft for the author to rewrite, as Deep Six's were. Only the
+Kittiwake is in the cartridge. The other five wrecks are story so far: their
+creatures and rules come from docs/setting-ideas.md and nothing about them
+is decided. The rules sections describe the cartridge as built and tested. -->
+
+<img src="art/box-front.png" width="400" alt="The box: WAKE DIVER over a painting of a diver with a lamp in the flooded corridor of a sunken ship">
+
+## The story
+
+A wake is the watch kept over the dead. Old salvage hands say the same of
+a diver who goes down to a lost ship. They call it sitting the ship's wake.
+
+Ruth Calder sat more wakes than anyone working. Thirty years, every ocean,
+one small boat. She went down alone, came up with what she was sent for,
+and wrote it all on a chart she kept rolled in a tube under her bunk.
+
+Last spring her boat was found drifting in the Southern Ocean with nobody
+aboard. The tube was on the chart table, addressed to you.
+
+Inside is the chart. It is the world's oceans, drawn by hand, stained with
+salt. Six wrecks are marked on it. Beside each mark Calder wrote a few
+lines in pencil: the ship's name, the depth, what she carried, and what
+lives aboard her now. Five of the marks are old. The sixth has no name,
+only a depth with a question mark, and the words *going down at first
+light*.
+
+You have a boat, a line, a tank of air and a lamp. Calder's notes are the
+best advice you will ever get, and she is not here to explain them.
+
+Start where she started. The first mark is the easy one.
+
+---
+
+## The chart
+
+Calder's six wrecks, in the order she marked them. This cartridge holds the
+first. The others are on the chart, and they are not in the cartridge yet.
+
+### 1. Kittiwake
+
+*Coral Sea · coastal steamer · sank 1931 · 30 metres*
+
+A little coastal steamer that went down in a squall with a mining
+company's pay chest in her strongroom. She sits upright on white sand in
+warm water, close enough to the surface that the light reaches her decks.
+
+> *Pay chest still aboard, aft. Jellyfish in the forward passage, wait for
+> it. Eel in a hole in the deck, go when the hole is quiet. Shark keeps the
+> stern. Someone left a harpoon aboard. Take it.*
+
+### 2. Wick
+
+*North Atlantic, off Newfoundland · lighthouse tender · sank 1958 · 60 metres*
+
+She was carrying a new lens for a lighthouse that never got it. Cold,
+green and dark below her rails. Your lamp is the only light aboard, and
+something in her lamp room hunts by it.
+
+> *Black as a pocket. Keep the lamp low and count your turns.*
+
+### 3. Plenty
+
+*Mediterranean, off Sicily · grain ship · sank 1949 · 40 metres*
+
+Her cargo swelled in the sea and split her open. Weed grows through every
+hatch, and it grows while you are aboard.
+
+> *The way you came in may not be there when you turn back.*
+
+### 4. Evensong
+
+*Indian Ocean · liner · sank 1924 · 55 metres*
+
+A liner on her side, with four funnels and a thousand portholes. The
+current runs through her and she sings. The tune covers every sound you
+would listen for.
+
+> *You will not hear the shark. Look.*
+
+### 5. Dulcie May
+
+*Pacific, the Galápagos · trading schooner · sank 1912 · 25 metres*
+
+A wooden schooner on black rock. Sea lions sleep in her hold. They do not
+mind a diver who keeps quiet.
+
+> *Walk soft. One wakes, they all wake.*
+
+### 6. No name
+
+*Southern Ocean · on no list · depth ?*
+
+The last mark. No ship of this shape was ever registered. Calder went down
+to it, and her boat came back without her.
+
+> *Corridors that join up wrong. Going down at first light.*
+
+---
+
+## Getting started
+
+Insert the cartridge with the power off, then switch the console on. Use
+the left joystick.
+
+<img src="manual/pictures/title.png" width="448" alt="The title: WAKE DIVER over a boat on the surface, a diver at the water line, a wreck on the sea bed, and PRESS FIRE over NORMAL">
+
+*The title. Your boat, your diver at the surface, and the Kittiwake on the
+sand below.*
+
+Choose a level under **Press fire**. Push the stick left or right to change
+it, or press SELECT to step through all three. Then press the button.
+
+The diver goes down the line, crosses the sand and walks in through a door
+in the hull. Press the button again to skip straight to the wreck.
+
+<img src="manual/pictures/descent.png" width="448" alt="The diver going down the line toward the wreck, with FIRE SKIPS below">
+<img src="manual/pictures/walk.png" width="448" alt="The diver walking across the sea bed toward a doorway in the hull">
+
+---
+
+## Inside the wreck
+
+You see the wreck through your mask, one square at a time.
+
+<img src="manual/pictures/inside.png" width="448" alt="A corridor inside the wreck: shaded walls on both sides, a porthole, openings to the side further on, the air bar and FIND THE SALVAGE">
+
+*Your first look inside. The ladder you came in by is behind you.*
+
+| Control | What it does |
+| --- | --- |
+| Stick up | Swim one square forward |
+| Stick down | Swim one square back |
+| Stick left, right | Turn a quarter turn |
+| Tap the button | Wait one turn. With the harpoon and a target ahead, shoot |
+| Hold the button | Your map, until you let go |
+| RESET | Back to the title |
+
+A step, a wait and a shot are each a **turn**. Turning on the spot is not.
+Nothing aboard moves until you take a turn, so you can stop, turn round
+and look as long as your air allows.
+
+The line under the picture tells you what you see and hear. Openings in the
+walls are side passages. Walls fade the further off they are.
+
+---
+
+## Your air
+
+The green bar is your air. A full tank is 128.
+
+- A step costs 1. With the chest aboard it costs 2, because the chest is
+  heavy.
+- A wait costs 1, and so does a shot.
+- Time costs air too, a little every few seconds, even while you stand
+  still or look at your map.
+- A sting or a bite costs a large bite of the tank. See **Levels**.
+
+When the bar runs low it turns red and flashes, and your breathing
+quickens. Listen to it. When the air runs out the dive is over, and the
+words say **No air**. Press the button to go back to the title.
+
+---
+
+## Your map
+
+Hold the button down and your map appears inside the outline of the ship.
+It shows only the squares you have swum through. Your arrow blinks where
+you are and points the way you face.
+
+<img src="manual/pictures/map.png" width="448" alt="The map: the outline of the ship in green, with the passages swum so far drawn inside it">
+
+Your air keeps going while the map is open. Let go of the button to look
+around again.
+
+---
+
+## What lives aboard
+
+Three creatures share the Kittiwake with you. None of them can be fought by
+hand, and each one blocks the way in its own manner. Swimming into any of
+them hurts, and so does being where one is about to go. When one is close
+enough to hurt you, the whole view turns red.
+
+### The jellyfish
+
+<img src="manual/pictures/jellyfish.png" width="448" alt="The view in red, with a jellyfish filling the corridor ahead">
+
+It drifts up and down a short passage, one square every second turn, and
+it stings anything in its way. A spear will not stop it. Wait for it to
+drift aside, or take the long way round.
+
+You hear it before you see it: a soft pulse that grows louder as you near.
+
+### The eel
+
+<img src="manual/pictures/hole.png" width="448" alt="A dark hole in the deck of the corridor ahead">
+<img src="manual/pictures/eyes.png" width="448" alt="Two eyes showing in the hole, and EYES IN THE HOLE">
+<img src="manual/pictures/eel.png" width="448" alt="The eel reared up out of its hole, and THE EEL IS OUT">
+
+It lives in a hole in the deck, on the only way to the chest. It keeps
+time in three turns, over and over:
+
+1. The hole is quiet.
+2. Eyes show in the hole.
+3. The eel is out, and bites anything on the hole or swimming onto it.
+
+Swim onto the hole while it is quiet, and off it on your very next turn.
+Or spear the eel while its eyes or its head show. A spear cannot reach it
+while the hole is quiet.
+
+### The shark
+
+<img src="manual/pictures/fin.png" width="448" alt="A small shark far down the corridor, and A SHARK IS NEAR">
+<img src="manual/pictures/shark.png" width="448" alt="The view in red, the shark's open jaws filling the corridor, and SHARK! GET CLEAR">
+
+It keeps the stern, circling the far part of the wreck one square every
+turn. If you are in line with it and it can see you, it comes straight
+for you. It cannot leave its own water, so you are safe outside it.
+
+After a bite it swims off to one of its lairs and lies still for three
+turns. Use them.
+
+Its sound is a low, quick beat, deeper than the jellyfish's.
+
+---
+
+## The harpoon
+
+<img src="manual/pictures/harpoon.png" width="448" alt="A corridor, YOU HAVE A HARPOON, and three spear marks beside the air bar">
+
+Someone left a harpoon in a dead end of the wreck, before the eel's hole.
+Swim onto it to pick it up. Its spears show as marks beside the air bar.
+
+With the harpoon, a tap of the button shoots when a shark or a visible eel
+is straight ahead. A spear flies up to three squares and kills what it
+hits. The hull stops it, and so does the jellyfish. With nothing to shoot
+at, a tap waits a turn and keeps the spear.
+
+<img src="manual/pictures/spear.png" width="448" alt="An empty corridor, and THE SPEAR STRIKES">
+
+When the spears are gone, they are gone. To wait without spending one,
+turn away first.
+
+---
+
+## The pay chest and the way home
+
+<img src="manual/pictures/glint.png" width="448" alt="Something small and bright at the end of a corridor, and SOMETHING GLINTS">
+
+The chest lies aft. When you see something glint, you are close. Swim onto
+it to take it.
+
+<img src="manual/pictures/salvage.png" width="448" alt="A corridor, and SALVAGE. IT IS HEAVY.">
+
+Now get back to the ladder you came in by. Every step costs double, so
+use your map and take the short way. When you see the ladder, the words
+say **The hatch is ahead**.
+
+<img src="manual/pictures/hatch.png" width="448" alt="A corridor with the ladder at the end, and THE HATCH IS AHEAD">
+<img src="manual/pictures/home.png" width="448" alt="The ladder up close, and ABOARD! PRESS FIRE">
+
+Reach it with the chest and you are aboard. Press the button to go back to
+the title and dive again.
+
+---
+
+## Levels
+
+Choose the level on the title. It stays as you left it until the console is
+switched off.
+
+| | Easy | Normal | Hard |
+| --- | --- | --- | --- |
+| Air a sting or a bite takes, of 128 | 12 | 20 | 30 |
+| Spears with the harpoon | 3 | 3 | 2 |
+| How far the shark sees, in squares | 3 | 6 | 6 |
+| Air that time takes | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
+
+The difficulty switches do nothing.
+
+---
+
+## Hints from the chart's margin
+
+- Turn on the spot to look. It is free. Steps are not.
+- Count the jellyfish's turns before you pass it. It always moves every
+  second one.
+- At the eel's hole, wait for the quiet, then go. Do not stop on the hole.
+- The shark can only see straight down a passage. Step round a corner and
+  it loses you.
+- Take the harpoon first. Two spears are enough for the shark and the eel.
+- Before you take the chest, check your map for the shortest way home.
+- Listen. Your breathing tells you about your air, and the pulses tell you
+  what is near.
+
+---
+
+## How this was made
+
+The game idea and the setting are Michael Borck's. The code, the sound and
+the test tools were developed with the help of generative AI models,
+working under his direction. He reviews, edits and approves all of it. The
+paintings were made with a generative image model run on his own machine,
+from descriptions he approved.
+
+Programs written for this project check every build. A cycle-exact 6507
+plays the dive beside a model of the rules and compares every picture dot
+for dot, and a solver shows that every level can be won.
+
+Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an
+independent project, not made or endorsed by Atari.

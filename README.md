@@ -4,17 +4,22 @@ A first-person maze game for the Atari 2600. You are a wake-diver, boarding dead
 
 **Status, 2026-12-01:** a brief, setting notes and a play test: three levels, a descent from a boat and a walk into one flooded maze with a jellyfish, an eel, a shark, a harpoon, a chest, a ladder home and a map. No spec. It is now a game of its own, set in Earth's oceans, not the brief's space setting: see `docs/decisions.md`.
 
-`make run` plays it in Stella. `docs/look-test.md` has the controls, what is in it and what it measured.
+`make run` plays it in Stella. `MANUAL.md` is the player's booklet: the story, the chart of wrecks, the controls and the creatures. `docs/look-test.md` has what the test cartridge measured.
+
+**[The site](https://wake-diver.retroverse.studio/)** has the story and the chart, and plays the cartridge in the browser. It is `site/`, served as it is. `make site` rebuilds its generated parts: the manual's pictures from the cartridge, the manual page, the paintings and the ROM. The browser player is built separately in `site/player-src` with `npm install && npm run build`.
 
 ## Read
 
 | File | What |
 | --- | --- |
+| `MANUAL.md` | The player's manual. Its story and wrecks are a draft |
 | `BRIEF.md` | What was settled first, what is open, and why |
 | `docs/decisions.md` | Later choices. Newer than the brief |
 | `docs/look-test.md` | The test cartridge: how to play it, and what it showed |
 | `docs/setting-ideas.md` | The wrecks, what is aboard, what you carry, story lines |
 | `docs/00-original-concept.md` | The first note the idea came from |
+| `art/README.md` | How the paintings were made |
+| `site/` | The web page, its manual page and the browser player |
 
 ## Related
 
