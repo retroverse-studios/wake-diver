@@ -32,7 +32,7 @@ Michael agreed the next two on 2026-12-01.
 
 **12. More wrecks, chosen on a flat chart of the world.** Each wreck is a blinking dot on the chart. Built when there are three or four wrecks to choose from.
 
-**13. The cartridge stays at 32K** while that is enough, and grows only when it runs out. No ARM chip, as before. It ran out with the second wreck and is 64K now.
+**13. The cartridge stays at 32K** while that is enough, and grows only when it runs out. No ARM chip, as before. It ran out with the second wreck and is 64K now. On 2026-12-02 Michael said the size no longer matters now that there is a world of wrecks: it may grow to 256K. The tighter limits are the console's 128 bytes of RAM and the time in each frame.
 
 Michael agreed this on 2026-12-01, after playing the two-deck Kittiwake.
 
@@ -45,6 +45,16 @@ Michael chose these on 2026-12-01.
 **16. The wreck is chosen on the title**, with the stick up and down, its name on the line above the level. Both wrecks are open from the start. Calder's chart (decision 12) waits for three or four wrecks.
 
 **17. The lamp is the console's Colour/B&W switch.** Colour is on, B&W is off. With it off you see nothing, and the hunter cannot see you.
+
+Michael chose these on 2026-12-02.
+
+**18. Depth sets how fast time takes your air.** At d metres the tank lasts 40 / (d + 10) as long as at the Kittiwake's 30, as breathing at depth would. Steps, waits and bites cost the same everywhere. The map shows the depth under the deck's name.
+
+**19. The words tell you how your air is**, when there is nothing else to say: half gone, then low.
+
+**20. Each wreck has one thing lying aboard.** The Kittiwake's is the harpoon. The Wick's is a spare tank, and it has no harpoon: its hunter cannot be fought, only hidden from with the lamp. The Wick is a wreck for stealth, and its words say so.
+
+**21. Calder's chart on the title, on held fire.** This brings decision 12 forward: the chart shows the wrecks before there are three or four of them.
 
 Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 

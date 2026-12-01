@@ -151,7 +151,8 @@ Controls
         bne .again
         lda desc
         beq .dive
-        jmp Lowering
+        FARCALL SL_LIFE, Lowering       ; the title and the descent, the same for every wreck
+        rts
 .dive   lda state
         beq .play
         bit btnNew              ; the dive is over: fire starts another
@@ -268,105 +269,6 @@ Controls
         jmp Look
 .out    rts
 
-; Lowering: the title waits for fire, and lets the level be chosen. Then the
-; descent, and the walk into the wreck, go a step every fourth frame, with a
-; bubble now and then on the way down. Fire pressed again cuts it short: the
-; view is shown as soon as it is drawn.
-        SUBROUTINE
-Lowering
-        bit btn
-        bmi .still
-        lda #0                  ; let go: the next press counts once you are down
-        sta fheld
-.still  lda desc
-        cmp #TITLE
-        beq .up
-        cmp #REDRAW
-        bcs .out                ; the title is not up yet, or being drawn again
-.up     lda desc
-        cmp #TITLE
-        bne .under
-        jsr Choose
-.under  bit btnNew
-        bmi .fire
-        lda desc
-        cmp #DESC_END
-        bcs .out                ; the title; or inside, and the view on its way
-        lda frame
-        and #3
-        bne .out
-        inc desc
-        lda desc
-        cmp #WALK_FROM-8        ; none late: it would cross the walk
-        bcs .out
-        and #15
-        cmp #6
-        bne .out
-        lda pb+1                ; the bubble in the column beside the line
-        cmp #GONE
-        bne .out
-        lda desc
-        lsr
-        cmp #DIVE_TRAVEL
-        bcc .row
-        lda #DIVE_TRAVEL
-.row    clc
-        adc #28                 ; from beside the diver's head
-        sta pb+1
-.out    rts
-.fire   ldx #$FF
-        stx fheld               ; this press does nothing more
-        lda desc
-        cmp #TITLE
-        beq .start
-        cmp #REDRAW
-        bcs .done               ; another wreck chosen this same frame
-        lda #DESC_END
-        sta desc
-.done   rts
-.start  lda #1                  ; over the side
-        sta desc
-        sta barpart             ; "fire skips" takes the level's place
-        lda #SFX_SPLASH
-        jmp Play
-
-; Choose: at the title the stick, left and right, sets the level, and SELECT
-; goes round them.
-        SUBROUTINE
-Choose  lda joyNew
-        and #$30                ; up or down: the other wreck
-        beq .level
-        lda #SWITCH
-        sta desc
-        lda #SFX_TURN
-        jmp Play
-.level  lda btnNew
-        and #$02                ; SELECT
-        bne .round
-        bit joyNew              ; bit 7 right, 6 left
-        bmi .harder
-        bvc .out
-        lda skill
-        beq .out
-        dec skill
-        bpl .changed            ; always
-.harder lda skill
-        cmp #HARD
-        beq .out
-.up     inc skill
-        bne .changed            ; always
-.round  lda skill
-        cmp #HARD
-        bne .up
-        lda #EASY
-        sta skill
-.changed
-        lda #1
-        sta barpart             ; write the new one
-        lda #SFX_TURN
-        jmp Play
-.out    rts
-
         SUBROUTINE
 OpenMap lda pos                 ; the map of your deck
         asl
@@ -389,13 +291,6 @@ CloseMap
         sta barpart
         rts
 
-; Play: start sound effect A.
-        SUBROUTINE
-Play    sta sfx
-        tax
-        lda SfxLen-1,x
-        sta stime
-        rts
 
 ; ---------------------------------------------------------------- the rules
 ; Solid: is square X hull? Roam: is it closed to the shark? Z clear if so.
@@ -482,11 +377,21 @@ Move    cmp jpos
         cmp #HARP_POS
         bne .nothing
         ldx skill
+        IF TANK                 ; the Wick's: a spare tank, and no spears
+        lda TankT,x
+        clc
+        adc air
+        bcc .fill
+        lda #AIR_FULL
+.fill   sta air
+        lda #0
+        ELSE
         lda SpearsT,x
+        ENDIF
         sta spears
         lda #1
         sta barpart
-        lda #M_HARPOON
+        lda #M_HARPOON+TANK*(M_TANK-M_HARPOON)
         sta event
         lda #SFX_GOLD
         jsr Play
@@ -947,6 +852,13 @@ NewView lda #0
         jmp .set
 .won    lda #M_WIN
         jmp .set
+.quiet  lda #M_CALM              ; nothing to say: how the air is
+        ldy air
+        bmi .won+2              ; to .won's jmp .set
+        cpy #AIR_LOW
+        lda #M_LOW               ; or the next, M_HALF, with the carry
+        adc #0
+        jmp .set
 .alive  lda seen                ; the jellyfish or the shark next to you
         cmp #1
         beq .red
@@ -1022,12 +934,11 @@ NewView lda #0
         beq .empty
         lda #M_BACK
         bne .set
-.empty  lda pos
-        cmp #START_POS
-        bne .quiet
-        lda #M_FIND
-        bne .set
-.quiet  lda #M_CALM
+.empty  lda #M_FIND+DARK*(M_HUNTS-M_FIND)
+        ldy pos
+        cpy #START_POS
+        beq .set
+        jmp .quiet
 .set    sta vmsg
         txa                     ; danger into bit 7
         lsr
@@ -1057,13 +968,14 @@ StepT   .byte $F0, $01, $10, $FF        ; north, east, south, west
 BitLo   .byte 1, 2, 4, 8
 SideTurn .byte 3, 1                     ; left, right
 Turns   .byte 2, 3, 0, 1                ; the shark's choices, read backwards: right, ahead, left, back
-KindOf  .byte 0, 1+DARK*8, 2, 5, 6, 7, 8 ; the overlay of each thing (tools/views.py PICTURES): the
+KindOf  .byte 0, 1+DARK*8, 2, 5, 6+TANK*4, 7, 8 ; the overlay of each thing (tools/views.py PICTURES): the
                                         ; dark wreck's hunter is kind 9
 K_UP    = 7                             ; the ladder, seen from the hold
 ; what each level changes: easy, normal, hard
 HurtT   .byte 24, 40, 60                ; air a sting or a bite takes
 SpearsT .byte 3, 3, 2                   ; with the harpoon
+        IF TANK
+TankT   .byte TANK_E, TANK_N, TANK_H    ; air the spare tank gives
+        ENDIF
 SightT  .byte 3, 6, 6                   ; squares the shark sees along its water
-TimeT   .byte 150, 150, 100             ; frames for each 1 of air time takes
-SfxLen  .byte 9, 5, 14, 32, 30, 18, SPLASH_LEN, 28, 28  ; step, turn, bump, sting, salvage, spear,
-                                        ; splash, up the ladder, down it
+TimeT   .byte TIME_E, TIME_N, TIME_H        ; frames for each 1 of air time takes: less, deeper

@@ -50,7 +50,7 @@ NORTH, EAST, SOUTH, WEST = range(4)
 STEP = [-16, 1, 16, -1]
 DECKS = ("MAIN DECK", "THE HOLD")
 WRECKS = [
-    {"name": "kittiwake", "title": "KITTIWAKE", "dark": False, "start_dir": NORTH, "jelly_dir": SOUTH,
+    {"name": "kittiwake", "title": "KITTIWAKE", "dark": False, "depth": 30, "tank": False, "start_dir": NORTH, "jelly_dir": SOUTH,
      "lair_dirs": [EAST, WEST],     # which way the shark faces in each lair
      "lair_split": 11,              # bitten above this row it goes to the second lair, else the first
      "maze": [
@@ -77,7 +77,7 @@ WRECKS = [
     # you see only the hunter, by the light it carries. The Colour/B&W switch
     # puts the lamp out, and then the hunter cannot see you, nor you anything.
     # The shark's water is the hunter's, and its lens is the salvage.
-    {"name": "wick", "title": "WICK", "dark": True, "start_dir": NORTH, "jelly_dir": SOUTH,
+    {"name": "wick", "title": "WICK", "dark": True, "depth": 60, "tank": True, "start_dir": NORTH, "jelly_dir": SOUTH,
      "lair_dirs": [WEST, SOUTH], "lair_split": 11,
      "maze": [
          # the main deck
@@ -104,10 +104,29 @@ WRECKS = [
 
 def use(n):
     """Make wreck n the one the functions below describe."""
-    global WRECK, MAZE, START_DIR, JELLY_DIR, LAIR_DIRS, LAIR_SPLIT, DARK
+    global WRECK, MAZE, START_DIR, JELLY_DIR, LAIR_DIRS, LAIR_SPLIT, DARK, DEPTH, TANK
     w = WRECKS[n]
+    TANK = w["tank"]            # what lies aboard at H: a spare tank, or the harpoon
     WRECK, MAZE, START_DIR, JELLY_DIR = n, w["maze"], w["start_dir"], w["jelly_dir"]
-    LAIR_DIRS, LAIR_SPLIT, DARK = w["lair_dirs"], w["lair_split"], w["dark"]
+    LAIR_DIRS, LAIR_SPLIT, DARK, DEPTH = w["lair_dirs"], w["lair_split"], w["dark"], w["depth"]
+
+
+# Frames for each 1 of air that time takes, by level, at 30 metres. Deeper, a
+# breath holds more air: at d metres the water presses (d + 10) / 10 times as
+# hard as at the surface, so the tank lasts 40 / (d + 10) as long as at 30.
+AIR_TIME_30 = (150, 150, 100)
+
+
+TANK_AIR = (128, 112, 96)        # what the spare tank gives, by level
+
+
+def air_time():
+    return tuple(round(t * 40 / (DEPTH + 10)) for t in AIR_TIME_30)
+
+
+def deck_name(deck):
+    """The map's words: the deck and the wreck's depth."""
+    return f"{DECKS[deck]}. {DEPTH} M"
 
 
 use(int(os.environ.get("WRECK", "0")))
@@ -677,6 +696,50 @@ DOWN = [                # a ladder down, its rails standing out of a dark openin
 .######.
 """),
 ]
+TANK_ART = [            # a spare air tank standing on the deck, its valve on top
+    art("""
+....####....
+....#..#....
+....####....
+.....##.....
+...######...
+.##########.
+.#.########.
+.#.########.
+.#.########.
+.#.########.
+.##########.
+.#........#.
+.##########.
+.#.########.
+.#.########.
+.#.########.
+.#.########.
+.#.########.
+.##########.
+..########..
+"""),
+    art("""
+..##..
+..##..
+.####.
+######
+#.####
+#.####
+######
+#.####
+#.####
+.####.
+"""),
+    art("""
+.##.
+.##.
+####
+#.##
+####
+.##.
+"""),
+]
 ANGLER = [              # the Wick's hunter, head on: a light on a stalk over a mouth full of teeth
     art("""
 ............###.............
@@ -722,9 +785,9 @@ ANGLER = [              # the Wick's hunter, head on: a light on a stalk over a 
 ]
 # The overlays, by kind: the jellyfish, the shark, the eel's hole quiet, with
 # eyes in it and with the eel out of it, the chest, the harpoon, the ladder up
-# (the hatch is one), the ladder down, the Wick's hunter.
-PICTURES = [JELLY, SHARK, EEL_QUIET, EEL_EYES, EEL_OUT, CHEST, HARPOON, HATCH, DOWN, ANGLER]
-JELLYFISH, K_SHARK, K_HOLE, K_EYES, K_OUT, K_CHEST, K_HARPOON, K_HATCH, K_DOWN, K_ANGLER = range(10)
+# (the hatch is one), the ladder down, the Wick's hunter, the spare tank.
+PICTURES = [JELLY, SHARK, EEL_QUIET, EEL_EYES, EEL_OUT, CHEST, HARPOON, HATCH, DOWN, ANGLER, TANK_ART]
+JELLYFISH, K_SHARK, K_HOLE, K_EYES, K_OUT, K_CHEST, K_HARPOON, K_HATCH, K_DOWN, K_ANGLER, K_TANK = range(11)
 # For each size: the row the picture's top goes on. The jellyfish and the shark
 # float. The rest stand on the deck, whose rows at the three sizes are these.
 DECK = [48, 41, 37]
@@ -806,8 +869,13 @@ MESSAGES = [
     ("M_ONTO", "UP TO THE MAIN DECK"),
     ("M_JAWS", "JAWS! GET CLEAR"),
     ("M_LURE", "A LIGHT IN THE DARK"),
-    ("M_LAMP", "YOUR LAMP IS ON"),
-    ("M_DARK", "LAMP OUT. LISTEN."),
+    ("M_LAMP", "LAMP ON. IT CAN SEE."),
+    ("M_DARK", "LAMP OUT. UNSEEN."),
+    ("M_TANK", "SPARE TANK. MORE AIR."),     # the Wick's M_HARPOON
+    ("M_HUNTS", "IT HUNTS BY YOUR LIGHT"),   # the Wick's M_FIND
+    # in place of M_CALM as the tank empties
+    ("M_LOW", "AIR LOW. HURRY."),
+    ("M_HALF", "HALF YOUR AIR IS GONE"),      # M_LOW's next: src/dive.inc counts on it
     # the title's bottom line: the level, in the order of the levels, and what
     # takes its place on the way down. The spaces keep the word in the middle.
     ("M_EASY", "  EASY >"),
@@ -956,7 +1024,8 @@ def look(pos, facing, where, eel=0, lamp=True):
     r = reach(lamp)
     seen = [d if n == 1 or d < r else 0 for n, d in enumerate(seen)]
     # the nearest three, then drawn from the far end of that list
-    kinds = [JELLYFISH, K_ANGLER if DARK else K_SHARK] + KIND_OF[2:6] + [K_HATCH if pos & 128 else K_DOWN]
+    kinds = ([JELLYFISH, K_ANGLER if DARK else K_SHARK] + KIND_OF[2:4] + [K_TANK if TANK else K_HARPOON]
+             + KIND_OF[5:6] + [K_HATCH if pos & 128 else K_DOWN])
     near = [(kinds[n] + (eel if n == 2 else 0), d) for d in (1, 2, 3) for n in range(THINGS) if seen[n] == d][:3]
     return front, ol, orr, near[::-1], r, seen
 
@@ -1029,7 +1098,7 @@ def map_base(deck=0):
         x, y = cell_at(at)
         for r, bits in enumerate(rows):
             out |= bits_at(x, y + r, bits)
-    out |= text_dots(DECKS[deck], (96 - dots_wide(DECKS[deck])) // 2, 73)
+    out |= text_dots(deck_name(deck), (96 - dots_wide(deck_name(deck))) // 2, 73)
     return out
 
 
@@ -1408,7 +1477,10 @@ def build(out):
             f.write(f"LADDER_D  = {ladders()[0]}\nLADDER_U  = {ladders()[1]}\n")
             for k, name in enumerate("AB"):
                 f.write(f"LAIR_{name}    = {lairs()[k]}\nLAIR_{name}_DIR = {LAIR_DIRS[k]}\n")
-            f.write(f"LAIR_ROW  = {LAIR_SPLIT * 16}\nDARK      = {int(DARK)}\n")
+            f.write(f"LAIR_ROW  = {LAIR_SPLIT * 16}\nDARK      = {int(DARK)}\nDEPTH     = {DEPTH}\n"
+                    f"TANK      = {int(TANK)}\n")
+            f.write("".join(f"TANK_{k} = {v}\n" for k, v in zip("ENH", TANK_AIR)))
+            f.write("".join(f"TIME_{k} = {v}\n" for k, v in zip("ENH", air_time())))
             f.write("Maze\n" + byte_lines(bits(cells()), 2))
             f.write("Sea\n" + byte_lines(bits(sea()), 2))
     use(0)

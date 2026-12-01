@@ -95,7 +95,7 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | --- | --- |
 | The descent and the walk | 5.1 seconds from pressing fire to the first view |
 | A turn, from push to new picture | 11 to 14 frames, up to about a quarter of a second. The old view stays up until then. A climb shows for 51 frames more |
-| Looking round, at its longest | 45.0 of the 52 timer ticks its spell has in the Kittiwake, over 15,432 placings; 42.3 in the Wick, lamp on and off, over 29,736 |
+| Looking round, at its longest | 44.8 of the 52 timer ticks its spell has in the Kittiwake, over 15,432 placings; 42.3 in the Wick, lamp on and off, over 29,736 |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
 | Pictures against the Python model | Kittiwake: 2,074 of the title and the descent, 3,334 views, 104 maps and 1,950 frames of climbs. Wick: 2,072, 3,654 views with the lamp on and off, 106 maps and 2,200 frames of climbs. All dot for dot |

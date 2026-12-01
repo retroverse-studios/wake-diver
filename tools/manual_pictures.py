@@ -53,6 +53,22 @@ def armed_plan():
     return script
 
 
+def tank_plan():
+    """The Wick's: face the spare tank from the square before it, take it,
+    then the lens and home. -> the pushes, and which shows the tank close."""
+    m, script = T.Dive(), ""
+    path, m = T.search(m, lambda s: s.spears == T.LYING and s.pos + T.V.STEP[s.facing] == T.HARPOON
+                       and says(s) == "M_METAL", lambda s: 0)
+    script += path
+    close = len(script) - 1
+    for want, left in ((lambda s: s.spears == 0, lambda s: T.distances(T.HARPOON)[s.pos]),
+                       (lambda s: s.got and says(s) == "M_HATCH", lambda s: 0),
+                       (lambda s: s.state == 2, T.homeward)):
+        path, m = T.search(m, want, left)
+        script += path
+    return script, close
+
+
 def says(m):
     """The words on screen in state m, which the search leaves unset."""
     c = m.clone()
@@ -81,12 +97,13 @@ def states(script):
     return out
 
 
-def capture(script, want, fixed=None, map_after=None, turns=None):
+def capture(script, want, fixed=None, map_after=None, turns=None, pushes=None):
     """Play script after the title and the descent. want: picture name ->
     the message whose first showing it catches. fixed: name -> frame.
     map_after: hold fire for the map after the push that first shows this
     message. turns: a list, given the names of every turn's picture and the
-    map's, in the order they come. -> {name: picture}"""
+    map's, in the order they come. pushes: name -> the push whose picture it
+    catches. -> {name: picture}"""
     said = states(script)
     taps = ["--tap", f"fire@{FIRE}"] + (["--tap", "down@100"] if T.WRECK else [])
     t, at, shots = START, [], dict(fixed or {})
@@ -105,6 +122,8 @@ def capture(script, want, fixed=None, map_after=None, turns=None):
         for i, f in enumerate(at):
             shots[f"turn{i:03}"] = f
         turns += sorted((n for n in shots if n.startswith("turn") or n == "map"), key=shots.get)
+    for name, i in (pushes or {}).items():
+        shots[name] = at[i]
     for name, msg in want.items():
         if msg not in said:
             sys.exit(f"{name}: the plan never shows {msg}")
@@ -142,9 +161,9 @@ def animation(script, path):
 def wick():
     """The Wick's: the title with it chosen, the dark, the hunter's light and
     its jaws, the lens and the hold's map."""
-    armed, unarmed = armed_plan(), sights_plan()
-    pictures = capture(armed, {"harpoon": "M_HARPOON", "lens": "M_GOT", "hatch": "M_HATCH"},
-                       fixed={"title": 170, "inside": START - 20}, map_after="M_GOT")
+    (tanked, close), unarmed = tank_plan(), sights_plan()
+    pictures = capture(tanked, {"took": "M_TANK", "lens": "M_GOT", "hatch": "M_HATCH"},
+                       fixed={"title": 170, "inside": START - 20}, map_after="M_GOT", pushes={"tank": close})
     pictures.update(capture(unarmed, {"down": "M_DOWN", "lure": "M_LURE", "jaws": "M_JAWS"}))
     os.makedirs(OUT, exist_ok=True)
     for name, im in pictures.items():

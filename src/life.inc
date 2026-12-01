@@ -501,6 +501,108 @@ LifeCol clc
 MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
         .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA,$9C,$9C,$9C,$9C,$46,$3A,$1E,$0A
 
+; ---------------------------------------------------------------- the title
+; From the rules' Controls, the same for every wreck.
+
+; Lowering: the title waits for fire, and lets the level be chosen. Then the
+; descent, and the walk into the wreck, go a step every fourth frame, with a
+; bubble now and then on the way down. Fire pressed again cuts it short: the
+; view is shown as soon as it is drawn.
+        SUBROUTINE
+Lowering
+        bit btn
+        bmi .still
+        lda #0                  ; let go: the next press counts once you are down
+        sta fheld
+.still  lda desc
+        cmp #TITLE
+        beq .up
+        cmp #REDRAW
+        bcs .out                ; the title is not up yet, or being drawn again
+.up     lda desc
+        cmp #TITLE
+        bne .under
+        jsr Choose
+.under  bit btnNew
+        bmi .fire
+        lda desc
+        cmp #DESC_END
+        bcs .out                ; the title; or inside, and the view on its way
+        lda frame
+        and #3
+        bne .out
+        inc desc
+        lda desc
+        cmp #WALK_FROM-8        ; none late: it would cross the walk
+        bcs .out
+        and #15
+        cmp #6
+        bne .out
+        lda pb+1                ; the bubble in the column beside the line
+        cmp #GONE
+        bne .out
+        lda desc
+        lsr
+        cmp #DIVE_TRAVEL
+        bcc .row
+        lda #DIVE_TRAVEL
+.row    clc
+        adc #28                 ; from beside the diver's head
+        sta pb+1
+.out    rts
+.fire   ldx #$FF
+        stx fheld               ; this press does nothing more
+        lda desc
+        cmp #TITLE
+        beq .start
+        cmp #REDRAW
+        bcs .done               ; another wreck chosen this same frame
+        lda #DESC_END
+        sta desc
+.done   rts
+.start  lda #1                  ; over the side
+        sta desc
+        sta barpart             ; "fire skips" takes the level's place
+        lda #SFX_SPLASH
+        jmp Play
+
+; Choose: at the title the stick, left and right, sets the level, and SELECT
+; goes round them.
+        SUBROUTINE
+Choose  lda joyNew
+        and #$30                ; up or down: the other wreck
+        beq .level
+        lda #SWITCH
+        sta desc
+        lda #SFX_TURN
+        jmp Play
+.level  lda btnNew
+        and #$02                ; SELECT
+        bne .round
+        bit joyNew              ; bit 7 right, 6 left
+        bmi .harder
+        bvc .out
+        lda skill
+        beq .out
+        dec skill
+        bpl .changed            ; always
+.harder lda skill
+        cmp #HARD
+        beq .out
+.up     inc skill
+        bne .changed            ; always
+.round  lda skill
+        cmp #HARD
+        bne .up
+        lda #EASY
+        sta skill
+.changed
+        lda #1
+        sta barpart             ; write the new one
+        lda #SFX_TURN
+        jmp Play
+.out    rts
+
 ; the descent: the name, the flag, the boat and the surface, four bands of
 ; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
 Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
@@ -517,7 +619,7 @@ Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42
 Breath  .byte 48, 16, 56, 90,  26, 6, 34, 10
 
 ; step, turn, bump, sting, salvage, spear, splash, up the ladder, down it.
-; Their lengths are with the rules (Play)
+; Their lengths are in the fixed slice (Play)
 SfxC    .byte 6, 8, 6, 3, 4, 8, 8, 12, 12
 SfxF    .byte 31, 6, 20, 8, 28, 1, 6, 0, 0
 SfxV    .byte 5, 2, 9, 9, 6, 8, 9, 6, 6

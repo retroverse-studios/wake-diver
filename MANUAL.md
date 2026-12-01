@@ -195,6 +195,15 @@ The green bar is your air. A full tank is 255.
   still or look at your map.
 - A sting or a bite costs a large bite of the tank. See **Levels**.
 
+The deeper the wreck, the faster time takes your air, because each breath
+at depth takes more from the tank. The Kittiwake lies at 30 metres. At the
+Wick's 60 metres the tank lasts four sevenths as long. Your map shows the
+depth under the deck's name.
+
+When there is nothing else to say, the words tell you how your air is:
+**Half your air is gone** at half a tank, and **Air low. Hurry.** when it
+runs low.
+
 When the bar runs low it turns red and flashes, and your breathing
 quickens. Listen to it. When the air runs out the dive is over, and the
 words say **No air**. Press the button to go back to the title.
@@ -204,11 +213,12 @@ words say **No air**. Press the button to go back to the title.
 ## Your map
 
 Hold the button down and the map of the deck you are on appears inside
-the outline of the ship, with the deck's name under it. It shows the
+the outline of the ship, with the deck's name and the wreck's depth under
+it. It shows the
 ladder, the hatch on the main deck, and only the squares you have swum
 through. Your arrow blinks where you are and points the way you face.
 
-<img src="manual/pictures/map.png" width="448" alt="The map of the hold: the outline of the ship in green, with the passages swum so far drawn inside it, and THE HOLD">
+<img src="manual/pictures/map.png" width="448" alt="The map of the hold: the outline of the ship in green, with the passages swum so far drawn inside it, and THE HOLD. 30 M">
 
 Your air keeps going while the map is open. Let go of the button to look
 around again.
@@ -223,7 +233,7 @@ The Wick is dark. Your lamp lights your own square and the next. Past them
 the view is black, so count your turns and use your map. Things show only
 once they are a square away.
 
-<img src="manual/pictures/wick-inside.png" width="448" alt="A corridor lit only near you, black in the middle, and FIND THE SALVAGE">
+<img src="manual/pictures/wick-inside.png" width="448" alt="A corridor lit only near you, black in the middle, and IT HUNTS BY YOUR LIGHT">
 
 Your lamp is the **Colour/B&W switch** on the console. Colour is on, B&W is
 off. With it off you see nothing at all, but the words still tell you when
@@ -238,13 +248,24 @@ you see it in the dark from three squares off.
 <img src="manual/pictures/wick-jaws.png" width="448" alt="The view in red, the hunter's mouth full of teeth close in front, JAWS! GET CLEAR">
 
 When you see its light, put yours out. It cannot find you in the dark, and
-it goes back to its round. Turning the lamp off or on is not a turn. The
-harpoon works on it as on the shark.
+it goes back to its round. Turning the lamp off or on is not a turn.
+
+There is no harpoon aboard the Wick, so you cannot fight the hunter. You
+can only hide from it. The Wick is a wreck for stealth: the words say
+**Lamp out. Unseen.** when you put the lamp out, and **Lamp on. It can
+see.** when you light it again.
+
+In place of the harpoon, someone left a **spare tank** on the main deck.
+Swim onto it and it gives you more air: 128 on Easy, 112 on Normal, 96 on
+Hard, but never past a full tank. At 60 metres you will want it, so save it
+until you have used some air.
+
+<img src="manual/pictures/wick-tank.png" width="448" alt="Two squares of corridor lit, and close ahead an air tank standing on the deck, METAL ON THE DECK">
 
 Its salvage is the lens, in the hold. The Wick has a jellyfish too, and no
 eel.
 
-<img src="manual/pictures/wick-map.png" width="448" alt="The map of the Wick's hold, and THE HOLD">
+<img src="manual/pictures/wick-map.png" width="448" alt="The map of the Wick's hold, and THE HOLD. 60 M">
 
 In Stella, F3 is Colour and F4 is B&W. On the web page, use the Lamp
 button or the L key.
@@ -352,7 +373,9 @@ switched off.
 | Air a sting or a bite takes, of 255 | 24 | 40 | 60 |
 | Spears with the harpoon | 3 | 3 | 2 |
 | How far the shark sees, in squares | 3 | 6 | 6 |
-| Air that time takes | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
+| Air that time takes, at 30 metres | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
+| Air that time takes, at 60 metres | 1 every 1.4 seconds | 1 every 1.4 seconds | 1 every 0.95 seconds |
+| Air the Wick's spare tank gives | 128 | 112 | 96 |
 
 The difficulty switches do nothing.
 
@@ -366,9 +389,12 @@ The difficulty switches do nothing.
 - At the eel's hole, wait for the quiet, then go. Do not stop on the hole.
 - The shark can only see straight down a passage. Step round a corner and
   it loses you.
-- Take the harpoon first. Two spears are enough for the shark and the eel.
+- In the Kittiwake, take the harpoon first. Two spears are enough for the
+  shark and the eel.
 - In the Wick, put the lamp out the moment you see a light that is not
   yours. Count your steps in the dark, and light it again to look.
+- In the Wick, leave the spare tank for the way home. It cannot fill you
+  past a full tank, so taking it early wastes it.
 - Before you take the chest, check your map for the shortest way back to
   the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you

@@ -66,3 +66,4 @@ site: manual
 	$(PY) site/build.py
 
 .PHONY: all run test manual site
+.DELETE_ON_ERROR:

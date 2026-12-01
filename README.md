@@ -2,7 +2,7 @@
 
 A first-person maze game for the Atari 2600. You are a wake-diver, boarding dead ships in the Wake with a lamp and a tank of air. Find what you were sent for and get out before the air runs low. You walk one square at a time, turn in quarter turns, and listen for what is aboard.
 
-**Status, 2026-12-01:** a brief, setting notes and a play test: three levels, a descent from a boat and two wrecks to choose from on the title. The Kittiwake has two decks joined by a ladder, a jellyfish, an eel, a shark, a harpoon, a chest and a map of each deck. The Wick is dark: the console's Colour/B&W switch is your lamp, and its hunter sees by it. No spec. It is now a game of its own, set in Earth's oceans, not the brief's space setting: see `docs/decisions.md`.
+**Status, 2026-12-02:** a brief, setting notes and a play test: three levels, a descent from a boat and two wrecks to choose from on the title. The Kittiwake has two decks joined by a ladder, a jellyfish, an eel, a shark, a harpoon, a chest and a map of each deck. The Wick is dark and deep: the console's Colour/B&W switch is your lamp, its hunter sees by it and cannot be fought, and a spare tank lies aboard. The deeper the wreck, the faster the air goes. No spec. It is now a game of its own, set in Earth's oceans, not the brief's space setting: see `docs/decisions.md`.
 
 `make run` plays it in Stella. `MANUAL.md` is the player's booklet: the story, the chart of wrecks, the controls and the creatures. `docs/look-test.md` has what the test cartridge measured.
 

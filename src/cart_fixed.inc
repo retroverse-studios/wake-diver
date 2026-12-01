@@ -146,6 +146,16 @@ Far     sta curslice
         rts
 .go     jmp (farp)
 
+; Play: start sound effect A.
+        SUBROUTINE
+Play    sta sfx
+        tax
+        lda SfxLen-1,x
+        sta stime
+        rts
+SfxLen  .byte 9, 5, 14, 32, 30, 18, SPLASH_LEN, 28, 28  ; step, turn, bump, sting, salvage, spear,
+                                        ; splash, up the ladder, down it
+
 ; ---------------------------------------------------------------- the wrecks
 ; The room's start and work go on to the wreck's own copy of the rules, whose
 ; slice starts with jumps to them (src/dive.inc). wreck is 0 at power on: the

@@ -41,7 +41,8 @@ REST = 3
 EASY, NORMAL, HARD = 0, 1, 2
 LEVELS = ("easy", "normal", "hard")
 HURT, SPEARS, SIGHT = (24, 40, 60), (3, 3, 2), (3, 6, 6)     # by level
-AIR_TIME = (150, 150, 100)      # frames for each 1 of air that time takes, by level
+AIR_TIME = V.air_time()         # frames for each 1 of air that time takes, by level: less, deeper
+AIR_LOW = 64
 LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's bottom line
 
 
@@ -223,8 +224,13 @@ class Dive:
             self.counts["climbed down" if down else "climbed up"] += 1
             return
         if self.spears == LYING and self.pos == HARPOON:
-            self.spears, self.event = SPEARS[self.skill], "M_HARPOON"
-            self.counts["took the harpoon"] += 1
+            if V.TANK:
+                self.spears, self.event = 0, "M_TANK"
+                self.air = min(AIR_FULL, self.air + V.TANK_AIR[self.skill])
+                self.counts["took the tank"] += 1
+            else:
+                self.spears, self.event = SPEARS[self.skill], "M_HARPOON"
+                self.counts["took the harpoon"] += 1
         if not self.got:
             if self.pos == CHEST:
                 self.got, self.event = 1, "M_GOT"
@@ -265,7 +271,8 @@ class Dive:
                 "M_HATCH" if self.got and hatch else
                 ("M_UP" if self.pos & 128 else "M_DOWN") if ladder else
                 "M_BACK" if self.got else
-                "M_FIND" if self.pos == START else "M_CALM")
+                ("M_HUNTS" if V.DARK else "M_FIND") if self.pos == START else
+                "M_CALM" if self.air >= 128 else "M_HALF" if self.air >= AIR_LOW else "M_LOW")
 
     def set_lamp(self, on):
         """The Colour/B&W switch: not a turn."""
@@ -711,7 +718,9 @@ def hunt(rig, q, prey, pushes, armed):
 
 def armed(rig, results):
     """Fetch the harpoon, spear the shark, spear the eel if there is one, and
-    go home."""
+    go home. Or in a wreck with a spare tank, fetch it and go home."""
+    if V.TANK:
+        return tanked(rig, results)
     legs, m = [], Dive(rig.skill)
     for name, want, left in (
             ("the harpoon", lambda s: s.spears == SPEARS[s.skill], lambda s: distances(HARPOON)[s.pos]),
@@ -733,6 +742,28 @@ def armed(rig, results):
                     and c["speared the eel"] == (1 if EEL else 0),
                     f"{LEVELS[rig.skill]}: armed, it spears the shark" + (" and the eel" if EEL else "")
                     + f" and gets home, in {sum(map(len, legs))} pushes, with {spare} spears left"))
+
+
+def tanked(rig, results):
+    legs, m = [], Dive(rig.skill)
+    for name, want, left in (                   # the salvage first: the tank never fills past full
+            ("the salvage", lambda s: s.got, lambda s: 0),
+            ("the tank", lambda s: s.spears == 0, lambda s: distances(HARPOON)[s.pos]),
+            ("home", lambda s: s.state == 2, homeward)):
+        path, m = search(m, want, left)
+        if path is None:
+            results.append((False, f"{LEVELS[rig.skill]}: no unhurt way to {name}"))
+            return
+        legs.append(path)
+    rig.restart()
+    before = None
+    for n, path in enumerate(legs):
+        drive(rig, path, f"{LEVELS[rig.skill]}, tank leg {n}", charts=9)
+        before = rig.z("air") if before is None else before
+    c = rig.model.counts
+    results.append((rig.z("state") == 2 and rig.z("spears") == 0 and c["took the tank"] == 1,
+                    f"{LEVELS[rig.skill]}: it takes the salvage, then the spare tank ({V.TANK_AIR[rig.skill]} air), and gets home, "
+                    f"in {sum(map(len, legs))} pushes, with {rig.z('air')} air left"))
 
 
 def longest_look():
@@ -879,7 +910,7 @@ def main():
         n += 1
         if n > 700:
             break
-    for _ in range(100):            # past a hold, and short of the clock's first tick
+    for _ in range(min(100, AIR_TIME[rig.skill] - 10)):     # past a hold, and short of the clock's first tick
         rig.frame(fire=True)
     # a step every fourth frame, the first up to 3 frames early
     held = not rig.mapon() and rig.z("air") == AIR_FULL and n >= 4 * (V.DESC_END - 2)
@@ -919,7 +950,8 @@ def main():
     rig.check("a push after the end does nothing")
     rig.restart(fire=True)
     bare, _ = solve(banned={HARPOON})
-    results.append((bare is not None, f"and it can be won leaving the harpoon where it lies, in {len(bare or '')}"))
+    results.append((bare is not None, f"and it can be won leaving the {'tank' if V.TANK else 'harpoon'} where it "
+                    f"lies, in {len(bare or '')}"))
 
     armed(rig, results)
 
@@ -979,7 +1011,8 @@ def main():
         drive(rig, way or "", f"{LEVELS[level]} solver", charts=9)
         results.append((way is not None and bare is not None and rig.z("state") == 2 and not rig.model.hurts,
                         f"{LEVELS[level]}: won unhurt in {len(way or '')} pushes with {end.air if end else 0} air "
-                        f"to spare, and in {len(bare or '')} leaving the harpoon"))
+                        f"to spare, and in {len(bare or '')} leaving the harpoon; at a push a second, time "
+                        f"takes {len(way or '') * 60 // AIR_TIME[level]} more"))
         armed(rig, results)
         rig.restart()                   # left alone, the air goes at the level's pace
         ticks, n, last, gaps = 0, 0, rig.z("airtick"), set()
@@ -1025,7 +1058,7 @@ def main():
     rig.restart()
     rig.push("U")
     opened = False
-    for _ in range((AIR_FULL + 1) * 150 + 90):
+    for _ in range((AIR_FULL + 1) * AIR_TIME[rig.skill] + 90):
         rig.frame(fire=True)
         opened |= rig.mapon()
     rig.frame()
@@ -1043,6 +1076,8 @@ def main():
     wanted = ["jelly in the way", "jelly drifted in", "swam at the shark", "the shark came", "the shark saw you",
               "swam at the eel", "the eel came out", "took the harpoon", "speared the shark", "speared the eel",
               "bumps", "waits", "climbed down", "climbed up"]
+    if V.TANK:
+        wanted = [k for k in wanted if "speared" not in k and "harpoon" not in k] + ["took the tank"]
     if not EEL:
         wanted = [k for k in wanted if "eel" not in k]
     results.append((all(c[k] for k in wanted), f"over {len(rig.dives)} dives: "
