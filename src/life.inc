@@ -35,6 +35,14 @@ Colours lda stung
         cmp #$FF
         beq .dive
         ldx #9
+        lda chart
+        cmp #2
+        bne .drop
+.calder lda ChartZc,x           ; Calder's chart
+        sta zc,x
+        dex
+        bpl .calder
+        rts
 .drop   lda Depths,x
         sta zc,x
         dex
@@ -71,9 +79,10 @@ Colours lda stung
         dex
         bpl .cut
         jmp .bar
-.view   lda red
-        ora stung
+.view   lda stung
         bne .red
+        bit msg                 ; the danger
+        bmi .red
         lda wreck               ; each wreck's colours: 8 a wreck
         lsr
         ora #7
@@ -127,7 +136,9 @@ Colours lda stung
         beq .said
         lda #$0A
         bne .words
-.said   ldx msg
+.said   lda msg
+        and #$7F
+        tax
         lda MsgColour,x
 .words  sta zc+9
         rts
@@ -156,9 +167,10 @@ Sound   lsr rnd
         and #3
         sta bphase
         tax
-        lda red                 ; frightened, or short of air: quicker
-        ora stung
+        lda stung               ; frightened, or short of air: quicker
         bne .quick
+        bit msg
+        bmi .quick
         lda air
         cmp #AIR_LOW
         bcs .len
@@ -500,6 +512,11 @@ LifeCol clc
 ; down into the hold, up to the main deck, jaws, a light, lamp on, lamp out
 MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
         .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA,$9C,$9C,$9C,$9C,$46,$3A,$1E,$0A
+        .byte $46,$3A,$1E,$3A           ; air low, half gone, the spare tank, it hunts
+        IF * - MsgColour != M_EASY
+            ECHO "MsgColour needs a colour for each message before M_EASY"
+            ERR
+        ENDIF
 
 ; ---------------------------------------------------------------- the title
 ; From the rules' Controls, the same for every wreck.
@@ -510,20 +527,17 @@ MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
 ; view is shown as soon as it is drawn.
         SUBROUTINE
 Lowering
+        lda desc
+        cmp #TITLE
+        beq Title
         bit btn
         bmi .still
         lda #0                  ; let go: the next press counts once you are down
         sta fheld
 .still  lda desc
-        cmp #TITLE
-        beq .up
         cmp #REDRAW
         bcs .out                ; the title is not up yet, or being drawn again
-.up     lda desc
-        cmp #TITLE
-        bne .under
-        jsr Choose
-.under  bit btnNew
+        bit btnNew
         bmi .fire
         lda desc
         cmp #DESC_END
@@ -552,19 +566,95 @@ Lowering
 .out    rts
 .fire   ldx #$FF
         stx fheld               ; this press does nothing more
-        lda desc
-        cmp #TITLE
-        beq .start
-        cmp #REDRAW
-        bcs .done               ; another wreck chosen this same frame
-        lda #DESC_END
+        lda #DESC_END           ; cut it short
         sta desc
-.done   rts
-.start  lda #1                  ; over the side
+        rts
+
+; Title: a tap of fire sends the diver down as it is let go. Held, it shows
+; Calder's chart until it is let go. The stick chooses the wreck and the level.
+        SUBROUTINE
+Title   lda chart
+        bne .chart
+        bit btn
+        bpl .up
+        ldx fheld
+        cpx #HOLD
+        bcs .long               ; held, or $FF: down since before the title
+        inc fheld
+        rts
+.long   inx
+        beq .out                ; from before: nothing until it is let go
+        lda barpart             ; held: the chart, once the title is all drawn and the
+        bne .out                ; first view behind it, which the chart draws over
+        lda unit
+        cmp #U_FLIP
+        bne .out
+        lda #1
+        sta chart
+        lda #U_CHART
+        sta unit
+.out    rts
+.up     ldx fheld               ; up: was it a tap?
+        lda #0
+        sta fheld
+        txa
+        beq .stick
+        cmp #HOLD
+        bcs .out                ; a hold, or a press from before
+        lda #1                  ; over the side
         sta desc
         sta barpart             ; "fire skips" takes the level's place
         lda #SFX_SPLASH
         jmp Play
+.stick  jmp Choose
+.chart  bit btn
+        bmi .held
+        ldx #0                  ; let go: the title again
+        stx fheld
+        stx chart
+        cmp #2
+        bne .stop
+        jsr Swap
+.stop   lda #U_CELL             ; the first view again, where the chart was drawn
+        sta unit
+        rts
+.held   cmp #2
+        beq Blink
+        lda unit                ; being drawn: shown once it is all there
+        cmp #$FF
+        bne .out
+        lda #2
+        sta chart
+        lda #SFX_TURN
+        jsr Play
+Swap    lda front
+        ldx back
+        sta back
+        stx front
+        rts
+
+; Blink: the chosen wreck's mark on the chart, on and off.
+        SUBROUTINE
+Blink   lda frame
+        and #15
+        bne .out
+        lda wreck               ; 0 or 16: which wreck
+        lsr
+        lsr
+        lsr
+        lsr
+        tay
+        lda ChartBits,y
+        sta aval
+        lda #$FF
+        sta amask
+        ldx ChartCol,y
+        lda ChartLow,y
+        jsr LifeCol
+        ldy #2
+        ldx front
+        jmp WkRmw
+.out    rts
 
 ; Choose: at the title the stick, left and right, sets the level, and SELECT
 ; goes round them.
@@ -607,6 +697,9 @@ Choose  lda joyNew
 ; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
 Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
 LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
+; Calder's chart: its name, the land in the map's colour, the wreck and its sea
+ChartZc .byte $0E,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,$1E,$0A
+        include "charttab.inc"
 
 Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom: the Kittiwake
         .byte $98,$96,$96,$94,$94,$94,$94,$94   ; the Wick, colder and darker

@@ -105,6 +105,9 @@ DiveWork
         jsr OnLadder
         lda desc
         beq .dive
+        lda chart               ; Calder's chart up: nothing moves on it
+        cmp #2
+        beq .draw
         FARCALL SL_PAINT, Lower ; the diver on the line
         TIME_LEFT DRIFT_TICKS
         bcc .draw

@@ -378,7 +378,7 @@ def drifting(lab):
 
 
 PIECES = ["DropUnit", "Show", "BaseUnit", "CellUnit", "ViewUnit", "ObjUnit", "BarUnit", "WordUnit", "Flip",
-          "CutUnit", "CBarUnit", "CWordUnit", "CShow"]
+          "CutUnit", "CBarUnit", "CWordUnit", "CShow", "ChartUnit"]
 TIMED = {name: 8 for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "Lower", "LineUnit"]}
 TIMED["Drift"] = 9              # name: its slice
 TIMED[NEWVIEW] = RULES
@@ -471,7 +471,7 @@ class Rig:
         m = self.model
         return {"pos": m.pos, "facing": m.facing, "jpos": m.jpos, "jdir": m.jdir & 255, "jwait": m.jwait,
                 "spos": m.spos, "sdir": m.sdir, "srest": m.srest, "eel": m.eel, "spears": m.spears,
-                "state": m.state, "got": m.got, "air": m.air, "desc": 0, "msg": NAMES.index(m.msg), "red": m.red,
+                "state": m.state, "got": m.got, "air": m.air, "desc": 0, "msg": NAMES.index(m.msg) | m.red << 7,
                 "skill": m.skill, "lamp": 8 if m.lamp else 0, "wreck": RULES}
 
     def check(self, what):
@@ -902,22 +902,30 @@ def main():
                     f"fire again cuts it short: frames to the view {quick} on the way down, {walking} on the walk, "
                     f"{early + 8} from the first of two quick presses"))
 
-    # fire held from the title goes all the way down, and neither waits nor opens the map
+    # fire held at the title shows Calder's chart, the wreck's mark blinking,
+    # until it is let go; then the title again, and a tap still dives
     rig.begin()
-    n = 0
-    while rig.z("desc"):
+    x, y = V.chart_marks()[WRECK]
+    mark = {(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)}
+    want, seen, shown, before = V.chart_dots(WRECK), set(), None, len(rig.wrong)
+    for n in range(240):
         rig.frame(fire=True)
-        n += 1
-        if n > 700:
-            break
-    for _ in range(min(100, AIR_TIME[rig.skill] - 10)):     # past a hold, and short of the clock's first tick
-        rig.frame(fire=True)
-    # a step every fourth frame, the first up to 3 frames early
-    held = not rig.mapon() and rig.z("air") == AIR_FULL and n >= 4 * (V.DESC_END - 2)
-    rig.model, rig.tick = Dive(rig.skill), rig.z("airtick")
-    rig.frame()
-    rig.check("fire held from the title")
-    results.append((held, "fire held from the title goes all the way down, and neither waits nor opens the map"))
+        if rig.z("chart") == 2:
+            shown = n if shown is None else shown
+            got = rig.lab.picture(bank=rig.z("front"))
+            seen.add(len(got & mark))
+            if (got ^ want) - mark:
+                rig.wrong.append(("the chart", n, len(got - want), len(want - got), sorted((got ^ want) - mark)[:6]))
+    still = rig.z("desc") == TITLE and rig.z("air") == AIR_FULL
+    for _ in range(40):
+        rig.frame()
+    rig.title_check("the title after the chart")
+    rig.fire()
+    rig.land()
+    rig.check("the first view after the chart")
+    results.append((shown is not None and shown < 60 and seen == {0, 9} and still and len(rig.wrong) == before,
+                    f"fire held at the title shows Calder's chart {shown} frames after the press, the wreck's "
+                    f"mark blinking, then the title again; a tap still dives"))
 
     # RESET on the way down goes back to the title
     rig.begin()

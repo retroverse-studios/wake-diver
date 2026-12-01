@@ -20,6 +20,7 @@ the cartridge's pictures with scene(), bar_dots(), message_dots(), the map's
 and the descent's, dot for dot.
 """
 import os
+import re
 import sys
 from collections import deque
 
@@ -50,7 +51,7 @@ NORTH, EAST, SOUTH, WEST = range(4)
 STEP = [-16, 1, 16, -1]
 DECKS = ("MAIN DECK", "THE HOLD")
 WRECKS = [
-    {"name": "kittiwake", "title": "KITTIWAKE", "dark": False, "depth": 30, "tank": False, "start_dir": NORTH, "jelly_dir": SOUTH,
+    {"name": "kittiwake", "title": "KITTIWAKE", "dark": False, "depth": 30, "tank": False, "sea": "CORAL SEA", "start_dir": NORTH, "jelly_dir": SOUTH,
      "lair_dirs": [EAST, WEST],     # which way the shark faces in each lair
      "lair_split": 11,              # bitten above this row it goes to the second lair, else the first
      "maze": [
@@ -77,7 +78,7 @@ WRECKS = [
     # you see only the hunter, by the light it carries. The Colour/B&W switch
     # puts the lamp out, and then the hunter cannot see you, nor you anything.
     # The shark's water is the hunter's, and its lens is the salvage.
-    {"name": "wick", "title": "WICK", "dark": True, "depth": 60, "tank": True, "start_dir": NORTH, "jelly_dir": SOUTH,
+    {"name": "wick", "title": "WICK", "dark": True, "depth": 60, "tank": True, "sea": "NORTH ATLANTIC", "start_dir": NORTH, "jelly_dir": SOUTH,
      "lair_dirs": [WEST, SOUTH], "lair_split": 11,
      "maze": [
          # the main deck
@@ -1249,6 +1250,64 @@ def descent_dots(step, legs=None, skill=1, wreck=0):
     return out | message_dots(line) | message_dots(NAMES.index("M_W_" + WRECKS[wreck]["name"].upper()), 65)
 
 
+# ------------------------------------------------------------------ the chart
+# Calder's chart, shown on the title while fire is held: the world as
+# tools/world_chart.py drew it for the web page, 96 dots across, under its
+# name, with a mark for each of her six wrecks in the order she marked them.
+# A wreck in the cartridge is a square, one still to come a cross. The wreck
+# chosen blinks (src/life.inc), and the lines under the chart name it.
+CHART_TOP = 8
+CALDER = [("KITTIWAKE", 152, -18), ("WICK", -50, 46), ("PLENTY", 15, 36.5), ("EVENSONG", 62, -24),
+          ("DULCIE MAY", -91, -1), ("NO NAME", 128, -57)]      # as on the web page
+
+
+def world():
+    """The chart's rows, # for land, from the web page's script."""
+    text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "assets", "chart.js")).read()
+    m = re.search(r"north: *(-?[\d.]+), *south: *(-?[\d.]+)", text)
+    rows = re.findall(r'"([.#]+)"', text)
+    assert len(rows[0]) == 96 and CHART_TOP + len(rows) <= 64
+    return rows, float(m.group(1)), float(m.group(2))
+
+
+def chart_marks():
+    """Each of Calder's wrecks: the middle of its mark, kept inside one byte
+    column so that the mark can blink with one write a row."""
+    rows, north, south = world()
+    out = []
+    for name, lon, lat in CALDER:
+        x = round((lon + 180) / 360 * 96)
+        y = CHART_TOP + round((north - lat) / (north - south) * len(rows))
+        if (x - 1) % 8 > 5:
+            x -= (x - 1) % 8 - 5
+        assert (x - 1) // 8 == (x + 1) // 8, name
+        out.append((x, y))
+    return out
+
+
+def chart_dots(wreck):
+    """The chart with wreck chosen: its whole picture, rows 0 to 79."""
+    rows, _, _ = world()
+    out = {(x, CHART_TOP + y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == "#"}
+    out |= text_dots("CALDER'S CHART", (96 - dots_wide("CALDER'S CHART")) // 2, 0)
+    for n, (x, y) in enumerate(chart_marks()):
+        out -= {(x + i, y + j) for i in range(-2, 3) for j in range(-2, 3)}     # clear water round it
+        if n < len(WRECKS):
+            out |= {(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)}
+        else:
+            out |= {(x, y - 1), (x - 1, y), (x, y), (x + 1, y), (x, y + 1)}
+    w = WRECKS[wreck]
+    for s, y in ((f"{wreck + 1}. {w['title']}. {w['depth']} M", 65), (w["sea"], 73)):
+        out |= text_dots(s, (96 - dots_wide(s)) // 2, y)
+    return out
+
+
+def chart_blink(wreck):
+    """The chosen wreck's mark: the byte column, its bits and its rows."""
+    x, y = chart_marks()[wreck]
+    return (x - 1) // 8, 0xE0 >> (x - 1) % 8, (y - 1, y, y + 1)
+
+
 # ------------------------------------------------------------------ the climb
 # Swimming onto the ladder shows the ship cut open from the side: the main
 # deck above, the hold below, the ladder through the deck between, and your
@@ -1448,6 +1507,14 @@ def build(out):
 
     files = [("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 3), ("drop.bin", drop, 1),
              ("cut.bin", cut, 1)]
+    files += [(f"chart_{w['name']}.bin", screen(chart_dots(n)), 1) for n, w in enumerate(WRECKS)]
+    with open(os.path.join(out, "charttab.inc"), "w") as f:
+        f.write("; Made by tools/views.py. Do not edit. Each wreck's mark on the chart: its\n"
+                "; byte column, its bits, and the kernel's index of its lowest row.\n")
+        marks = [chart_blink(n) for n in range(len(WRECKS))]
+        f.write("ChartCol .byte " + ", ".join(str(c) for c, _, _ in marks) + "\n")
+        f.write("ChartBits .byte " + ", ".join(f"${b:02X}" for _, b, _ in marks) + "\n")
+        f.write("ChartLow .byte " + ", ".join(str(79 - r[-1]) for _, _, r in marks) + "\n")
     for n, w in enumerate(WRECKS):
         use(n)
         files += [(f"map_{w['name']}_{deck}.bin", screen(map_base(deck)), 1) for deck in (0, 1)]

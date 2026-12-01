@@ -122,7 +122,15 @@ below.*
 
 Under the picture are the wreck and the level. Push the stick up or down to
 choose the wreck, the Kittiwake or the Wick. Push it left or right to choose
-the level, or press SELECT to step through all three. Then press the button.
+the level, or press SELECT to step through all three. Then tap the button:
+the diver goes over the side as you let it go.
+
+Hold the button down instead, and Calder's chart appears. It shows where
+each of her six wrecks lies, the one you have chosen blinking, with its
+name, its depth and its sea underneath. The wrecks in this cartridge are
+squares; the ones still to come are crosses. Let go to see the title again.
+
+<img src="manual/pictures/chart.png" width="448" alt="CALDER'S CHART: the world in green dots, six marks on it, and 1. KITTIWAKE. 30 M over CORAL SEA">
 
 The diver goes down the line, crosses the sand and walks in through a door
 in the hull. Press the button again to skip straight to the wreck.

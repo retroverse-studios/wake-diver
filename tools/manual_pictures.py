@@ -35,7 +35,7 @@ ROM = os.path.join(ROOT, "build", "wake-diver.bin")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "manual", "pictures")
 
 FIRE = 180 if T.WRECK else 150     # fire sends the diver down; for the Wick, down at 100 chose it first
-START = FIRE + 330  # the first frame in the wreck
+START = FIRE + 340  # the first frame in the wreck: a tap of fire dives as it is let go, 10 frames on
 GAP = 34            # frames from one push to the next
 MAP_HOLD = 90       # fire held this long, once, to show the map
 
@@ -97,15 +97,17 @@ def states(script):
     return out
 
 
-def capture(script, want, fixed=None, map_after=None, turns=None, pushes=None):
+def capture(script, want, fixed=None, map_after=None, turns=None, pushes=None, chart=None):
     """Play script after the title and the descent. want: picture name ->
     the message whose first showing it catches. fixed: name -> frame.
     map_after: hold fire for the map after the push that first shows this
     message. turns: a list, given the names of every turn's picture and the
     map's, in the order they come. pushes: name -> the push whose picture it
-    catches. -> {name: picture}"""
+    catches. chart: instead of diving, hold fire at the title over these
+    frames, first and last. -> {name: picture}"""
     said = states(script)
-    taps = ["--tap", f"fire@{FIRE}"] + (["--tap", "down@100"] if T.WRECK else [])
+    taps = ["--tap", f"fire@{chart[0]}-{chart[1]}" if chart else f"fire@{FIRE}"]
+    taps += ["--tap", "down@100"] if T.WRECK else []
     t, at, shots = START, [], dict(fixed or {})
     for i, k in enumerate(script):
         name = dict(U="up", D="down", L="left", R="right", W="fire")[k]
@@ -165,6 +167,7 @@ def wick():
     pictures = capture(tanked, {"took": "M_TANK", "lens": "M_GOT", "hatch": "M_HATCH"},
                        fixed={"title": 170, "inside": START - 20}, map_after="M_GOT", pushes={"tank": close})
     pictures.update(capture(unarmed, {"down": "M_DOWN", "lure": "M_LURE", "jaws": "M_JAWS"}))
+    pictures.update(capture("", {}, fixed={"chart": 270}, chart=(200, 280)))
     os.makedirs(OUT, exist_ok=True)
     for name, im in pictures.items():
         im.save(os.path.join(OUT, f"wick-{name}.png"), optimize=True)
@@ -181,10 +184,12 @@ def main():
     pictures = capture(armed, {"jellyfish": "M_JELLY", "harpoon": "M_HARPOON", "fin": "M_FIN",
                                "spear": "M_HIT", "eel": "M_EEL", "salvage": "M_GOT", "hatch": "M_HATCH",
                                "home": "M_WIN", "into": "M_INTO", "onto": "M_ONTO"},
-                       fixed={"title": 60, "descent": 236, "walk": 378, "door": 404, "inside": START - 20},
+                       fixed={"title": 60, "descent": FIRE + 96, "walk": FIRE + 238, "door": FIRE + 264,
+                              "inside": START - 20},
                        map_after="M_GOT")
     pictures.update(capture(unarmed, {"hole": "M_HOLE", "eyes": "M_EYES", "glint": "M_GLINT",
                                        "shark": "M_SHARK", "down": "M_DOWN", "up": "M_UP"}))
+    pictures.update(capture("", {}, fixed={"chart": 150}, chart=(80, 160)))
     os.makedirs(OUT, exist_ok=True)
     for name, im in pictures.items():
         im.save(os.path.join(OUT, f"{name}.png"), optimize=True)

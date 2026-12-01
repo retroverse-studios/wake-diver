@@ -31,6 +31,7 @@ SL_MAP2         = 15            ; the Kittiwake's hold's map before anything is 
 SL_WICK         = 16            ; the Wick's controls and rules
 SL_WMAP         = 17            ; the Wick's maps, its main deck's
 SL_WMAP2        = 18            ; and its hold's
+SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
@@ -74,7 +75,8 @@ U_CUT           = 137           ; 24: a climb: the ship cut open, half a column 
 U_CBAR          = 161           ; 5: its air bar
 U_CWORDS        = 166           ; 3: its words
 U_CSHOW         = 169           ; show it, and draw the view of the deck you climb to
-U_END           = 170
+U_END           = 170           ; the end of the dive's pieces
+U_CHART         = U_LOOK - 30   ; 30: Calder's chart, held fire at the title. Its last sets unit to $FF
 U_LOOK          = $FE           ; a turn taken: look round, in the next spell (NewView)
 TITLE           = $FE           ; desc: the title screen, waiting for fire
 SWITCH          = $FD           ; desc: another wreck chosen at the title, to start at the end of the work
@@ -167,9 +169,14 @@ HelpHi  .byte 0
         incbin "map_wick_0.bin"
         incbin "map_wick_1.bin" ; the next slice
 
-; The empty slices, up to the fixed one.
-        org (SL_WMAP2 + 1) * $800
+        org SL_CHART * $800
         rorg $F000
-        ds (SLICES - SL_WMAP2 - 2) * $800, $FF
+        incbin "chart_kittiwake.bin"
+        incbin "chart_wick.bin" ; the next slice
+
+; The empty slices, up to the fixed one.
+        org (SL_CHART + WRECKS) * $800
+        rorg $F000
+        ds (SLICES - SL_CHART - WRECKS - 1) * $800, $FF
 
         include "kit_fixed.inc"

@@ -54,7 +54,7 @@ Michael chose these on 2026-12-02.
 
 **20. Each wreck has one thing lying aboard.** The Kittiwake's is the harpoon. The Wick's is a spare tank, and it has no harpoon: its hunter cannot be fought, only hidden from with the lamp. The Wick is a wreck for stealth, and its words say so.
 
-**21. Calder's chart on the title, on held fire.** This brings decision 12 forward: the chart shows the wrecks before there are three or four of them.
+**21. Calder's chart on the title, on held fire.** This brings decision 12 forward: the chart shows the wrecks before there are three or four of them. A tap of fire dives as it is let go; held for a third of a second, it shows the chart until it is let go. The chart is the web page's world, its six marks in Calder's order, the chosen wreck blinking, and its name, depth and sea under it. The stick still chooses on the title, not on the chart.
 
 Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 

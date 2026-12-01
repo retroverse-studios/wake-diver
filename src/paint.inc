@@ -102,15 +102,15 @@ DrawSome
 ; and its routine. The kinds: the descent's picture, show it, the map, a square
 ; on the map, the view, an overlay, the bar, the words, show the view.
 UnitEnd .byte U_SHOW, U_BASE, U_CELL, U_VIEW, U_OBJ, U_BAR, U_WORDS, U_FLIP, U_CUT, U_CBAR, U_CWORDS
-        .byte U_CSHOW, U_END
+        .byte U_CSHOW, U_END, U_LOOK
 UnitTime .byte 22,    10,     22,     30,     20,    30,    32,      26,     12,    22,    30
-        .byte 32,       14
+        .byte 32,       14,    22
 UnitLo  .byte <(DropUnit-1), <(Show-1), <(BaseUnit-1), <(CellUnit-1), <(ViewUnit-1)
         .byte <(ObjUnit-1), <(BarUnit-1), <(WordUnit-1), <(Flip-1), <(CutUnit-1), <(CBarUnit-1)
-        .byte <(CWordUnit-1), <(CShow-1)
+        .byte <(CWordUnit-1), <(CShow-1), <(ChartUnit-1)
 UnitHi  .byte >(DropUnit-1), >(Show-1), >(BaseUnit-1), >(CellUnit-1), >(ViewUnit-1)
         .byte >(ObjUnit-1), >(BarUnit-1), >(WordUnit-1), >(Flip-1), >(CutUnit-1), >(CBarUnit-1)
-        .byte >(CWordUnit-1), >(CShow-1)
+        .byte >(CWordUnit-1), >(CShow-1), >(ChartUnit-1)
 
 ; Show the title.
         SUBROUTINE
@@ -129,14 +129,8 @@ Flip    lda back
         ldx front
         sta front
         stx back
-        lda vmsg
-        and #$7F
+        lda vmsg                ; the message, and the danger in bit 7
         sta msg
-        lda vmsg
-        rol                     ; the danger
-        lda #0
-        rol
-        sta red
         lda #0
         sta desc                ; down
         lda #$FF
@@ -205,10 +199,8 @@ CShow   lda back
         sta front
         stx back
         lda vmsg
-        and #$7F
+        and #$7F                ; no danger on a ladder
         sta msg
-        lda #0
-        sta red
         lda #CLIMB
         sta climb
         lda #U_CELL
@@ -310,9 +302,27 @@ BaseUnit
         sta dslice
         ldx t1
         jmp Whole
+; ChartUnit: Calder's chart, with this wreck chosen, into the back picture as
+; the descent's is. Once it is all there, src/life.inc shows it.
+ChartUnit
+        txa
+        sec
+        sbc #U_CHART
+        tax
+        cpx #29
+        bne .more
+        lda #$FF                ; the last: then nothing, not a look round
+        sta unit
+.more   lda wreck               ; SL_MENU or SL_WICK: the chart's slice
+        lsr
+        lsr
+        lsr
+        lsr
+        adc #SL_CHART
+        bne .chart              ; always
 DropUnit
         lda #SL_DROP
-        sta dslice
+.chart  sta dslice
         lda back
         sta dbank
 Whole   cpx #24

@@ -25,7 +25,7 @@ $(GEN)/squares.inc: $(KIT)/tools/make_squares.py
 
 # The pictures, the words and the mazes, then each wreck's copy of the rules
 # (the first keeps its labels' names, the others get a suffix).
-$(GEN)/common.inc: tools/views.py $(KIT)/tools/make_font.py
+$(GEN)/common.inc: tools/views.py $(KIT)/tools/make_font.py site/assets/chart.js
 	@mkdir -p $(GEN)
 	$(PY) tools/views.py $(GEN)
 $(GEN)/dive_kittiwake.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc

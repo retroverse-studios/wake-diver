@@ -41,8 +41,8 @@ barpart ds 1                    ; 0, or 1 + the next part of the bar to redraw o
                                 ; title and on the way down: of the bottom line to write
 stung   ds 1                    ; frames of red left
 pend    ds 1                    ; pushes waiting for the drawing to end; bit 0 a wait
-msg     ds 1                    ; the message and the danger of the view on screen
-red     ds 1
+msg     ds 1                    ; the message of the view on screen, and bit 7: danger
+chart   ds 1                    ; at the title: 0 none, 1 Calder's chart being drawn, 2 on screen
 sfx     ds 1
 stime   ds 1
 mark    ds 1                    ; your mark is on the map's picture
