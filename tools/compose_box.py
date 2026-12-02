@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--focus", type=float, default=0.45)
     ap.add_argument("--trim", type=float, default=0.06)
+    ap.add_argument("--size", default="256K")
     a = ap.parse_args()
 
     cbold, med = face("Condensed", "Bold"), face("Medium")
@@ -87,7 +88,7 @@ def main():
 
     # the foot band
     ff = font(33, med)
-    for k, (line, col) in enumerate((("VIDEO GAME CARTRIDGE  ·  32K", PAPER),
+    for k, (line, col) in enumerate(((f"VIDEO GAME CARTRIDGE  ·  {a.size}", PAPER),
                                      ("FOR THE ATARI 2600  ·  NOT MADE OR ENDORSED BY ATARI", DIM))):
         b = d.textbbox((0, 0), line, font=ff)
         d.text(((W - b[2]) / 2, H - 150 + 50 * k), line, font=ff, fill=col)

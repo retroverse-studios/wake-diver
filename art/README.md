@@ -35,6 +35,22 @@ hull, and it put the Wick's diver outside the ship.
     python3 tools/compose_box.py art/boxart.png art/box-front.png \
         --title "WAKE DIVER" --tag "Something lives aboard. Mind your air." --focus 0.45
 
+`box-back.png` (in `site/print/`), the cartridge's labels and their PDFs
+come from `tools/compose_print.py`, in the same style, with six views from
+the game on the back. `make print` makes them, with the poster and the
+models.
+
+`chart-paper.png` is the poster's paper, 1344x960 less a strip on its left,
+seed 23, with no style line:
+
+    limn -m juggernautXL_v9 -s 1344x960 --seed 23 \
+        --negative "text, letters, numbers, words, typography, logo, watermark, signature, map, drawing, lines, grid, compass, frame, border, photo of a room, table, hands, objects" \
+        "a single blank sheet of antique sea chart paper seen flat from above filling the whole frame, aged cream parchment, soft brown foxing and faint water stains, gentle creases, slightly darker worn edges, empty paper, nothing drawn on it"
+
+`calder-chart.jpg` is the poster, A3 at 300 dots an inch, drawn by
+`tools/chart_poster.py` on that paper: Natural Earth's coasts at 1:50m
+(public domain), the marks and Calder's notes, and the wreck paintings.
+
 `site/build.py` makes the JPEGs the web page shows, and trims the bottom 6%
 off the wreck paintings, where the model leaves a scribble like a signature.
 

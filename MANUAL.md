@@ -42,8 +42,8 @@ Start where she started. The first mark is the easy one.
 
 ## The chart
 
-Calder's six wrecks, in the order she marked them. This cartridge holds the
-all six.
+Calder's six wrecks, in the order she marked them. This cartridge holds all
+six.
 
 ### 1. Kittiwake
 

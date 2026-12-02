@@ -6,7 +6,7 @@ A first-person maze game for the Atari 2600. You are a wake-diver, boarding dead
 
 `make run` plays it in Stella. `MANUAL.md` is the player's booklet: the story, the chart of wrecks, the controls and the creatures. `docs/look-test.md` has what the test cartridge measured.
 
-**[The site](https://wake-diver.retroverse.studio/)** has the story and the chart, and plays the cartridge in the browser. It is `site/`, served as it is. `make site` rebuilds its generated parts: the manual's pictures from the cartridge, the manual page, the paintings and the ROM. The browser player is built separately in `site/player-src` with `npm install && npm run build`.
+**[The site](https://wake-diver.retroverse.studio/)** has the story and the chart, and plays the cartridge in the browser. It is `site/`, served as it is. `make site` rebuilds its generated parts: the manual's pictures from the cartridge, the manual page, the paintings and the ROM. The browser player is built separately in `site/player-src` with `npm install && npm run build`. `make print` makes the downloads in `site/print`: the box and the cartridge's labels as PDFs, Calder's chart as an A3 poster, and a 3D-printable STL of each wreck's two decks.
 
 ## Read
 

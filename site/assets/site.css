@@ -187,6 +187,9 @@ kbd { font: .78rem var(--mono); border: 1px solid var(--line); border-bottom-wid
 .wrecks .note { font-size: 1.45rem; margin-top: 1rem; }
 .wrecks .buttons { margin-top: 1.25rem; }
 .wrecks .unknown figure img { filter: saturate(.7); }
+.extras figure { background: #000; }
+.extras figure img { object-fit: contain; }
+.extras li:hover figure img { transform: none; }
 
 /* ---- what is aboard ---- */
 .aboard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
