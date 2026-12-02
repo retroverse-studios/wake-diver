@@ -102,7 +102,7 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | Winning unhurt | Kittiwake: a solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare. Wick: 119 pushes, 124 to spare, at every level. The harpoon is not needed in either. On Hard the air also goes faster with time, so a slow player feels it |
 | The lamp | With it out, the Wick's hunter never once saw the diver over 500 pushes spent going after it |
 | Climbing | The cutaway and the diver at each of 35 places on the ladder match the model, down and up |
-| Space left | The cartridge is 64K. 103 bytes in the Kittiwake's rules slice and 37 in the Wick's, 46 in the drawing's, 1,030 in colour and sound's, 25 in the fixed slice. Slices 19 to 30 are empty |
+| Space left | The cartridge is 128K. 263 bytes in the Kittiwake's rules slice, 264 in the Wick's and 300 in the Plenty's, 123 in the drawing's, 461 in colour and sound's, 9 in the fixed slice. Slices 22 to 31 and 35 to 62 are empty |
 
 The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
 

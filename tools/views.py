@@ -42,10 +42,14 @@ SLICE = 2048
 # down and U, under it, the ladder up: to swim onto either is to climb it, to
 # the other.
 #
-# A wreck may lack the eel. build() checks what the rules need of each: a
-# longer way round the jellyfish's shaft, the eel (if any) on every way to the
-# salvage, and shark water that holds its lairs, goes round in a ring, and
-# keeps clear of the start, the jellyfish, the eel and the ladder.
+# w is a square weed can grow on (the Plenty's): water until it grows.
+#
+# A wreck may lack the eel, the jellyfish or the shark. build() checks what the
+# rules need of each: a longer way round the jellyfish's shaft, the eel (if
+# any) on every way to the salvage, and shark water that holds its lairs, goes
+# round in a ring, and keeps clear of the start, the jellyfish, the eel and the
+# ladder. Weed must keep off the things, out of the first view, and off a way
+# to what lies aboard, and no one square of it may cut anything off.
 # tests/test_dive.py shows each can be won unhurt.
 NORTH, EAST, SOUTH, WEST = range(4)
 STEP = [-16, 1, 16, -1]
@@ -100,14 +104,46 @@ WRECKS = [
          "#..#######.....#",
          "################",
      ]},
+    # The Plenty is the weed wreck. Weed grows on the w squares, a random set
+    # of them each dive, and with the current (the left difficulty switch at
+    # A) it grows and withers as you go. A knife lies aboard to cut it. It
+    # has one eel, and no shark or jellyfish. Its salvage is the ship's bell.
+    {"name": "plenty", "title": "PLENTY", "dark": False, "depth": 40, "tank": False, "knife": True, "bell": True,
+     "sea": "MEDITERRANEAN", "start_dir": NORTH, "jelly_dir": NORTH, "lair_dirs": [], "lair_split": 0,
+     "maze": [
+         # the main deck
+         "################",
+         "#.w...#.w...#H.#",
+         "#.##w##.###.##.#",
+         "#.....w....w...#",
+         "#.##w###.##.##.#",
+         "#.w.....w......#",
+         "#D##########S###",
+         "################",
+         # the hold
+         "################",
+         "#..w...w...#E.$#",
+         "#.###.###.##.###",
+         "#...#..w.......#",
+         "###w#.###.##.#w#",
+         "#.....w..w..w#.#",
+         "#U##########...#",
+         "################",
+     ]},
 ]
 
 
 def use(n):
     """Make wreck n the one the functions below describe."""
-    global WRECK, MAZE, START_DIR, JELLY_DIR, LAIR_DIRS, LAIR_SPLIT, DARK, DEPTH, TANK
+    global WRECK, MAZE, START_DIR, JELLY_DIR, LAIR_DIRS, LAIR_SPLIT, DARK, DEPTH, TANK, KNIFE, BELL, WEED
+    global HAS_JELLY, HAS_SHARK
     w = WRECKS[n]
-    TANK = w["tank"]            # what lies aboard at H: a spare tank, or the harpoon
+    TANK = w["tank"]            # what lies aboard at H: a spare tank, a knife, or the harpoon
+    KNIFE = w.get("knife", False)
+    BELL = w.get("bell", False)         # the salvage: the bell, or the chest
+    WEED = any("w" in row for row in w["maze"])
+    HAS_JELLY = any("J" in row for row in w["maze"])
+    HAS_SHARK = any("L" in row for row in w["maze"])
     WRECK, MAZE, START_DIR, JELLY_DIR = n, w["maze"], w["start_dir"], w["jelly_dir"]
     LAIR_DIRS, LAIR_SPLIT, DARK, DEPTH = w["lair_dirs"], w["lair_split"], w["dark"], w["depth"]
 
@@ -138,8 +174,8 @@ def find(ch):
     for y, row in enumerate(MAZE):
         if ch in row:
             return y * 16 + row.index(ch)
-    if ch == "E":
-        return 0                # no eel: square 0 is hull, and nobody is ever there
+    if ch in "EJ":
+        return 0                # no eel or jellyfish: square 0 is hull, and nobody is ever there
     raise ValueError(ch)
 
 
@@ -151,6 +187,22 @@ def cells():
 def sea():
     """The same, for the shark: 0 where it can swim."""
     return [0 if ch in SHARK_WATER else 1 for row in MAZE for ch in row]
+
+
+def weed_spots():
+    """The squares weed grows on, by their spot: (square ^ square >> 4) & 15,
+    the column and the row together, which src/dive.inc works out to find a
+    square's spot. 0 where no square has that spot."""
+    out = [0] * 16
+    for p in (y * 16 + x for y, row in enumerate(MAZE) for x, ch in enumerate(row) if ch == "w"):
+        if out[(p ^ p >> 4) & 15]:
+            raise SystemExit(f"the maze: two weed squares have spot {(p ^ p >> 4) & 15}")
+        out[(p ^ p >> 4) & 15] = p
+    return out
+
+
+def spot_of(p):
+    return (p ^ p >> 4) & 15
 
 
 def lairs():
@@ -784,11 +836,137 @@ ANGLER = [              # the Wick's hunter, head on: a light on a stalk over a 
 .#####.
 """),
 ]
+WEED_ART = [           # a clump of weed grown up from the deck, filling the way
+    art("""
+.....##..........##.........
+....##..........##.....##...
+...##....##.....##....##....
+...##...##.......##...##....
+....##..##.......##....##...
+....##...##.....##.....##...
+...##....##.....##....##....
+..##....##.......##...##....
+..##....##.......##....##...
+...##...##..##...##....##...
+...##....##.##..##....##....
+....##...##..##.##...##.....
+....##..##...##..##..##.....
+...##...##..##...##...##....
+...##....##.##....##..##....
+..##.....##..##...##...##...
+..##....##...##..##....##...
+...##...##..##...##...##....
+...##....##.##....##..##....
+....##...##..##...##.##.....
+....##..##...##..##..##.....
+.....##.##..##...##.##......
+.....##..##.##..##..##......
+......##.##..##.##.##.......
+......##..##.##.##.##.......
+.......##.##.####.##........
+.......#######.#####........
+......###############.......
+....###################.....
+..########################..
+"""),
+    art("""
+..##.....##...
+..#.....##..#.
+.##..#..#..##.
+.#..##..##.#..
+.##..#...#.##.
+..#..##.##..#.
+.##...#..#.##.
+.#...##..##.#.
+.##..#...#..#.
+..#..##.##.##.
+..##..#.#..#..
+...#.##.##.#..
+...##.#.#.##..
+....#######...
+..##########..
+.############.
+"""),
+    art("""
+.#..#..
+#..#.#.
+.#.#..#
+#..#.#.
+.#.#.#.
+..###..
+.#####.
+#######
+"""),
+]
+KNIFE_ART = [          # a diver's knife lying on the deck, the blade to the right
+    art("""
+..................####......
+..####...#.############.....
+.######.##################..
+.######.###################.
+.######.##################..
+..####...#..................
+"""),
+    art("""
+.....######.
+####.#######
+####.#####..
+"""),
+    art("""
+##.###
+##.##.
+"""),
+]
+BELL_ART = [           # the ship's bell, standing on the deck
+    art("""
+.......####.......
+.......#..#.......
+......######......
+.....########.....
+....##########....
+....###.######....
+....###.######....
+....###.######....
+...####.#######...
+...####.#######...
+...####.#######...
+..#####.########..
+..#####.########..
+.######.#########.
+##################
+##################
+.################.
+........##........
+.......####.......
+"""),
+    art("""
+....##....
+...####...
+..######..
+..#.####..
+..#.####..
+.##.#####.
+.##.#####.
+##########
+##########
+....##....
+"""),
+    art("""
+..#..
+.###.
+.###.
+#####
+..#..
+"""),
+]
 # The overlays, by kind: the jellyfish, the shark, the eel's hole quiet, with
 # eyes in it and with the eel out of it, the chest, the harpoon, the ladder up
-# (the hatch is one), the ladder down, the Wick's hunter, the spare tank.
-PICTURES = [JELLY, SHARK, EEL_QUIET, EEL_EYES, EEL_OUT, CHEST, HARPOON, HATCH, DOWN, ANGLER, TANK_ART]
-JELLYFISH, K_SHARK, K_HOLE, K_EYES, K_OUT, K_CHEST, K_HARPOON, K_HATCH, K_DOWN, K_ANGLER, K_TANK = range(11)
+# (the hatch is one), the ladder down, the Wick's hunter, the spare tank, and
+# the Plenty's weed, knife and bell.
+PICTURES = [JELLY, SHARK, EEL_QUIET, EEL_EYES, EEL_OUT, CHEST, HARPOON, HATCH, DOWN, ANGLER, TANK_ART,
+            WEED_ART, KNIFE_ART, BELL_ART]
+(JELLYFISH, K_SHARK, K_HOLE, K_EYES, K_OUT, K_CHEST, K_HARPOON, K_HATCH, K_DOWN, K_ANGLER, K_TANK,
+ K_WEED, K_KNIFE, K_BELL) = range(14)
 # For each size: the row the picture's top goes on. The jellyfish and the shark
 # float. The rest stand on the deck, whose rows at the three sizes are these.
 DECK = [48, 41, 37]
@@ -877,6 +1055,11 @@ MESSAGES = [
     # in place of M_CALM as the tank empties
     ("M_LOW", "AIR LOW. HURRY."),
     ("M_HALF", "HALF YOUR AIR IS GONE"),      # M_LOW's next: src/dive.inc counts on it
+    # the Plenty's: its knife, and its weed close by, further off, and cut
+    ("M_KNIFE", "A KNIFE. FIRE CUTS WEED"),
+    ("M_TANGLE", "WEED BLOCKS THE WAY"),
+    ("M_WEED", "WEED AHEAD"),
+    ("M_CUT", "YOU CUT THROUGH"),
     # the title's bottom line: the level, in the order of the levels, and what
     # takes its place on the way down. The spaces keep the word in the middle.
     ("M_EASY", "  EASY >"),
@@ -1000,11 +1183,14 @@ def reach(lamp=True):
     return 4 if not DARK else 2 if lamp else 0
 
 
-def look(pos, facing, where, eel=0, lamp=True):
+def look(pos, facing, where, eel=0, lamp=True, weed=()):
     """What is seen from square pos. where: the seven things' squares, None for
-    not there. eel: 0 quiet, 1 eyes, 2 out. lamp: on, in a dark wreck.
-    -> front, open_left, open_right, objects, the lamp's reach, and each
-    thing's distance. Out of the lamp's reach only the hunter is seen."""
+    not there. eel: 0 quiet, 1 eyes, 2 out. lamp: on, in a dark wreck. weed:
+    the squares it has grown on. -> front, open_left, open_right, objects,
+    the lamp's reach, and each thing's distance. Out of the lamp's reach only
+    the hunter is seen. Weed is seen in the jellyfish's place, in the wrecks
+    that have weed and no jellyfish: nothing past it, and its square's sides
+    shut. Out of sight, three squares off, it is not seen at all."""
     grid = cells()
     ahead, left = STEP[facing], STEP[(facing - 1) & 3]
     front, ol, orr, seen = 4, 0, 0, [0] * THINGS
@@ -1021,12 +1207,15 @@ def look(pos, facing, where, eel=0, lamp=True):
         if grid[p + ahead]:
             front = d
             break
+        if p + ahead in weed and d < 3:
+            front = seen[0] = d + 1
+            break
         p += ahead
     r = reach(lamp)
     seen = [d if n == 1 or d < r else 0 for n, d in enumerate(seen)]
     # the nearest three, then drawn from the far end of that list
-    kinds = ([JELLYFISH, K_ANGLER if DARK else K_SHARK] + KIND_OF[2:4] + [K_TANK if TANK else K_HARPOON]
-             + KIND_OF[5:6] + [K_HATCH if pos & 128 else K_DOWN])
+    kinds = ([K_WEED if WEED else JELLYFISH, K_ANGLER if DARK else K_SHARK, K_HOLE, K_BELL if BELL else K_CHEST,
+              K_TANK if TANK else K_KNIFE if KNIFE else K_HARPOON] + KIND_OF[5:6] + [K_HATCH if pos & 128 else K_DOWN])
     near = [(kinds[n] + (eel if n == 2 else 0), d) for d in (1, 2, 3) for n in range(THINGS) if seen[n] == d][:3]
     return front, ol, orr, near[::-1], r, seen
 
@@ -1109,7 +1298,7 @@ def map_base(deck=0):
 # rows 24 to 55: a 32-row window of a taller strip, so that moving down is only
 # reading it from further on. Then the diver walks off into a break in the
 # wreck's hull: each pace is a ready-made picture of the three columns they
-# cross, laid on at build time. Lower in src/paint.inc must agree with these
+# cross, laid on at build time. Lower in src/life.inc must agree with these
 # numbers.
 TRAVEL = 22                     # rows the diver goes down
 DIVER_COL, DIVER_TOP, WINDOW = 2, 24, 32
@@ -1388,42 +1577,79 @@ def byte_lines(values, per=16):
 
 
 def checks():
-    """What the rules need of the maze. -> the way to the salvage and round."""
+    """What the rules need of the maze. -> the way to the salvage, and round
+    the jellyfish or the weed."""
     grid, water = cells(), sea()
     start, jelly, chest, eel, harpoon = (find(c) for c in "SJ$EH")
     out_trip = distance(start, chest)
-    if out_trip is None or distance(start, jelly) is None or distance(start, harpoon) is None:
+    if out_trip is None or (HAS_JELLY and distance(start, jelly) is None) or distance(start, harpoon) is None:
         raise SystemExit("the maze: the salvage, the jellyfish or the harpoon cannot be reached")
-    round_trip = distance(start, chest, shaft())
-    if round_trip is None or round_trip <= out_trip:
-        raise SystemExit("the maze: there must be a longer way round the jellyfish's shaft")
+    round_trip = out_trip
+    if HAS_JELLY:
+        round_trip = distance(start, chest, shaft())
+        if round_trip is None or round_trip <= out_trip:
+            raise SystemExit("the maze: there must be a longer way round the jellyfish's shaft")
     if eel and distance(start, chest, {eel}) is not None:
         raise SystemExit("the maze: the eel must be on every way to the salvage")
     if distance(start, harpoon, {eel} | {p for p in range(len(grid)) if not water[p]}) is None:
         raise SystemExit("the maze: the harpoon must lie this side of the eel and the shark")
-    if len(lairs()) != 2 or lairs()[0] // 16 >= LAIR_SPLIT or lairs()[1] // 16 < LAIR_SPLIT:
-        raise SystemExit("the maze: two lairs, the first above the split and the second below")
     down, up = ladders()
     if (len(grid) != 256 or start & 128 or down & 128 or up != down + 128
             or sum(row.count(c) for row in MAZE for c in "DU") != 2):
         raise SystemExit("the maze: two decks of 128 squares, the hatch and the ladder down on the main "
                          "deck, and the ladder up right under it in the hold")
-    if {down, up} & (shaft() | {eel, start, chest, harpoon}):
+    if {down, up} & ((shaft() if HAS_JELLY else set()) | {eel, start, chest, harpoon}):
         raise SystemExit("the maze: the ladder must keep clear of the jellyfish, the eel and the things")
-    swim = {p for p in range(len(grid)) if not water[p]}
-    if swim & (shaft() | {start, eel, down, up}):
-        raise SystemExit("the maze: the shark must keep clear of the start, the jellyfish, the eel and the ladder")
-    seen, todo = {lairs()[0]}, [lairs()[0]]
-    while todo:
-        p = todo.pop()
-        for step in STEP:
-            if p + step in swim and p + step not in seen:
-                seen.add(p + step)
-                todo.append(p + step)
-    links = sum(1 for p in swim for step in (1, 16) if p + step in swim)
-    if seen != swim or links < len(swim):
-        raise SystemExit("the maze: the shark's water must be in one piece and go round in a ring")
+    if HAS_SHARK:
+        if len(lairs()) != 2 or lairs()[0] // 16 >= LAIR_SPLIT or lairs()[1] // 16 < LAIR_SPLIT:
+            raise SystemExit("the maze: two lairs, the first above the split and the second below")
+        swim = {p for p in range(len(grid)) if not water[p]}
+        if swim & (shaft() | {start, eel, down, up}):
+            raise SystemExit("the maze: the shark must keep clear of the start, the jellyfish, the eel and "
+                             "the ladder")
+        seen, todo = {lairs()[0]}, [lairs()[0]]
+        while todo:
+            p = todo.pop()
+            for step in STEP:
+                if p + step in swim and p + step not in seen:
+                    seen.add(p + step)
+                    todo.append(p + step)
+        links = sum(1 for p in swim for step in (1, 16) if p + step in swim)
+        if seen != swim or links < len(swim):
+            raise SystemExit("the maze: the shark's water must be in one piece and go round in a ring")
+    elif lairs() or any(c in row for row in MAZE for c in "o"):
+        raise SystemExit("the maze: shark water needs two lairs")
+    if WEED:
+        spots = {p for p in weed_spots() if p}
+        first, p = set(), start         # the first view is drawn before the weed grows
+        while len(first) < 4 and not grid[p + STEP[START_DIR]]:
+            p += STEP[START_DIR]
+            first.add(p)
+        if spots & (first | {start, chest, eel, harpoon, down, up}):
+            raise SystemExit("the maze: weed must keep off the things, the ladder and the first view")
+        if distance(start, harpoon, spots | {eel}) is None:
+            raise SystemExit("the maze: there must be a way to the knife with no weed on it")
+        swum = set(distance_all(start))
+        for q in spots:
+            if set(distance_all(start, {q})) | {q} != swum:
+                raise SystemExit(f"the maze: the weed on square {q} would cut the wreck in two")
+        round_trip = distance(start, chest, spots)
+        if round_trip is not None:
+            raise SystemExit("the maze: every way to the salvage should pass weed")
+        round_trip = len(spots)
     return out_trip, round_trip
+
+
+def distance_all(a, banned=()):
+    """Swims from a to everywhere it reaches, keeping out of the banned cells."""
+    seen, todo = {a: 0}, deque([a])
+    while todo:
+        p = todo.popleft()
+        for q in moves(p):
+            if q not in seen and q not in banned:
+                seen[q] = seen[p] + 1
+                todo.append(q)
+    return seen
 
 
 def overlays():
@@ -1543,9 +1769,21 @@ def build(out):
             f.write(f"EEL_POS   = {find('E')}\nHARP_POS  = {find('H')}\n")
             f.write(f"LADDER_D  = {ladders()[0]}\nLADDER_U  = {ladders()[1]}\n")
             for k, name in enumerate("AB"):
-                f.write(f"LAIR_{name}    = {lairs()[k]}\nLAIR_{name}_DIR = {LAIR_DIRS[k]}\n")
+                f.write(f"LAIR_{name}    = {lairs()[k] if HAS_SHARK else 0}\n"
+                        f"LAIR_{name}_DIR = {LAIR_DIRS[k] if HAS_SHARK else 0}\n")
             f.write(f"LAIR_ROW  = {LAIR_SPLIT * 16}\nDARK      = {int(DARK)}\nDEPTH     = {DEPTH}\n"
-                    f"TANK      = {int(TANK)}\n")
+                    f"TANK      = {int(TANK)}\nKNIFE     = {int(KNIFE)}\nWEED      = {int(WEED)}\n"
+                    f"JELLY     = {int(HAS_JELLY)}\nSHARK     = {int(HAS_SHARK)}\n")
+            # the overlay of each thing seen, in NewView's order (look() above)
+            kinds = [K_WEED if WEED else JELLYFISH, K_ANGLER if DARK else K_SHARK, K_HOLE,
+                     K_BELL if BELL else K_CHEST, K_TANK if TANK else K_KNIFE if KNIFE else K_HARPOON,
+                     K_HATCH, K_DOWN]
+            f.write(f"K_UP      = {K_HATCH}\n")
+            f.write("KindOf  .byte " + ", ".join(map(str, kinds)) + "\n")
+            if WEED:
+                f.write("WeedSq\n" + byte_lines(weed_spots()))
+                f.write("WeedOf\n" + byte_lines(spot_of(p) + 1 if p in weed_spots() and p else 0
+                                                  for p in range(256)))
             f.write("".join(f"TANK_{k} = {v}\n" for k, v in zip("ENH", TANK_AIR)))
             f.write("".join(f"TIME_{k} = {v}\n" for k, v in zip("ENH", air_time())))
             f.write("Maze\n" + byte_lines(bits(cells()), 2))
@@ -1570,7 +1808,8 @@ def build(out):
         for i, marks in enumerate(MARKS):
             f.write(("MarkBits\n" if not i else "") + byte_lines(marks))
     print(f"views: {STRIPS} strips, {len(views)} bytes; overlays {len(over)} bytes; words {len(hud)} bytes; "
-          + "; ".join(f"{w['title'].title()}: salvage {a} squares from the hatch, {b} the way round"
+          + "; ".join(f"{w['title'].title()}: salvage {a} squares from the hatch, "
+                      + (f"{b} squares of weed" if w["name"] == "plenty" else f"{b} the way round")
                       for w, (a, b) in zip(WRECKS, trips)))
 
 

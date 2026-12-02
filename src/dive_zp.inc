@@ -66,8 +66,15 @@ rnd     ds 1
 pb      ds 4                    ; bubbles' rows. Bit 7: on screen. $7F: gone
 ps      ds SPECKS               ; silt's rows. Bit 7: on screen
 px      ds SPECKS               ; silt's dots across
-wreck   ds 1                    ; the slice of the rules of the wreck dived: SL_MENU or SL_WICK
+wreck   ds 1                    ; the slice of the rules of the wreck dived: SL_MENU, SL_WICK or SL_PLENTY
 lamp    ds 1                    ; the Colour/B&W switch as last seen: 8 the lamp is on, 0 off
 t1      ds 1
 t2      ds 1
 t3      ds 1
+; The Plenty has no shark and no jellyfish: its weed lives in their places.
+weed    = spos                  ; 2: a bit for each spot weed grows on, 1 grown (WLo, WHi in src/dive.inc)
+sown    = jdir                  ; 1 until the weed grows, as the dive starts
+sway    = jwait                 ; turns since the current last moved the weed
+; At the title the clock is still, so its count holds the wreck chosen next,
+; until SwitchWreck (src/cart_fixed.inc) goes to it.
+chosen  = airtick

@@ -3,6 +3,7 @@
 
     python3 tools/manual_pictures.py [out_dir]       (default manual/pictures)
     WRECK=1 python3 tools/manual_pictures.py         the Wick's, named wick-*.png
+    WRECK=2 python3 tools/manual_pictures.py         the Plenty's, named plenty-*.png
 
 Also draws manual/dive.gif: the title, the descent, the walk in and the whole
 armed dive, a picture for each turn.
@@ -34,15 +35,24 @@ CHECK = os.environ.get("CHECK_MJS", os.path.expanduser("~/.claude/skills/atari-2
 ROM = os.path.join(ROOT, "build", "wake-diver.bin")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "manual", "pictures")
 
-FIRE = 180 if T.WRECK else 150     # fire sends the diver down; for the Wick, down at 100 chose it first
+FIRE = (150, 180, 300)[T.WRECK]     # fire sends the diver down, after down at 100 (and 200) chose the wreck
+CHOOSE = [f"down@{100 * (n + 1)}" for n in range(T.WRECK)]
+WEED = 0            # the Plenty's weed as the dive starts (sown())
 START = FIRE + 340  # the first frame in the wreck: a tap of fire dives as it is let go, 10 frames on
 GAP = 34            # frames from one push to the next
 MAP_HOLD = 90       # fire held this long, once, to show the map
 
 
+def fresh():
+    """A new dive in the model, with the weed the cartridge grew."""
+    m = T.Dive()
+    m.weed = WEED
+    return m
+
+
 def armed_plan():
     """Take the harpoon, spear the shark and the eel, then the chest and home."""
-    m, script = T.Dive(), ""
+    m, script = fresh(), ""
     for want, left in ((lambda s: s.spears == 3, lambda s: T.distances(T.HARPOON)[s.pos]),
                        (lambda s: s.srest == T.DEAD, lambda s: 0),
                        (lambda s: s.eel == T.EEL_DEAD or not T.EEL, lambda s: 0),
@@ -56,7 +66,7 @@ def armed_plan():
 def tank_plan():
     """The Wick's: face the spare tank from the square before it, take it,
     then the lens and home. -> the pushes, and which shows the tank close."""
-    m, script = T.Dive(), ""
+    m, script = fresh(), ""
     path, m = T.search(m, lambda s: s.spears == T.LYING and s.pos + T.V.STEP[s.facing] == T.HARPOON
                        and says(s) == "M_METAL", lambda s: 0)
     script += path
@@ -81,7 +91,7 @@ def sights_plan():
     """Unarmed: in sight of the ladder down, past the eel's hole while its
     eyes show, to the chest, in the shark's line, then in sight of the ladder
     up."""
-    m, script = T.Dive(), ""
+    m, script = fresh(), ""
     for msg in ("M_DOWN", "M_LURE", "M_JAWS") if T.V.DARK else ("M_DOWN", "M_EYES", "M_GLINT", "M_SHARK", "M_UP"):
         path, m = T.search(m, lambda s, msg=msg: says(s) == msg, lambda s: 0)
         script += path
@@ -90,7 +100,7 @@ def sights_plan():
 
 def states(script):
     """The words on screen after each push."""
-    walk, out = T.Dive(), []
+    walk, out = fresh(), []
     for k in script:
         walk.push(k)
         out.append(walk.msg)
@@ -107,7 +117,8 @@ def capture(script, want, fixed=None, map_after=None, turns=None, pushes=None, c
     frames, first and last. -> {name: picture}"""
     said = states(script)
     taps = ["--tap", f"fire@{chart[0]}-{chart[1]}" if chart else f"fire@{FIRE}"]
-    taps += ["--tap", "down@100"] if T.WRECK else []
+    for c in CHOOSE:
+        taps += ["--tap", c]
     t, at, shots = START, [], dict(fixed or {})
     for i, k in enumerate(script):
         name = dict(U="up", D="down", L="left", R="right", W="fire")[k]
@@ -174,9 +185,70 @@ def wick():
     print(f"{len(pictures)} pictures of the Wick in {os.path.relpath(OUT, ROOT)}")
 
 
+def sown():
+    """Run the cartridge to the start of the Plenty's dive, and read the weed
+    it grew there: the same inputs give the same weed every run."""
+    with tempfile.TemporaryDirectory() as run:
+        rom = os.path.join(run, "wake-diver.bin")
+        with open(ROM, "rb") as src, open(rom, "wb") as dst:
+            dst.write(src.read())
+        with open(ROM[:-4] + ".sym", "rb") as src, open(rom[:-4] + ".sym", "wb") as dst:
+            dst.write(src.read())
+        taps = [a for c in CHOOSE for a in ("--tap", c)] + ["--tap", f"fire@{FIRE}"]
+        log = subprocess.run(["node", CHECK, rom, "--cart", "3E", "--frames", str(START), "--watch", "spos,sdir",
+                              *taps], capture_output=True, text=True)
+    weed = {}
+    for line in log.stdout.splitlines():
+        words = line.replace(":", " ").split()
+        if len(words) >= 4 and words[0] == "frame" and words[2] in ("spos", "sdir"):
+            weed[words[2]] = int(words[-1])
+    return weed.get("spos", 0) | weed.get("sdir", 0) << 8
+
+
+def knife_plan():
+    """The Plenty's: face the knife from the square before it, take it, find
+    weed in the way and cut it, then the bell and home. -> the pushes, and
+    which shows the knife close."""
+    m, script = fresh(), ""
+    path, m = T.search(m, lambda s: s.spears == T.LYING and s.pos + T.V.STEP[s.facing] == T.HARPOON
+                       and says(s) == "M_METAL", lambda s: 0)
+    script += path
+    close = len(script) - 1
+    for want, left in ((lambda s: s.spears == 0, lambda s: T.distances(T.HARPOON)[s.pos]),
+                       (lambda s: says(s) == "M_TANGLE", lambda s: 0),
+                       (lambda s: s.counts["cut weed"], lambda s: 0),
+                       (lambda s: says(s) == "M_GLINT", lambda s: 0),
+                       (lambda s: s.got and says(s) == "M_HATCH", lambda s: 0),
+                       (lambda s: s.state == 2, T.homeward)):
+        path, m = T.search(m, want, left)
+        if path is None:
+            sys.exit("no way to the Plenty's pictures with this weed")
+        script += path
+    return script, close
+
+
+def plenty():
+    """The Plenty's: the title with it chosen, the knife, weed in the way, the
+    bell and the hold's map."""
+    global WEED
+    WEED = sown()
+    script, close = knife_plan()
+    pictures = capture(script, {"took": "M_KNIFE", "weed": "M_TANGLE", "cut": "M_CUT", "bell": "M_GLINT"},
+                       fixed={"title": FIRE - 10, "inside": START - 20}, map_after="M_GOT",
+                       pushes={"knife": close})
+    pictures.update(capture("", {}, fixed={"chart": FIRE + 90}, chart=(FIRE + 20, FIRE + 100)))
+    os.makedirs(OUT, exist_ok=True)
+    for name, im in pictures.items():
+        im.save(os.path.join(OUT, f"plenty-{name}.png"), optimize=True)
+    print(f"{len(pictures)} pictures of the Plenty in {os.path.relpath(OUT, ROOT)}, "
+          f"with weed on {bin(WEED).count('1')} squares")
+
+
 def main():
     if not os.path.exists(ROM):
         sys.exit(f"{ROM}: run make first")
+    if T.WRECK == 2:
+        return plenty()
     if T.WRECK:
         return wick()
     armed = armed_plan()

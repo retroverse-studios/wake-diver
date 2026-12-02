@@ -99,8 +99,8 @@ def main():
             n += 1
     shutil.copyfile(os.path.join(ROOT, "manual", "dive.gif"), os.path.join(SITE, "pictures", "dive.gif"))
     rom = os.path.join(ROOT, "build", "wake-diver.bin")
-    if not os.path.exists(rom) or os.path.getsize(rom) != 65536:
-        sys.exit(f"{rom}: build the game first, and it must be 65,536 bytes")
+    if not os.path.exists(rom) or os.path.getsize(rom) != 131072:
+        sys.exit(f"{rom}: build the game first, and it must be 131,072 bytes")
     shutil.copyfile(rom, os.path.join(SITE, "wake-diver.bin"))
     print(f"manual.html, {n} pictures, dive.gif, wake-diver.bin")
 

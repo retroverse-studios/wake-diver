@@ -291,7 +291,7 @@ BaseUnit
         txa
         ora #MAP_BANK
         sta dbank
-        lda wreck               ; this wreck's: 0 or 2, and the deck
+        lda wreck               ; this wreck's: 0, 2 or 4, and the deck
         lsr
         lsr
         lsr
@@ -313,7 +313,7 @@ ChartUnit
         bne .more
         lda #$FF                ; the last: then nothing, not a look round
         sta unit
-.more   lda wreck               ; SL_MENU or SL_WICK: the chart's slice
+.more   lda wreck               ; SL_MENU, SL_WICK or SL_PLENTY: the chart's slice
         lsr
         lsr
         lsr
@@ -742,114 +742,10 @@ SkyOff  lda #0
             ECHO "the levels' messages must be in the order of the levels"
             ERR
         ENDIF
-        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / 16
+        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / 16 || M_W_PLENTY != M_W_KITTIWAKE + SL_PLENTY / 16
             ECHO "the wrecks' names must be in the order of their slices"
             ERR
         ENDIF
-
-; Lower: the diver on the end of the line, into the picture on screen. A tall
-; strip holds the line, the diver and clear water below it: a window of 32 rows
-; shows the diver as far down as the strip is read from. Their legs kick,
-; slowly while they wait at the top. Once down, they walk off to the wreck.
-        SUBROUTINE
-Lower   TIME_LEFT LOWER_TICKS
-        bcc .out
-        lda desc
-        cmp #TITLE
-        bne .going
-        lda #0
-        sta t1
-        lda frame
-        and #32
-        bpl .legs
-.going  cmp #DESC_END
-        bcs .out                ; inside, or its picture not up yet
-        cmp #WALK_FROM
-        bcs Walk
-        lsr
-        cmp #DIVE_TRAVEL
-        bcc .down
-        lda #DIVE_TRAVEL
-.down   sta t1
-        lda desc
-        and #4
-.legs   cmp #0
-        beq .first
-        lda #STRIP_LEN
-.first  clc
-        adc t1
-        clc
-        adc #<DIVER_STRIPS
-        sta sptr
-        lda #>DIVER_STRIPS
-        adc #0
-        sta sptr+1
-        lda #SL_DROP
-        sta dslice
-        lda front
-        sta dbank
-        ldx #DIVER_COL
-        lda #DIVER_LOW
-        jsr SetCol
-        ldy #DIVER_ROWS-1
-        jmp WkCopy
-.out    rts
-
-; Walk: a pace every other step, A the step. Each pace is a ready picture of the
-; columns they cross, 32 bytes of which a column takes WALK_ROWS. It is drawn
-; only on the frame the step changes: drawn every frame, it would leave the
-; bubbles no time to rise.
-        SUBROUTINE
-Walk    tax
-        lda frame
-        and #3
-        bne .out
-        txa
-        sec
-        sbc #WALK_FROM
-        lsr
-        cmp #WALK_PACES
-        bcc .pace
-        lda #WALK_PACES-1       ; inside: the doorway empty
-.pace   sta t2
-        lsr
-        lsr
-        lsr
-        sta sptr+1              ; pace * 32
-        lda t2
-        asl
-        asl
-        asl
-        asl
-        asl
-        clc
-        adc #<WALK_FRAMES
-        sta sptr
-        lda sptr+1
-        adc #>WALK_FRAMES
-        sta sptr+1
-        lda #SL_DROP
-        sta dslice
-        lda front
-        sta dbank
-        lda #DIVER_COL
-        sta t2                  ; the column
-.col    ldx t2
-        lda #WALK_LOW
-        jsr SetCol
-        ldy #WALK_ROWS-1
-        jsr WkCopy
-        lda sptr
-        clc
-        adc #WALK_ROWS
-        sta sptr
-        bcc .same
-        inc sptr+1
-.same   inc t2
-        lda t2
-        cmp #DIVER_COL+WALK_COLS
-        bne .col
-.out    rts
 
 ; SetCol: point wp2 and rp at index A of column X. Keeps X and Y.
         SUBROUTINE
@@ -1053,7 +949,7 @@ MapRows lda #80
 
 ; ---------------------------------------------------------------- tables
 PtBit   .byte 1, 2, 4, 8
-MapSlice .byte SL_MAP, SL_MAP2, SL_WMAP, SL_WMAP2       ; each wreck's maps: main deck, hold
+MapSlice .byte SL_MAP, SL_MAP2, SL_WMAP, SL_WMAP2, SL_PMAP, SL_PMAP2   ; each wreck's maps: main deck, hold
 LeftBits .byte $00,$80,$C0,$E0,$F0,$F8,$FC,$FE,$FF
 BarFrom .byte 2, 4, 6, 8
 BarTo   .byte 4, 6, 8, 10

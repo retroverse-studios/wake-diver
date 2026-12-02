@@ -170,16 +170,12 @@ WorkAny ldx wreck
         stx $3F
         jmp $F003
 
-; SwitchWreck: the title chose the other wreck. Its rules start again with the
-; title. Jumped to as the room's work ends, so it returns to the kit.
+; SwitchWreck: the title chose another wreck (Choose, src/life.inc). Its
+; rules start again with the title. Jumped to as the room's work ends, so it
+; returns to the kit.
 SwitchWreck
-        lda wreck
-        eor #SL_MENU ^ SL_WICK
+        lda chosen
         sta wreck
         sta curslice
         sta $3F
         jmp $F006
-        IF WRECKS != 2
-            ECHO "SwitchWreck goes between two wrecks"
-            ERR
-        ENDIF

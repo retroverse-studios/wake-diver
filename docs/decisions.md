@@ -32,7 +32,7 @@ Michael agreed the next two on 2026-12-01.
 
 **12. More wrecks, chosen on a flat chart of the world.** Each wreck is a blinking dot on the chart. Built when there are three or four wrecks to choose from.
 
-**13. The cartridge stays at 32K** while that is enough, and grows only when it runs out. No ARM chip, as before. It ran out with the second wreck and is 64K now. On 2026-12-02 Michael said the size no longer matters now that there is a world of wrecks: it may grow to 256K. The tighter limits are the console's 128 bytes of RAM and the time in each frame.
+**13. The cartridge stays at 32K** while that is enough, and grows only when it runs out. No ARM chip, as before. It ran out with the second wreck and went to 64K, and with the third to 128K. On 2026-12-02 Michael said the size no longer matters now that there is a world of wrecks: it may grow to 256K. The tighter limits are the console's 128 bytes of RAM and the time in each frame.
 
 Michael agreed this on 2026-12-01, after playing the two-deck Kittiwake.
 
@@ -55,6 +55,30 @@ Michael chose these on 2026-12-02.
 **20. Each wreck has one thing lying aboard.** The Kittiwake's is the harpoon. The Wick's is a spare tank, and it has no harpoon: its hunter cannot be fought, only hidden from with the lamp. The Wick is a wreck for stealth, and its words say so.
 
 **21. Calder's chart on the title, on held fire.** This brings decision 12 forward: the chart shows the wrecks before there are three or four of them. A tap of fire dives as it is let go; held for a third of a second, it shows the chart until it is let go. The chart is the web page's world, its six marks in Calder's order, the chosen wreck blinking, and its name, depth and sea under it. The stick still chooses on the title, not on the chart.
+
+Michael chose these on 2026-12-02, planning the third wreck and the rest.
+
+**22. Each wreck teaches one new thing, and the later ones mix in the earlier.** The Kittiwake teaches the basics: sharks, the eel, the jellyfish and the harpoon. The Wick teaches light, the Plenty weed, the Evensong sound and the Dulcie May quiet. The Evensong and the Dulcie May bring back a little of what came before, to prepare for the last wreck, and each still adds its own new thing. The unnamed sixth has all of it, plus corridors that join up wrong. Easy, Normal and Hard stay in every wreck and set how hard its own challenge is. The Kittiwake and the Wick stay as they are.
+
+**23. Three of the wrecks are about the senses.** In the Wick they see you: your lamp gives you away. In the Evensong you cannot hear them: the ship's song covers the creatures' pulses, and in its lulls, when the current drops, the shark's beat comes through. In the Dulcie May they hear you: bumps, shots, cutting and swimming past a sleeper without a pause wake the sea lions, and one wakes them all. A woken sea lion barges into you, costs air, and turns you to face a random way. The Dulcie May is the Wick's stealth again, with sound for light. The last wreck takes away your sense of direction.
+
+**24. Later wrecks carry a little of the earlier ones.** The Evensong brings back sharks, a dark stretch where the lamp matters, and a few patches of weed that never move, with a knife aboard. The Dulcie May brings back the eel's hole and kelp, and perhaps a dark hold. Tools turn up where a wreck's dangers need them.
+
+**25. The Plenty is the weed wreck.** 40 m, lit like the Kittiwake, with a new maze of two decks that has loops, so there is always a second way round. Its salvage is the ship's bell. It has one eel and no shark or jellyfish: a shark could not hunt through weed.
+
+- Weed grows on chosen squares in doorways and narrow places, up to 16 of them. Each dive grows a random set of them as it starts: a quarter, a third or a half of them by level.
+- Grown weed fills its square and blocks the way, as hull does. "WEED BLOCKS THE WAY" says so.
+- The left difficulty switch is the current. At B the water is still and the weed stays as it started. At A the current runs: every few turns one square of weed may grow or wither, more often on harder levels. Weed never grows on the diver.
+- The Plenty's one thing aboard is a knife. A tap of fire facing weed cuts it, as a turn, for extra air. Cut weed can grow back in the current.
+- The knife and the way to it are clear of weed, so no dive can be lost before it starts.
+
+**The Plenty (2026-12-02), as built**
+
+- Each wreck's rules now say which creatures it has (JELLY, SHARK) and what lies aboard (TANK, KNIFE), so a wreck's copy holds only the code it needs. The Plenty's weed lives in the bytes the shark and the jellyfish use elsewhere.
+- Weed squares are found by their spot, (square ^ square >> 4) & 15: the column and the row together. No two weed squares may share a spot, which the maze is built round. Looking ahead checks only the squares straight ahead, so weed costs little time.
+- Weed is seen only straight ahead, where it ends the corridor: the view shows it in front of a wall. A doorway with weed in it, seen from the side, looks open. The map shows the hull only, never the weed.
+- The weed grows as the descent ends, from the console's random number at that moment, so the first view is drawn before it and must not show any weed square.
+- The cartridge grew to 128K, so that each wreck's rules keep a slice 16 apart: the Plenty's are in slice 32, its maps in 33 and 34. The stick up and down at the title goes round the three wrecks.
 
 Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 
@@ -89,7 +113,7 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 - Easy, Normal and Hard. A sting or a bite costs 12, 20 or 30 air. The harpoon holds 3, 3 or 2 spears. The shark sees 3, 6 or 6 squares. Time takes 1 air every 150, 150 or 100 frames.
 - The stick and Select change the level. It starts at Normal and lasts until the console is switched off.
-- The difficulty switches do nothing.
+- The left difficulty switch is the Plenty's current (decision 25). The right one does nothing.
 
 **Jellyfish**
 
@@ -119,7 +143,7 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 **Story (a draft, 2026-12-01)**
 
-- `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake is the cartridge's wreck. The Wick, the Plenty, the Evensong, the Dulcie May and the unnamed sixth are only story so far. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.
+- `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake, the Wick and the Plenty are in the cartridge. The Evensong, the Dulcie May and the unnamed sixth are only story so far. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.
 - The chart on the web page is the world in dots, 96 across, as decision 12's chart might look in the game.
 
 ## Open

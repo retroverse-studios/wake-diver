@@ -32,12 +32,14 @@ $(GEN)/dive_kittiwake.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
 	$(PY) tools/wreck_rules.py $(GEN) kittiwake ""
 $(GEN)/dive_wick.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
 	$(PY) tools/wreck_rules.py $(GEN) wick _W
-RULES    := $(GEN)/dive_kittiwake.inc $(GEN)/dive_wick.inc
+$(GEN)/dive_plenty.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
+	$(PY) tools/wreck_rules.py $(GEN) plenty _P
+RULES    := $(GEN)/dive_kittiwake.inc $(GEN)/dive_wick.inc $(GEN)/dive_plenty.inc
 
-# The ROM must be exactly 64K: 32 slices of 2K.
+# The ROM must be exactly 128K: 64 slices of 2K.
 $(ROM): $(SRC) $(TABLES) $(GEN)/common.inc $(RULES)
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
-	@size=$$(wc -c < $@); if [ $$size -ne 65536 ]; then echo "FAIL: ROM is $$size bytes, not 65536"; exit 1; fi
+	@size=$$(wc -c < $@); if [ $$size -ne 131072 ]; then echo "FAIL: ROM is $$size bytes, not 131072"; exit 1; fi
 
 # Each frame draws every other column, so Stella needs its phosphor blend.
 # Both ways of asking for it are given. Cmd+P switches it while playing.
@@ -54,11 +56,13 @@ test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_dive.py
 	WRECK=1 $(PY) tests/test_dive.py
+	WRECK=2 $(PY) tests/test_dive.py
 
 # The manual's pictures, from the cartridge running in 6502.ts.
 manual: $(ROM)
 	$(PY) tools/manual_pictures.py
 	WRECK=1 $(PY) tools/manual_pictures.py
+	WRECK=2 $(PY) tools/manual_pictures.py
 
 # The web page's generated parts: the manual page, the pictures, the paintings
 # and the ROM. Serve site/ as it is: python3 -m http.server -d site

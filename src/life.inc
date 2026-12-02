@@ -95,7 +95,8 @@ Colours lda stung
         dex
         bpl .blue
         lda wreck               ; no light comes down into a dark wreck
-        bne .bar
+        cmp #SL_WICK
+        beq .bar
         lda frame               ; a band of light drifting down the top half
         lsr
         lsr
@@ -252,6 +253,9 @@ Sound   lsr rnd
 .near   ldx #0                  ; no sound of anything on the way down
         lda desc
         bne .quiet
+        lda wreck               ; nor in the Plenty: weed has their places
+        cmp #SL_PLENTY
+        beq .quiet
         lda jpos
         jsr HowFar
         sta t3                  ; squares to the jellyfish
@@ -494,6 +498,110 @@ Speck   ldx t3
         ldx front
         jmp WkRmw
 
+; Lower: from the rules, as the title waits and on the way down. The diver on the end of the line, into the picture on screen. A tall
+; strip holds the line, the diver and clear water below it: a window of 32 rows
+; shows the diver as far down as the strip is read from. Their legs kick,
+; slowly while they wait at the top. Once down, they walk off to the wreck.
+        SUBROUTINE
+Lower   TIME_LEFT LOWER_TICKS
+        bcc .out
+        lda desc
+        cmp #TITLE
+        bne .going
+        lda #0
+        sta t1
+        lda frame
+        and #32
+        bpl .legs
+.going  cmp #DESC_END
+        bcs .out                ; inside, or its picture not up yet
+        cmp #WALK_FROM
+        bcs Walk
+        lsr
+        cmp #DIVE_TRAVEL
+        bcc .down
+        lda #DIVE_TRAVEL
+.down   sta t1
+        lda desc
+        and #4
+.legs   cmp #0
+        beq .first
+        lda #STRIP_LEN
+.first  clc
+        adc t1
+        clc
+        adc #<DIVER_STRIPS
+        sta sptr
+        lda #>DIVER_STRIPS
+        adc #0
+        sta sptr+1
+        lda #SL_DROP
+        sta dslice
+        lda front
+        sta dbank
+        ldx #DIVER_COL
+        lda #DIVER_LOW
+        jsr LifeCol
+        ldy #DIVER_ROWS-1
+        jmp WkCopy
+.out    rts
+
+; Walk: a pace every other step, A the step. Each pace is a ready picture of the
+; columns they cross, 32 bytes of which a column takes WALK_ROWS. It is drawn
+; only on the frame the step changes: drawn every frame, it would leave the
+; bubbles no time to rise.
+        SUBROUTINE
+Walk    tax
+        lda frame
+        and #3
+        bne .out
+        txa
+        sec
+        sbc #WALK_FROM
+        lsr
+        cmp #WALK_PACES
+        bcc .pace
+        lda #WALK_PACES-1       ; inside: the doorway empty
+.pace   sta t2
+        lsr
+        lsr
+        lsr
+        sta sptr+1              ; pace * 32
+        lda t2
+        asl
+        asl
+        asl
+        asl
+        asl
+        clc
+        adc #<WALK_FRAMES
+        sta sptr
+        lda sptr+1
+        adc #>WALK_FRAMES
+        sta sptr+1
+        lda #SL_DROP
+        sta dslice
+        lda front
+        sta dbank
+        lda #DIVER_COL
+        sta t2                  ; the column
+.col    ldx t2
+        lda #WALK_LOW
+        jsr LifeCol
+        ldy #WALK_ROWS-1
+        jsr WkCopy
+        lda sptr
+        clc
+        adc #WALK_ROWS
+        sta sptr
+        bcc .same
+        inc sptr+1
+.same   inc t2
+        lda t2
+        cmp #DIVER_COL+WALK_COLS
+        bne .col
+.out    rts
+
 ; LifeCol: this slice's SetCol (paint.inc).
         SUBROUTINE
 LifeCol clc
@@ -512,7 +620,8 @@ LifeCol clc
 ; down into the hold, up to the main deck, jaws, a light, lamp on, lamp out
 MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
         .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA,$9C,$9C,$9C,$9C,$46,$3A,$1E,$0A
-        .byte $46,$3A,$1E,$3A           ; air low, half gone, the spare tank, it hunts
+        .byte $1E,$3A,$46,$3A           ; the spare tank, it hunts, air low, half gone
+        .byte $1E,$CA,$CA,$0A           ; the knife, weed in the way, weed ahead, cut
         IF * - MsgColour != M_EASY
             ECHO "MsgColour needs a colour for each message before M_EASY"
             ERR
@@ -660,8 +769,19 @@ Blink   lda frame
 ; goes round them.
         SUBROUTINE
 Choose  lda joyNew
-        and #$30                ; up or down: the other wreck
+        and #$30                ; up or down: the next wreck or the one before, round
         beq .level
+        ldx #16
+        and #$20                ; down
+        bne .next
+        ldx #(WRECKS - 1) * 16
+.next   txa
+        clc
+        adc wreck
+        cmp #WRECKS * 16
+        bcc .in
+        sbc #WRECKS * 16
+.in     sta chosen
         lda #SWITCH
         sta desc
         lda #SFX_TURN
@@ -703,8 +823,10 @@ ChartZc .byte $0E,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CH
 
 Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom: the Kittiwake
         .byte $98,$96,$96,$94,$94,$94,$94,$94   ; the Wick, colder and darker
+        .byte $AE,$AC,$AA,$A8,$A8,$A6,$A6,$A6   ; the Plenty, in clear Mediterranean water
 Hold    .byte $BA,$B8,$B6,$B6,$B4,$B4,$B4,$B4
         .byte $C8,$C6,$C6,$C4,$C4,$C4,$C4,$C4
+        .byte $DA,$D8,$D6,$D6,$D4,$D4,$D4,$D4   ; the Plenty's, green with weed
 CutCol  .byte $AE,$AA,$9A,$98,$BC,$B8,$B6,$B4   ; the main deck in its blue, the hold in its green
 Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42
 

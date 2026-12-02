@@ -15,7 +15,7 @@
 
         processor 6502
 
-SLICES          = 32            ; 64K. Each slice is 2K; the last is the kit's fixed slice
+SLICES          = 64            ; 128K. Each slice is 2K; the last is the kit's fixed slice
 SL_MENU         = 0             ; room 0: the Kittiwake's controls and rules
 SL_SQUARES      = 1             ; the kit's multiply tables. Nothing multiplies; the kit needs the slice
 SL_DATA         = 2             ; the kit's help pages. None; the kit needs the labels
@@ -31,7 +31,10 @@ SL_MAP2         = 15            ; the Kittiwake's hold's map before anything is 
 SL_WICK         = 16            ; the Wick's controls and rules
 SL_WMAP         = 17            ; the Wick's maps, its main deck's
 SL_WMAP2        = 18            ; and its hold's
-SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each
+SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each: 19 to 21
+SL_PLENTY       = 32            ; the Plenty's controls and rules. A wreck's rules are 16 slices apart
+SL_PMAP         = 33            ; the Plenty's maps, its main deck's
+SL_PMAP2        = 34            ; and its hold's
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
@@ -172,11 +175,27 @@ HelpHi  .byte 0
         org SL_CHART * $800
         rorg $F000
         incbin "chart_kittiwake.bin"
-        incbin "chart_wick.bin" ; the next slice
+        incbin "chart_wick.bin" ; the next slices
+        incbin "chart_plenty.bin"
 
-; The empty slices, up to the fixed one.
+; The empty slices, up to the Plenty's.
         org (SL_CHART + WRECKS) * $800
         rorg $F000
-        ds (SLICES - SL_CHART - WRECKS - 1) * $800, $FF
+        ds (SL_PLENTY - SL_CHART - WRECKS) * $800, $FF
+
+        org SL_PLENTY * $800
+        rorg $F000
+        include "dive_plenty.inc"
+        ECHO "slice 32, the Plenty's rules:", [$F800 - *]d, "bytes free"
+
+        org SL_PMAP * $800
+        rorg $F000
+        incbin "map_plenty_0.bin"
+        incbin "map_plenty_1.bin" ; the next slice
+
+; The empty slices, up to the fixed one.
+        org (SL_PMAP2 + 1) * $800
+        rorg $F000
+        ds (SLICES - SL_PMAP2 - 2) * $800, $FF
 
         include "kit_fixed.inc"

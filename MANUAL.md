@@ -2,13 +2,13 @@
 ### Instructions · RetroVerse Studios · For the Atari 2600
 
 *Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for the
-play test cartridge, which holds the first two wrecks on the chart.*
+play test cartridge, which holds the first three wrecks on the chart.*
 
 ---
 
 <!-- DRAFT, 2026-12-01. The story, the chart and the wrecks' notes are a
-first draft for the author to rewrite, as Deep Six's were. The Kittiwake and
-the Wick are in the cartridge. The other four wrecks are story so far: their
+first draft for the author to rewrite, as Deep Six's were. The Kittiwake, the
+Wick and the Plenty are in the cartridge. The other three wrecks are story so far: their
 creatures and rules come from docs/setting-ideas.md and nothing about them
 is decided. The rules sections describe the cartridge as built and tested. -->
 
@@ -43,7 +43,7 @@ Start where she started. The first mark is the easy one.
 ## The chart
 
 Calder's six wrecks, in the order she marked them. This cartridge holds the
-first two. The others are on the chart, and they are not in the cartridge
+first three. The others are on the chart, and they are not in the cartridge
 yet.
 
 ### 1. Kittiwake
@@ -76,9 +76,10 @@ something in her hold hunts by it.
 *Mediterranean, off Sicily · grain ship · sank 1949 · 40 metres*
 
 Her cargo swelled in the sea and split her open. Weed grows through every
-hatch, and it grows while you are aboard.
+hatch, and it moves with the current.
 
-> *The way you came in may not be there when you turn back.*
+> *The way you came in may not be there when you turn back. There is a
+> knife on the main deck. The bell is in the hold, past the eel.*
 
 ### 4. Evensong
 
@@ -121,7 +122,7 @@ the left joystick.
 below.*
 
 Under the picture are the wreck and the level. Push the stick up or down to
-choose the wreck, the Kittiwake or the Wick. Push it left or right to choose
+choose the wreck: the Kittiwake, the Wick or the Plenty. Push it left or right to choose
 the level, or press SELECT to step through all three. Then tap the button:
 the diver goes over the side as you let it go.
 
@@ -205,7 +206,8 @@ The green bar is your air. A full tank is 255.
 
 The deeper the wreck, the faster time takes your air, because each breath
 at depth takes more from the tank. The Kittiwake lies at 30 metres. At the
-Wick's 60 metres the tank lasts four sevenths as long. Your map shows the
+Plenty's 40 metres the tank lasts four fifths as long, and at the Wick's 60
+metres four sevenths as long. Your map shows the
 depth under the deck's name.
 
 When there is nothing else to say, the words tell you how your air is:
@@ -277,6 +279,51 @@ eel.
 
 In Stella, F3 is Colour and F4 is B&W. On the web page, use the Lamp
 button or the L key.
+
+---
+
+## The Plenty
+
+<img src="manual/pictures/plenty-title.png" width="448" alt="The title with PLENTY between the arrows">
+
+The Plenty is the weed wreck. Weed grows in her doorways and narrow places,
+on sixteen squares across her two decks. Each dive starts with weed grown on
+some of them, chosen at random, so no two dives are the same: about a
+quarter of them on Easy, a third on Normal and half on Hard.
+
+<img src="manual/pictures/plenty-weed.png" width="448" alt="A corridor ending in a clump of weed in front of a wall, and WEED BLOCKS THE WAY">
+
+Grown weed fills its square and blocks the way, as the hull does. You
+cannot see past it. The words say **Weed ahead** when you see it further
+off, and **Weed blocks the way** when it is right in front of you or you
+swim into it. Swimming into it is not a turn. Seen from the side, a doorway
+full of weed still looks like a doorway, so turn and look. Your map shows
+only the hull, never the weed.
+
+Someone left a **knife** on the main deck, in place of the harpoon. Swim
+onto it to take it. With the knife, a tap of the button facing weed cuts it
+away, as a turn. Cutting is hard work and costs air: 3 on Easy, 4 on
+Normal, 6 on Hard. Facing anything else, a tap waits a turn as always. The
+knife never wears out. The way to it is always clear of weed.
+
+<img src="manual/pictures/plenty-knife.png" width="448" alt="A corridor with a knife lying on the deck, and METAL ON THE DECK">
+
+The **left difficulty switch** is the current.
+
+- At **B** the water is still. The weed stays as it grew when you went
+  aboard, except where you cut it. Read it once and plan.
+- At **A** the current runs. Every few turns a square of weed may grow or
+  wither, more often on harder levels. A blocked way can open again if you
+  wait, and an open one can close behind you. Weed never grows onto the
+  square you are on.
+
+The Plenty has one eel, on the only way to the bell, and no shark or
+jellyfish: nothing could hunt through that weed. Its salvage is the ship's
+bell, down in the hold.
+
+<img src="manual/pictures/plenty-bell.png" width="448" alt="A corridor with a ship's bell standing on the deck, and SOMETHING GLINTS">
+
+In Stella, F5 sets the left difficulty switch to A and F6 to B.
 
 ---
 
@@ -383,9 +430,14 @@ switched off.
 | How far the shark sees, in squares | 3 | 6 | 6 |
 | Air that time takes, at 30 metres | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
 | Air that time takes, at 60 metres | 1 every 1.4 seconds | 1 every 1.4 seconds | 1 every 0.95 seconds |
+| Air that time takes, at 40 metres | 1 every 2 seconds | 1 every 2 seconds | 1 every 1.3 seconds |
 | Air the Wick's spare tank gives | 128 | 112 | 96 |
+| The Plenty's weed as a dive starts, of 16 squares | about 4 | about 5 | about 8 |
+| Turns between the current's moves, in the Plenty | 6 | 4 | 3 |
+| Air a cut with the knife takes | 3 | 4 | 6 |
 
-The difficulty switches do nothing.
+The left difficulty switch is the Plenty's current. The right one does
+nothing.
 
 ---
 
@@ -403,7 +455,11 @@ The difficulty switches do nothing.
   yours. Count your steps in the dark, and light it again to look.
 - In the Wick, leave the spare tank for the way home. It cannot fill you
   past a full tank, so taking it early wastes it.
-- Before you take the chest, check your map for the shortest way back to
+- In the Plenty, take the knife before anything else. Without it, weed in
+  the way means a long way round, or a long wait.
+- In the Plenty's current, a cut costs more than a wait, but a wait may
+  not open the way. Count the air before you choose.
+- Before you take the salvage, check your map for the shortest way back to
   the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you
   what is near.

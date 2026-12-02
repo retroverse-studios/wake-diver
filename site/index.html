@@ -91,6 +91,7 @@
         <tr><td><kbd>Space</kbd> on the title</td><td>Tap to go down, again to skip. Hold for Calder's chart</td></tr>
         <tr><td><kbd>↑</kbd> <kbd>↓</kbd> on the title</td><td>Choose the wreck</td></tr>
         <tr><td><kbd>L</kbd></td><td>Your lamp, in the Wick: the Colour/B&amp;W switch</td></tr>
+        <tr><td><kbd>C</kbd></td><td>The current, in the Plenty: the left difficulty switch</td></tr>
         <tr><td><kbd>M</kbd></td><td>Sound off, and on again</td></tr>
       </table>
       <h3>Console</h3>
@@ -98,6 +99,7 @@
         <button class="btn" id="select" type="button" disabled>SELECT</button>
         <button class="btn" id="reset" type="button" disabled>RESET</button>
         <button class="btn" id="lamp" type="button" disabled aria-pressed="true">Lamp on</button>
+        <button class="btn" id="current" type="button" disabled aria-pressed="false">Still water</button>
         <button class="btn sound" id="sound" type="button">Sound on</button>
       </div>
       <p class="keys">SELECT steps through the levels on the title. RESET goes back to it. A gamepad works too, and on a phone the left of the screen is the stick and the right is the button.</p>
@@ -138,13 +140,13 @@
         <div class="buttons"><a class="btn primary" href="#play">Dive now</a></div>
       </div>
     </li>
-    <li id="w-plenty">
-      <figure><img src="art/wreck-plenty.jpg" width="900" height="658" alt="A painting: a diver at a lit doorway in a wreck overgrown with sea grass"><span class="tag">Charted</span></figure>
+    <li class="live" id="w-plenty">
+      <figure><img src="art/wreck-plenty.jpg" width="900" height="658" alt="A painting: a diver at a lit doorway in a wreck overgrown with sea grass"><span class="tag">In the cartridge</span></figure>
       <div class="body">
         <span class="no">Wreck 3</span>
         <h3>Plenty</h3>
         <span class="where">Mediterranean · grain ship · 1949 · 40 m</span>
-        <p>Her cargo swelled in the sea and split her open. Weed grows through every hatch, and it keeps growing while you are aboard.</p>
+        <p>Her cargo swelled in the sea and split her open. Weed grows through every hatch, and it moves with the current. Each dive the weed grows somewhere new, and with the current running it grows and withers as you go. There is a knife aboard to cut it, an eel on the way to the bell, and nothing else: no shark could hunt through that weed.</p>
         <p class="note">The way you came in may not be there when you turn back.</p>
       </div>
     </li>
@@ -215,14 +217,18 @@
         <tr><th>How far the shark sees</th><td>3 squares</td><td>6 squares</td><td>6 squares</td></tr>
         <tr><th>Air that time takes, at 30 m</th><td>1 every 2.5 s</td><td>1 every 2.5 s</td><td>1 every 1.7 s</td></tr>
         <tr><th>Air that time takes, at 60 m</th><td>1 every 1.4 s</td><td>1 every 1.4 s</td><td>1 every 0.95 s</td></tr>
+        <tr><th>Air that time takes, at 40 m</th><td>1 every 2 s</td><td>1 every 2 s</td><td>1 every 1.3 s</td></tr>
         <tr><th>Air the Wick's spare tank gives</th><td>128</td><td>112</td><td>96</td></tr>
+        <tr><th>The Plenty's weed as a dive starts</th><td>about 4 of 16</td><td>about 5 of 16</td><td>about 8 of 16</td></tr>
+        <tr><th>Turns between the current's moves</th><td>6</td><td>4</td><td>3</td></tr>
+        <tr><th>Air a cut with the knife takes</th><td>3</td><td>4</td><td>6</td></tr>
       </tbody>
     </table>
   </div>
   <ul class="facts">
     <li><b>One tank</b>255 air. A step costs 1, or 2 with the chest. Time takes the rest.</li>
     <li><b>Play it by ear</b>Your breathing quickens when air runs low. The jellyfish pulses, and the shark beats lower and quicker.</li>
-    <li><b>64K, no extra chip</b>A 3E cartridge with RAM. The console's own 6507 does every sum and draws every dot.</li>
+    <li><b>128K, no extra chip</b>A 3E cartridge with RAM. The console's own 6507 does every sum and draws every dot.</li>
     <li><b>Tested every build</b>A cycle-exact 6507 plays the dive beside a model of the rules and checks every picture dot for dot.</li>
   </ul>
 </section>
@@ -230,9 +236,9 @@
 <section id="download">
   <p class="over">Take it home</p>
   <h2>Download</h2>
-  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is a play test build: two wrecks, finished and playable, not yet released.</p>
+  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is a play test build: three wrecks, finished and playable, not yet released.</p>
   <div class="buttons">
-    <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 64 KB · 3E</small></a>
+    <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 128 KB · 3E</small></a>
     <a class="btn" href="manual.html">Manual</a>
     <a class="btn" href="https://github.com/retroverse-studios/wake-diver">Source <small>MIT</small></a>
   </div>
@@ -249,8 +255,8 @@
     <li class="done"><b>Done</b>The second wreck, the Wick: dark, with a lamp on the console's Colour/B&amp;W switch and a hunter that sees by it. Chosen on the title.</li>
     <li class="done"><b>Done</b>Depth: the deeper the wreck, the faster your air goes. The Wick trades its harpoon for a spare tank, and becomes a wreck for stealth.</li>
     <li class="done"><b>Done</b>Calder's chart on the title: hold the button to see where the wrecks lie, the chosen one blinking.</li>
-    <li class="next"><b>Next</b>The third wreck, the Plenty, where the weed grows while you are aboard.</li>
-    <li><b>Later</b>The other wrecks, each with its own rule: the lamp, the weed, the song, the sleepers.</li>
+    <li class="done"><b>Done</b>The third wreck, the Plenty: weed that grows somewhere new each dive, a current on the left difficulty switch that moves it as you go, and a knife to cut it.</li>
+    <li class="next"><b>Next</b>The Evensong, where the ship's song hides the shark, and the Dulcie May, where the sea lions must not hear you. Each brings back a little of the wrecks before.</li>
     <li><b>Later</b>The last mark, and what happened to Ruth Calder.</li>
   </ol>
 </section>
@@ -298,7 +304,7 @@
   var wrecks = [
     { id: 'kittiwake', name: 'KITTIWAKE', lon: 152, lat: -18, live: true },
     { id: 'wick', name: 'WICK', lon: -50, lat: 46, live: true },
-    { id: 'plenty', name: 'PLENTY', lon: 15, lat: 36.5 },
+    { id: 'plenty', name: 'PLENTY', lon: 15, lat: 36.5, live: true },
     { id: 'evensong', name: 'EVENSONG', lon: 62, lat: -24 },
     { id: 'dulcie', name: 'DULCIE MAY', lon: -91, lat: -1 },
     { id: 'noname', name: '?', lon: 128, lat: -57 }
@@ -368,6 +374,7 @@
   var select = document.getElementById('select');
   var sound = document.getElementById('sound');
   var lamp = document.getElementById('lamp');
+  var current = document.getElementById('current');
   if (!window.WakeDiverPlayer) {            // the player's script did not arrive
     power.disabled = true;
     status.textContent = 'The player did not load. Reload the page to try again.';
@@ -385,7 +392,7 @@
     status.textContent = 'Loading...';
     player.start().then(function () {
       cover.hidden = true;
-      [reset, select, lamp].forEach(function (b) { b.disabled = false; });
+      [reset, select, lamp, current].forEach(function (b) { b.disabled = false; });
       screen.focus();
     }).catch(function (e) {
       power.disabled = false;
@@ -448,6 +455,22 @@
   });
   screen.addEventListener('keydown', function (e) {
     if ((e.key === 'l' || e.key === 'L') && !e.repeat && !lamp.disabled) setLamp(!lampOn);
+  });
+
+  // The current: the left difficulty switch, which the Plenty reads. A runs it.
+  var currentOn = false;
+  function setCurrent(on) {
+    currentOn = on;
+    player.current(on);
+    current.textContent = on ? 'Current' : 'Still water';
+    current.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  current.addEventListener('click', function () {
+    setCurrent(!currentOn);
+    screen.focus();
+  });
+  screen.addEventListener('keydown', function (e) {
+    if ((e.key === 'c' || e.key === 'C') && !e.repeat && !current.disabled) setCurrent(!currentOn);
   });
 
   // Keep the arrow keys and Space for the game while the screen has focus.

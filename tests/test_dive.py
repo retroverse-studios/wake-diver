@@ -8,6 +8,7 @@ asked for.
 
     python3 tests/test_dive.py              the Kittiwake
     WRECK=1 python3 tests/test_dive.py      the Wick, chosen on the title
+    WRECK=2 python3 tests/test_dive.py      the Plenty
 
 Each wreck has its own copy of the rules, so each is tested on its own.
 """
@@ -28,7 +29,7 @@ import views as V  # noqa: E402
 NAMES = [n for n, _ in V.MESSAGES]
 WRECK = V.WRECK                 # tools/views.py takes it from the environment
 RULES = 16 * WRECK              # the slice of the wreck's rules
-NEWVIEW = "NewView" + ("" if WRECK == 0 else "_W")
+NEWVIEW = "NewView" + ("", "_W", "_P")[WRECK]
 SHARK_SAID = ("M_JAWS", "M_LURE") if V.DARK else ("M_SHARK", "M_FIN")
 GRID, SEA = V.cells(), V.sea()
 START, CHEST, EEL, HARPOON = (V.find(c) for c in "S$EH")
@@ -41,6 +42,13 @@ REST = 3
 EASY, NORMAL, HARD = 0, 1, 2
 LEVELS = ("easy", "normal", "hard")
 HURT, SPEARS, SIGHT = (24, 40, 60), (3, 3, 2), (3, 6, 6)     # by level
+GROW, CHANCE, SWAY, CUT = (64, 85, 128), (4, 5, 8), (6, 4, 3), (3, 4, 6)    # the weed's, by level
+SPOTS = V.weed_spots() if V.WEED else [0] * 16       # the square weed grows on, by its spot
+
+
+def lfsr(r):
+    """The cartridge's random numbers: the next after r."""
+    return r >> 1 ^ (0xB8 if r & 1 else 0)
 AIR_TIME = V.air_time()         # frames for each 1 of air that time takes, by level: less, deeper
 AIR_LOW = 64
 LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's bottom line
@@ -49,16 +57,27 @@ LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's botto
 class Dive:
     """The rules, as src/dive.inc has them."""
 
-    def __init__(self, skill=NORMAL, lamp=True):
-        self.skill, self.lamp = skill, lamp
+    def __init__(self, skill=NORMAL, lamp=True, current=False, rnd=None):
+        """rnd: the cartridge's random number as the dive starts, which sows
+        the weed. current: the left difficulty switch at A."""
+        self.skill, self.lamp, self.current = skill, lamp, current
         self.pos, self.facing = START, V.START_DIR
-        self.jpos, self.jdir, self.jwait = V.find("J"), V.STEP[V.JELLY_DIR], 0
-        self.spos, self.sdir, self.srest = LAIRS[0], V.LAIR_DIRS[0], 0
+        self.jpos, self.jdir, self.jwait = V.find("J"), V.STEP[V.JELLY_DIR] if V.HAS_JELLY else 0, 0
+        self.spos, self.sdir, self.srest = (LAIRS[0], V.LAIR_DIRS[0], 0) if V.HAS_SHARK else (0, 0, 0)
         self.eel, self.spears = 0, LYING
         self.state, self.got, self.air, self.event = 0, 0, AIR_FULL, None
+        self.weed = 0                   # a bit a spot, 1 grown
         self.counts = Counter()
         self.swum = set()
-        self.look()
+        self.look()                     # the first view is drawn before the weed grows
+        if V.WEED and rnd is not None:
+            for k in range(16):
+                rnd = lfsr(rnd)
+                self.weed |= (rnd < GROW[skill]) << (15 - k)
+
+    def grown(self):
+        """The squares weed has grown on."""
+        return {q for i, q in enumerate(SPOTS) if q and self.weed >> i & 1}
 
     def clone(self):
         """A copy for the solver, which keeps no map and no tallies."""
@@ -69,7 +88,7 @@ class Dive:
 
     def key(self):
         return (self.pos, self.facing, self.jpos, self.jdir, self.jwait, self.spos, self.sdir, self.srest,
-                self.eel if EEL else 0, self.spears, self.got, self.state, self.lamp)
+                self.eel if EEL else 0, self.spears, self.got, self.state, self.lamp, self.weed)
 
     @property
     def hurts(self):
@@ -159,9 +178,30 @@ class Dive:
             self.eel = 0
             self.hurt("the eel came out")
 
-    def creatures(self):
-        self.jelly_turn()
-        self.shark_turn()
+    def sway(self, rnd):
+        """The current: every few turns one spot, chosen at random, may grow or
+        wither, never onto you. rnd: the cartridge's random number this turn."""
+        if not self.current:
+            return
+        self.jwait += 1
+        if self.jwait < SWAY[self.skill]:
+            return
+        self.jwait = 0
+        r = lfsr(rnd)
+        i = r & 15
+        if not SPOTS[i] or SPOTS[i] == self.pos:
+            return
+        if (r >> 4 < CHANCE[self.skill]) != bool(self.weed >> i & 1):
+            self.weed ^= 1 << i
+            self.counts["the weed grew" if self.weed >> i & 1 else "the weed withered"] += 1
+
+    def creatures(self, rnd=None):
+        if V.HAS_JELLY:
+            self.jelly_turn()
+        if V.HAS_SHARK:
+            self.shark_turn()
+        if V.WEED:
+            self.sway(rnd)
         self.eel_turn()
 
     def aim(self):
@@ -178,9 +218,17 @@ class Dive:
                 return "eel"
         return None
 
-    def act(self, k):
-        """A push of the stick, U D L R, or W: a tap of fire."""
-        if k == "W":
+    def act(self, k, rnd=None):
+        """A push of the stick, U D L R, or W: a tap of fire. rnd: the
+        cartridge's random number as it is taken, for the current."""
+        ahead = self.pos + V.STEP[self.facing]
+        if k == "W" and V.KNIFE and self.spears == 0 and ahead in self.grown():
+            self.weed ^= 1 << V.spot_of(ahead)
+            self.counts["cut weed"] += 1
+            self.event = "M_CUT"
+            self.spend(CUT[self.skill])
+            self.creatures(rnd)
+        elif k == "W":
             target = self.aim() if self.spears in (1, 2, 3) else None
             if target:
                 if target == "shark":
@@ -194,7 +242,7 @@ class Dive:
                 self.event = "M_WAIT"
                 self.counts["waits"] += 1
             self.spend(1)
-            self.creatures()
+            self.creatures(rnd)
         elif k in "LR":
             self.facing = (self.facing + (1 if k == "R" else 3)) % 4
             self.event = None
@@ -203,20 +251,23 @@ class Dive:
             if GRID[t]:
                 self.event = "M_BUMP"
                 self.counts["bumps"] += 1
-            elif t == self.jpos:
+            elif t in self.grown():
+                self.event = "M_TANGLE"
+                self.counts["tangled in weed"] += 1
+            elif V.HAS_JELLY and t == self.jpos:
                 self.jelly_stings("jelly in the way")
-            elif t == self.spos and self.srest != DEAD:
+            elif V.HAS_SHARK and t == self.spos and self.srest != DEAD:
                 self.shark_bites("swam at the shark")
             elif t == EEL and self.eel == 2:
                 self.eel = 0
                 self.hurt("swam at the eel")
             else:
-                self.move(t)
+                self.move(t, rnd)
 
-    def move(self, t):
+    def move(self, t, rnd=None):
         self.pos, self.event = t, None
         self.spend(1 + self.got)
-        self.creatures()
+        self.creatures(rnd)
         if self.pos in (LADDER_D, LADDER_U):
             self.pos ^= 128
             down = bool(self.pos & 128)
@@ -228,6 +279,9 @@ class Dive:
                 self.spears, self.event = 0, "M_TANK"
                 self.air = min(AIR_FULL, self.air + V.TANK_AIR[self.skill])
                 self.counts["took the tank"] += 1
+            elif V.KNIFE:
+                self.spears, self.event = 0, "M_KNIFE"
+                self.counts["took the knife"] += 1
             else:
                 self.spears, self.event = SPEARS[self.skill], "M_HARPOON"
                 self.counts["took the harpoon"] += 1
@@ -237,20 +291,21 @@ class Dive:
         elif self.pos == START and not self.state:
             self.state = 2
 
-    def push(self, k):
-        self.act(k)
+    def push(self, k, rnd=None):
+        self.act(k, rnd)
         self.look()
 
     def where(self):
         """The squares of what can be seen, in views.look()'s order."""
-        return [self.jpos, None if self.srest == DEAD else self.spos, None if self.eel == EEL_DEAD else EEL,
+        return [self.jpos if V.HAS_JELLY else None, None if self.srest == DEAD or not V.HAS_SHARK else self.spos,
+                None if self.eel == EEL_DEAD else EEL,
                 None if self.got else CHEST, HARPOON if self.spears == LYING else None, START,
                 LADDER_U if self.pos & 128 else LADDER_D]
 
     def look(self):
         self.swum.add(self.pos)
         eel = 0 if self.eel == EEL_DEAD else self.eel
-        *view, seen = V.look(self.pos, self.facing, self.where(), eel, self.lamp)
+        *view, seen = V.look(self.pos, self.facing, self.where(), eel, self.lamp, self.grown())
         self.seen = view
         jelly, shark, hole, chest, harpoon, hatch, ladder = seen
         self.red = 0
@@ -259,14 +314,15 @@ class Dive:
         elif self.state == 2:
             self.msg = "M_WIN"
         else:
-            self.red = int(jelly == 1 or shark == 1 or (hole == 1 and eel == 2))
+            self.red = int((V.HAS_JELLY and jelly == 1) or shark == 1 or (hole == 1 and eel == 2))
             event = self.event
             if event == "M_WAIT" and (jelly or shark or hole):
                 event = None            # what is ahead says more
             self.msg = event or (
                 SHARK_SAID[0 if shark == 1 else 1] if shark else
                 ("M_HOLE", "M_EYES", "M_EEL")[eel] if hole else
-                ("M_JELLY" if jelly == 1 else "M_MOVES") if jelly else
+                (("M_TANGLE" if jelly == 1 else "M_WEED") if V.WEED else
+                 ("M_JELLY" if jelly == 1 else "M_MOVES")) if jelly else
                 "M_GLINT" if chest else "M_METAL" if harpoon else
                 "M_HATCH" if self.got and hatch else
                 ("M_UP" if self.pos & 128 else "M_DOWN") if ladder else
@@ -308,13 +364,13 @@ for _p in (p for p, hull in enumerate(GRID) if not hull):
         FROM.setdefault(_q, set()).add(_p)
 
 
-def distances(goal):
-    """Swims from everywhere to goal, the ladder too."""
+def distances(goal, banned=()):
+    """Swims from everywhere to goal, the ladder too, keeping out of banned."""
     far, todo = {goal: 0}, deque([goal])
     while todo:
         q = todo.popleft()
         for p in FROM.get(q, ()):
-            if p not in far:
+            if p not in far and p not in banned:
                 far[p] = far[q] + 1
                 todo.append(p)
     return far
@@ -354,9 +410,11 @@ def homeward(m):
     return TO_START[m.pos] if m.got else TO_CHEST[m.pos] + TO_START[CHEST]
 
 
-def solve(banned=(), skill=NORMAL):
-    """The fewest pushes that win unhurt. -> the pushes, the dive."""
-    return search(Dive(skill), lambda m: m.state == 2, homeward, banned)
+def solve(start, banned=()):
+    """The fewest pushes that win unhurt, from the dive start. Still water: in
+    a current the weed moves by numbers the solver cannot know.
+    -> the pushes, the dive."""
+    return search(start, lambda m: m.state == 2, homeward, banned)
 
 
 def drifting(lab):
@@ -379,8 +437,8 @@ def drifting(lab):
 
 PIECES = ["DropUnit", "Show", "BaseUnit", "CellUnit", "ViewUnit", "ObjUnit", "BarUnit", "WordUnit", "Flip",
           "CutUnit", "CBarUnit", "CWordUnit", "CShow", "ChartUnit"]
-TIMED = {name: 8 for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "Lower", "LineUnit"]}
-TIMED["Drift"] = 9              # name: its slice
+TIMED = {name: 8 for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "LineUnit"]}
+TIMED["Drift"] = TIMED["Lower"] = 9             # name: its slice
 TIMED[NEWVIEW] = RULES
 if WRECK:
     TIMED["SwitchWreck"] = 0    # the title chose this wreck, from the first's rules
@@ -406,6 +464,7 @@ class Rig:
         self.dives = []
         self.skill = NORMAL
         self.bw = False             # the Colour/B&W switch: in B&W a dark wreck's lamp is out
+        self.current = False        # the left difficulty switch at A: the Plenty's current runs
         self.hidden = 0             # frames the bottom line has been black
         self.slow = []              # turns that took long to draw, and where
         self.places = []            # (down, place) of the diver on the ladder, each frame of a climb
@@ -432,7 +491,7 @@ class Rig:
 
     def frame(self, stick="", fire=False, reset=False, select=False):
         lab = self.lab
-        lines = lab.run.frame(stick=stick, fire=fire, reset=reset, select=select, bw=self.bw)
+        lines = lab.run.frame(stick=stick, fire=fire, reset=reset, select=select, bw=self.bw, left_a=self.current)
         if lines != 262:
             lab.bad_frames.append((lab.n, lines))
         lab.n += 1
@@ -469,8 +528,9 @@ class Rig:
 
     def state(self):
         m = self.model
+        spos, sdir = (m.weed & 255, m.weed >> 8) if V.WEED else (m.spos, m.sdir)   # the weed in the shark's place
         return {"pos": m.pos, "facing": m.facing, "jpos": m.jpos, "jdir": m.jdir & 255, "jwait": m.jwait,
-                "spos": m.spos, "sdir": m.sdir, "srest": m.srest, "eel": m.eel, "spears": m.spears,
+                "spos": spos, "sdir": sdir, "srest": m.srest, "eel": m.eel, "spears": m.spears,
                 "state": m.state, "got": m.got, "air": m.air, "desc": 0, "msg": NAMES.index(m.msg) | m.red << 7,
                 "skill": m.skill, "lamp": 8 if m.lamp else 0, "wreck": RULES}
 
@@ -490,9 +550,10 @@ class Rig:
         else:
             held = {"stick": key}
         playing = not self.model.state
+        rnd = self.z("rnd")             # as the turn is taken
         self.frame(**held)
         if playing:
-            self.model.push(key)
+            self.model.push(key, rnd)
         frames = 1
         while self.z("unit") != 0xFF:
             self.frame(**(held if frames < 3 else {}))
@@ -588,9 +649,14 @@ class Rig:
             n += 1
             if n > 700:
                 raise SystemExit("the descent never ended")
-        self.model, self.tick = Dive(self.skill, not self.bw), self.z("airtick")
-        self.frame()
+        self.dive()
         return n
+
+    def dive(self):
+        """The descent is over: the model starts, and the weed grows, this frame."""
+        self.model = Dive(self.skill, not self.bw, self.current, self.z("rnd"))
+        self.tick = self.z("airtick")
+        self.frame()
 
     def restart(self, **how):
         """A new dive: past the title, the descent skipped."""
@@ -637,8 +703,7 @@ class Rig:
                     self.wrong.append((what, "something happened on the way down", self.z("air"), self.z("pos"), []))
             if n > 700:
                 raise SystemExit("the descent never ended")
-        self.model, self.tick = Dive(self.skill, not self.bw), self.z("airtick")
-        self.frame()
+        self.dive()
         return n, steps
 
     def chart(self, what, linger=0, stick=""):
@@ -666,15 +731,22 @@ class Rig:
 
 
 def route(model, goal=None):
-    """The next push towards a square: unless told, the salvage, or home with it."""
+    """The next push towards a square: unless told, the salvage, or home with
+    it. Round the weed if there is a way, or else through it: fire cuts it with
+    the knife, or waits for the current."""
     if goal is None:
         goal = START if model.got else CHEST
-    far = distances(goal)
     if model.pos == goal:
         return "W"
+    weed = model.grown()
+    far = distances(goal, weed)
+    if model.pos not in far:
+        far = distances(goal)
     t = min((model.pos + s for s in V.STEP if not GRID[model.pos + s] and V.lands(model.pos + s) in far),
             key=lambda q: far[V.lands(q)])
     d = V.STEP.index(t - model.pos)
+    if t in weed and d == model.facing:
+        return "W"
     turn = (d - model.facing) % 4
     return "U" if turn == 0 else "D" if turn == 2 else "R" if turn == 1 else "L"
 
@@ -684,7 +756,7 @@ def drive(rig, way, what, charts=0):
     for n, k in enumerate(way):
         rig.redraws.append(rig.push(k))
         rig.check(f"{what} push {n} {k}")
-        if charts and n % charts == charts - 1:
+        if charts and n % charts == charts - 1 and not rig.model.state:     # fire after the end starts again
             rig.chart(f"after {what} push {n}", linger=n % 37)
 
 
@@ -721,7 +793,10 @@ def armed(rig, results):
     go home. Or in a wreck with a spare tank, fetch it and go home."""
     if V.TANK:
         return tanked(rig, results)
-    legs, m = [], Dive(rig.skill)
+    if V.KNIFE:
+        return knifed(rig, results)
+    rig.restart()
+    legs, m = [], rig.model
     for name, want, left in (
             ("the harpoon", lambda s: s.spears == SPEARS[s.skill], lambda s: distances(HARPOON)[s.pos]),
             ("the shark speared", lambda s: s.srest == DEAD, lambda s: 0),
@@ -732,7 +807,6 @@ def armed(rig, results):
             results.append((False, f"{LEVELS[rig.skill]}: no unhurt way to {name}"))
             return
         legs.append(path)
-    rig.restart()
     for n, path in enumerate(legs):
         drive(rig, path, f"{LEVELS[rig.skill]}, armed leg {n}", charts=9)
     c = rig.model.counts
@@ -745,7 +819,8 @@ def armed(rig, results):
 
 
 def tanked(rig, results):
-    legs, m = [], Dive(rig.skill)
+    rig.restart()
+    legs, m = [], rig.model
     for name, want, left in (                   # the salvage first: the tank never fills past full
             ("the salvage", lambda s: s.got, lambda s: 0),
             ("the tank", lambda s: s.spears == 0, lambda s: distances(HARPOON)[s.pos]),
@@ -755,7 +830,6 @@ def tanked(rig, results):
             results.append((False, f"{LEVELS[rig.skill]}: no unhurt way to {name}"))
             return
         legs.append(path)
-    rig.restart()
     before = None
     for n, path in enumerate(legs):
         drive(rig, path, f"{LEVELS[rig.skill]}, tank leg {n}", charts=9)
@@ -764,6 +838,29 @@ def tanked(rig, results):
     results.append((rig.z("state") == 2 and rig.z("spears") == 0 and c["took the tank"] == 1,
                     f"{LEVELS[rig.skill]}: it takes the salvage, then the spare tank ({V.TANK_AIR[rig.skill]} air), and gets home, "
                     f"in {sum(map(len, legs))} pushes, with {rig.z('air')} air left"))
+
+
+def knifed(rig, results):
+    """Fetch the knife, then the salvage and home, cutting what weed is in the
+    way. Still water: the weed is as it grew."""
+    rig.restart()
+    legs, m = [], rig.model
+    grown = len(m.grown())
+    for name, want, left in (
+            ("the knife", lambda s: s.spears == 0, lambda s: distances(HARPOON)[s.pos]),
+            ("home", lambda s: s.state == 2, homeward)):
+        path, m = search(m, want, left)
+        if path is None:
+            results.append((False, f"{LEVELS[rig.skill]}: no unhurt way to {name}"))
+            return
+        legs.append(path)
+    for n, path in enumerate(legs):
+        drive(rig, path, f"{LEVELS[rig.skill]}, knife leg {n}", charts=9)
+    c = rig.model.counts
+    results.append((rig.z("state") == 2 and rig.z("spears") == 0 and c["took the knife"] == 1,
+                    f"{LEVELS[rig.skill]}: with {grown} of the 16 squares of weed grown, it takes the knife and "
+                    f"gets home in {sum(map(len, legs))} pushes, cutting {c['cut weed']} ({CUT[rig.skill]} air "
+                    f"each), with {rig.z('air')} air left"))
 
 
 def longest_look():
@@ -779,9 +876,14 @@ def longest_look():
             while len(ahead) < 4 and not GRID[p + V.STEP[facing]]:
                 p += V.STEP[facing]
                 ahead.append(p)
-            for jpos, spos, got, eel, lamp in itertools.product(ahead, ahead, (0, 1), (0, 2, EEL_DEAD),
-                                                                 (8, 0) if V.DARK else (8,)):
+            if V.WEED:                  # the weed in the shark's place: none, or all of it
+                pairs = [(0, w) for w in (0, 0xFF)]
+            else:
+                pairs = [(j, s) for j in ahead for s in ahead]
+            for (jpos, spos), got, eel, lamp in itertools.product(pairs, (0, 1), (0, 2, EEL_DEAD),
+                                                                   (8, 0) if V.DARK else (8,)):
                 for name, value in (("pos", pos), ("facing", facing), ("jpos", jpos), ("spos", spos),
+                                    ("sdir", spos if V.WEED else 0),
                                     ("srest", 0), ("got", got), ("eel", eel), ("spears", LYING), ("state", 0),
                                     ("desc", 0), ("event", 0xFF), ("curslice", RULES), ("wreck", RULES),
                                     ("lamp", lamp)):
@@ -851,7 +953,7 @@ def main():
         rig.frame()
         shown.append(rig.z("wreck") // 16)
         rig.title_check(f"the title after {k}", shown[-1])
-    results.append((shown == [1 - WRECK, WRECK] and len(rig.wrong) == before,
+    results.append((shown == [(WRECK + 1) % len(V.WRECKS), WRECK] and len(rig.wrong) == before,
                     f"up and down at the title choose the wreck, and the title names it: {shown}"))
 
     # the stick and SELECT set the level, and only that
@@ -943,7 +1045,7 @@ def main():
 
     # the solver's way, with the map looked at on the road
     rig.restart()
-    way, end = solve()
+    way, end = solve(rig.model)
     results.append((way is not None, f"a solver wins unhurt in {len(way or '')} pushes, "
                     f"{(way or '').count('W')} of them waits, with {end.air if end else 0} air to spare"))
     drive(rig, way or "", "solver", charts=6)
@@ -957,9 +1059,14 @@ def main():
     rig.push("U")
     rig.check("a push after the end does nothing")
     rig.restart(fire=True)
-    bare, _ = solve(banned={HARPOON})
-    results.append((bare is not None, f"and it can be won leaving the {'tank' if V.TANK else 'harpoon'} where it "
-                    f"lies, in {len(bare or '')}"))
+    bare, _ = solve(rig.model, banned={HARPOON})
+    if V.KNIFE:                         # the weed as it grew may need cutting
+        results.append((True, f"and this dive, with {len(rig.model.grown())} squares of weed, "
+                        + (f"can be won leaving the knife where it lies, in {len(bare)}" if bare else
+                           "needs the knife")))
+    else:
+        results.append((bare is not None, f"and it can be won leaving the {'tank' if V.TANK else 'harpoon'} "
+                        f"where it lies, in {len(bare or '')}"))
 
     armed(rig, results)
 
@@ -980,6 +1087,38 @@ def main():
         rig.check(f"swim push {n} {k}")
         if q.random() < 0.04 and not rig.model.state:
             rig.chart(f"after swim push {n}", linger=q.randrange(50))
+
+    # weed: in still water it stays as it grew, but for what is cut. In the
+    # current it grows and withers, never onto you
+    if V.WEED:
+        still = sum((d.counts for d in rig.dives), Counter()) + rig.model.counts
+        before = len(rig.wrong)
+        rig.current = True
+        rig.restart()
+        for n in range(500):
+            if rig.model.state:
+                rig.restart(fire=True)
+                continue
+            k = route(rig.model) if q.random() < 0.6 else q.choice("UUUULRDWW")
+            rig.redraws.append(rig.push(k))
+            rig.check(f"current swim push {n} {k}")
+            if rig.model.pos in rig.model.grown():
+                rig.wrong.append((f"current swim push {n}", "weed grew onto the diver", 0, 0, []))
+        rig.current = False
+        moved = sum((d.counts for d in rig.dives), Counter()) + rig.model.counts
+        rig.begin()
+        results.append((not still["the weed grew"] and not still["the weed withered"] and moved["the weed grew"]
+                        and moved["the weed withered"] and len(rig.wrong) == before,
+                        f"in still water the weed stays as it grew; in the current, over 500 pushes, it grew "
+                        f"{moved['the weed grew']} times and withered {moved['the weed withered']}, never onto you"))
+        sown = Counter()
+        for level in (EASY, NORMAL, HARD):
+            for r in range(1, 256):
+                sown[level] += bin(Dive(level, rnd=r).weed).count("1")
+        results.append((sown[EASY] < sown[NORMAL] < sown[HARD],
+                        "a dive starts with weed on " + ", ".join(f"{sown[lv] / 255:.1f} squares at {LEVELS[lv]}"
+                                                                  for lv in (EASY, NORMAL, HARD))
+                        + " of 16, on average over every random start"))
 
     # a dark wreck: the lamp turned off and on as you swim, and with it off the
     # hunter never sees you
@@ -1006,21 +1145,23 @@ def main():
     # go after each creature, waiting in its path now and then, armed or not
     for prey, pushes, spear in (("jelly", 150, False), ("eel", 150, False), ("shark", 250, False),
                                 ("eel", 150, True), ("shark", 350, True)):
-        if prey != "eel" or EEL:
+        if {"eel": EEL, "jelly": V.HAS_JELLY, "shark": V.HAS_SHARK}[prey]:
             hunt(rig, q, prey, pushes, spear)
 
     # the easy and the hard dive: won, armed, and the creatures met
     for level in (EASY, HARD):
         rig.begin()
         rig.choose(level)
-        way, end = solve(skill=level)
-        bare, _ = solve(banned={HARPOON}, skill=level)
         rig.restart()
+        way, end = solve(rig.model)
+        bare, _ = solve(rig.model, banned={HARPOON})
         drive(rig, way or "", f"{LEVELS[level]} solver", charts=9)
-        results.append((way is not None and bare is not None and rig.z("state") == 2 and not rig.model.hurts,
+        results.append((way is not None and (bare is not None or V.KNIFE) and rig.z("state") == 2
+                        and not rig.model.hurts,
                         f"{LEVELS[level]}: won unhurt in {len(way or '')} pushes with {end.air if end else 0} air "
-                        f"to spare, and in {len(bare or '')} leaving the harpoon; at a push a second, time "
-                        f"takes {len(way or '') * 60 // AIR_TIME[level]} more"))
+                        f"to spare, and " + (f"in {len(bare)} leaving the {'tank' if V.TANK else 'knife' if V.KNIFE else 'harpoon'}" if bare
+                           else "not without it")
+                        + f"; at a push a second, time takes {len(way or '') * 60 // AIR_TIME[level]} more"))
         armed(rig, results)
         rig.restart()                   # left alone, the air goes at the level's pace
         ticks, n, last, gaps = 0, 0, rig.z("airtick"), set()
@@ -1037,7 +1178,7 @@ def main():
                         f"{LEVELS[level]}: left alone, the air goes 1 every {sorted(gaps)} frames"))
         for prey, pushes, spear in (("jelly", 60, False), ("eel", 80, True), ("shark", 150, False),
                                     ("shark", 150, True)):
-            if prey != "eel" or EEL:
+            if {"eel": EEL, "jelly": V.HAS_JELLY, "shark": V.HAS_SHARK}[prey]:
                 hunt(rig, q, prey, pushes, spear)
     rig.begin()
     rig.choose(NORMAL)
@@ -1084,10 +1225,16 @@ def main():
     wanted = ["jelly in the way", "jelly drifted in", "swam at the shark", "the shark came", "the shark saw you",
               "swam at the eel", "the eel came out", "took the harpoon", "speared the shark", "speared the eel",
               "bumps", "waits", "climbed down", "climbed up"]
-    if V.TANK:
-        wanted = [k for k in wanted if "speared" not in k and "harpoon" not in k] + ["took the tank"]
+    if V.TANK or V.KNIFE:
+        wanted = [k for k in wanted if "speared" not in k and "harpoon" not in k]
+        wanted += ["took the tank"] if V.TANK else ["took the knife", "cut weed", "tangled in weed",
+                                                    "the weed grew", "the weed withered"]
     if not EEL:
         wanted = [k for k in wanted if "eel" not in k]
+    if not V.HAS_JELLY:
+        wanted = [k for k in wanted if "jelly" not in k]
+    if not V.HAS_SHARK:
+        wanted = [k for k in wanted if "shark" not in k]
     results.append((all(c[k] for k in wanted), f"over {len(rig.dives)} dives: "
                     + ", ".join(f"{k} {c[k]}" for k in wanted)))
 

@@ -10,7 +10,9 @@
 
 ; Each wreck has its own copy of this file, in its own slice, made by
 ; tools/wreck_rules.py with the wreck's constants in place of this include:
-; DARK is 1 for a wreck the lamp must light.
+; DARK is 1 for a wreck the lamp must light, JELLY and SHARK say which
+; creatures it has, TANK and KNIFE what lies aboard in the harpoon's place, and
+; WEED that weed grows on its squares in WeedSq.
         include "coretab.inc"   ; the maze (tools/views.py)
 
 ; ---------------------------------------------------------------- the room
@@ -42,17 +44,27 @@ DiveRestart
         sta facing
         lda #JELLY_POS
         sta jpos
+    IF JELLY
         lda #JELLY_DIR
         sta jdir
+    ENDIF
+    IF SHARK
         lda #LAIR_A
         sta spos
         lda #LAIR_A_DIR
         sta sdir
+    ENDIF
         lda #LYING
         sta spears
         sta desc                ; down the line first
         lda #0
         sta jwait
+    IF WEED
+        sta weed                ; none until the dive starts (Sow)
+        sta weed+1
+        ldx #1                  ; to sow. A stays 0 for what follows
+        stx sown
+    ENDIF
         sta AUDV0
         sta AUDV1
         ldx #FRESHEND-FRESH-1
@@ -108,7 +120,7 @@ DiveWork
         lda chart               ; Calder's chart up: nothing moves on it
         cmp #2
         beq .draw
-        FARCALL SL_PAINT, Lower ; the diver on the line
+        FARCALL SL_LIFE, Lower  ; the diver on the line
         TIME_LEFT DRIFT_TICKS
         bcc .draw
         bcs .life
@@ -163,6 +175,12 @@ Controls
 .again  jmp DiveRestart
 .none   rts
 .play
+    IF WEED
+        lda sown                ; the dive starts: the weed grows
+        beq .sown
+        jsr Sow
+.sown
+    ENDIF
     IF DARK
         lda SWCHB               ; the Colour/B&W switch is the lamp. Not a turn
         and #$08
@@ -249,13 +267,21 @@ Controls
         tax
         jsr Solid
         bne .bump
+    IF WEED
+        jsr Weedy
+        bne .tangle
+    ENDIF
         txa
         jmp Move
 .bump   lda #M_BUMP
-        sta event
+.said   sta event
         lda #SFX_BUMP
         jsr Play
         jmp Look
+    IF WEED
+.tangle lda #M_TANGLE           ; weed holds you as the hull does
+        bne .said
+    ENDIF
 .right  lda facing
         clc
         adc #1
@@ -327,17 +353,24 @@ Which   sty t0
 ; Move: swim to square A, if nothing is in it. Then the creatures have their
 ; turn, then what is found there.
         SUBROUTINE
-Move    cmp jpos
+Move
+    IF JELLY
+        cmp jpos
         bne .shark
         jsr Sting               ; it is in the way
         jmp Look
-.shark  cmp spos
+.shark
+    ENDIF
+    IF SHARK
+        cmp spos
         bne .eel
         ldx srest
         bmi .eel                ; speared
         jsr Bite
         jmp Look
-.eel    cmp #EEL_POS
+.eel
+    ENDIF
+        cmp #EEL_POS
         bne .free
         ldx eel
         cpx #2
@@ -389,12 +422,16 @@ Move    cmp jpos
 .fill   sta air
         lda #0
         ELSE
+        IF KNIFE                ; the Plenty's: a knife, and no spears
+        lda #0
+        ELSE
         lda SpearsT,x
+        ENDIF
         ENDIF
         sta spears
         lda #1
         sta barpart
-        lda #M_HARPOON+TANK*(M_TANK-M_HARPOON)
+        lda #M_HARPOON+TANK*(M_TANK-M_HARPOON)+KNIFE*(M_KNIFE-M_HARPOON)
         sta event
         lda #SFX_GOLD
         jsr Play
@@ -421,10 +458,32 @@ Move    cmp jpos
 .view   jmp Look
 
 ; Tap: with a spear, shoot the first shark, or eel with its head up, up to three
-; squares straight ahead. The hull and the jellyfish stop it. Otherwise hold
-; still for a turn. Either costs a little air.
+; squares straight ahead. The hull and the jellyfish stop it. With the knife,
+; cut the weed ahead. Otherwise hold still for a turn. Each costs air.
         SUBROUTINE
-Tap     lda spears
+Tap
+    IF WEED
+        lda spears
+        bmi .wait               ; the knife is still on the deck
+        ldx facing
+        lda pos
+        clc
+        adc StepT,x
+        tax
+        jsr Weedy
+        beq .wait
+        ldy t2                  ; cut: its spot is open water again
+        jsr Flip
+        lda #M_CUT
+        sta event
+        lda #SFX_SHOT
+        jsr Play
+        ldx skill
+        lda CutT,x
+        bne .spend              ; always
+    ENDIF
+    IF !KNIFE && !TANK
+        lda spears
         beq .wait
         bmi .wait
         lda pos
@@ -458,24 +517,34 @@ Tap     lda spears
         bne .hit
 .next   dec t3
         bne .along
+    ENDIF
 .wait   lda #M_WAIT
         sta event
+    IF !KNIFE && !TANK
         bne .spent
 .hit    dec spears
         lda #M_HIT
         sta event
         lda #SFX_SHOT
         jsr Play
+    ENDIF
 .spent  lda #1
-        jsr SpendAir
+.spend  jsr SpendAir
         jsr Creatures
         jmp Look
 
 ; Creatures: their turn, after yours.
         SUBROUTINE
 Creatures
+    IF JELLY
         jsr Jelly
+    ENDIF
+    IF SHARK
         jsr Shark
+    ENDIF
+    IF WEED
+        jsr Sway
+    ENDIF
         ; falls into Eel
 
 ; The eel: quiet, then eyes in its hole, then out of it. It bites whoever is in
@@ -497,6 +566,7 @@ Eel     ldx eel
         jmp Hurt
 .out    rts
 
+    IF JELLY
 ; The jellyfish moves every second turn, to and fro. It will not share your
 ; square: it stings, and drifts back the way it came.
         SUBROUTINE
@@ -528,7 +598,9 @@ Jelly   lda jwait
         jmp Sting
 .go     stx jpos
 .out    rts
+    ENDIF
 
+    IF SHARK
 ; The shark moves every turn. If it sees you down a straight run of its water it
 ; comes; otherwise it goes round, taking the right hand way first. It keeps to
 ; its water.
@@ -619,6 +691,7 @@ Bite    ldx #LAIR_B
         lda #REST
         sta srest
         ; falls into Hurt
+    ENDIF
 
 ; Hurt: bitten. HurtA: hurt, with message A.
         SUBROUTINE
@@ -632,11 +705,13 @@ HurtA   sta event
         lda HurtT,x
         bne SpendAir
 
+    IF JELLY
         SUBROUTINE
 Sting   lda #0
         sta jwait               ; it rests for a turn
         lda #M_STUNG
         bne HurtA
+    ENDIF
 
 ; SpendAir: use A of the air.
         SUBROUTINE
@@ -654,6 +729,107 @@ SpendAir
         lda #1
         sta barpart
         rts
+
+    IF WEED
+; Weedy: is square X grown weed? Z clear if so, and its spot in t2. Keeps X
+; and Y. WeedOf has 1 + each square's spot, 0 where no weed grows, and WeedSq
+; the square of each spot (tools/views.py). Grown: the same, with A = WeedOf,x
+; and not 0.
+        SUBROUTINE
+Weedy   lda WeedOf,x
+        bne Grown
+        rts
+Grown   sty t0
+        tay
+        dey
+        sty t2
+        lda WLo,y
+        and weed
+        sta mb
+        lda WHi,y
+        and weed+1
+        ldy t0
+        ora mb
+        rts
+
+; Flip: grow the weed on spot Y, or cut or wither it.
+Flip    lda weed
+        eor WLo,y
+        sta weed
+        lda weed+1
+        eor WHi,y
+        sta weed+1
+        rts
+
+; Rnd: the next random number, in A.
+Rnd     lsr rnd
+        bcc .r
+        lda rnd
+        eor #$B8
+        sta rnd
+.r      lda rnd
+        rts
+
+; Sow: as the dive starts, weed grows on a random set of its squares: a
+; quarter, a third or a half of them, by level. The first view is drawn
+; before this, and no weed can be seen in it (tools/views.py checks).
+        SUBROUTINE
+Sow     lda #0
+        sta sown
+        ldy #15
+.spot   jsr Rnd
+        ldx skill
+        cmp GrowT,x             ; carry clear: it grows
+        rol weed
+        rol weed+1
+        dey
+        bpl .spot
+        lda weed
+        eor #$FF
+        sta weed
+        lda weed+1
+        eor #$FF
+        sta weed+1
+        rts
+
+; Sway: with the current running, the left difficulty switch at A, every few
+; turns one spot chosen at random may grow or wither, so that over time about
+; as many are grown as Sow grew. Never onto you.
+        SUBROUTINE
+Sway    bit SWCHB               ; bit 6: the left difficulty switch at A
+        bvc .out
+        inc sway
+        ldx skill
+        lda sway
+        cmp SwayT,x
+        bcc .out
+        lda #0
+        sta sway
+        jsr Rnd
+        and #15
+        tay                     ; the spot
+        lda WeedSq,y
+        beq .out
+        cmp pos
+        beq .out
+        lda rnd
+        lsr
+        lsr
+        lsr
+        lsr
+        cmp ChanceT,x           ; carry clear: it should be grown
+        lda WLo,y
+        and weed
+        sta t1
+        lda WHi,y
+        and weed+1
+        ora t1
+        beq .open
+        bcc .out                ; grown, and stays so
+        bcs Flip
+.open   bcc Flip
+.out    rts
+    ENDIF
 
 ; Air also goes with time, with the map open too. Not on the way down.
         SUBROUTINE
@@ -698,11 +874,17 @@ NewView lda #0
         bpl .round
 ; where each thing to be seen is: the jellyfish, shark, eel, chest, harpoon
 ; and hatch. The seventh, the ladder on your deck, is looked for as it goes
+    IF JELLY
         lda jpos
+    ELSE
+        lda #0                  ; weed takes the jellyfish's place, from the look ahead
+    ENDIF
         sta where
+    IF SHARK
         lda spos
         ldx srest
         bpl .s
+    ENDIF
         lda #0
 .s      sta where+1
         lda #EEL_POS
@@ -746,7 +928,12 @@ NewView lda #0
         bne .not
         sty seen,x
 .not    dex
+    IF JELLY || SHARK
         bpl .here
+    ELSE
+        cpx #2                  ; no jellyfish or shark to look for
+        bcs .here
+    ENDIF
         lda t1                  ; the ladder: the square of it on this deck
         and #$7F
         cmp #LADDER_D
@@ -786,6 +973,18 @@ NewView lda #0
         tax
         jsr Solid
         bne .wall
+    IF WEED
+        lda WeedOf,x            ; Weedy, quicker: this is the slowest look
+        beq .through
+        jsr Grown
+        beq .through
+        iny                     ; weed in the next square: seen there, its sides shut,
+        cpy #4                  ; nothing past it. Further off it is not seen
+        beq .wall
+        sty seen
+        bne .wall               ; always
+.through
+    ENDIF
         stx t1
         iny
         cpy #4
@@ -862,12 +1061,17 @@ NewView lda #0
         lda #M_LOW               ; or the next, M_HALF, with the carry
         adc #0
         jmp .set
-.alive  lda seen                ; the jellyfish or the shark next to you
+.alive
+    IF JELLY
+        lda seen                ; the jellyfish or the shark next to you
         cmp #1
         beq .red
+    ENDIF
+    IF SHARK
         lda seen+1
         cmp #1
         beq .red
+    ENDIF
         lda seen+2              ; or the eel, out
         cmp #1
         bne .calm
@@ -904,9 +1108,9 @@ NewView lda #0
         beq .nojelly
         cmp #1
         bne .moves
-        lda #M_JELLY
+        lda #M_JELLY+WEED*(M_TANGLE-M_JELLY)
         bne .set
-.moves  lda #M_MOVES
+.moves  lda #M_MOVES+WEED*(M_WEED-M_MOVES)
         bne .set
 .nojelly
         lda seen+3
@@ -971,9 +1175,8 @@ StepT   .byte $F0, $01, $10, $FF        ; north, east, south, west
 BitLo   .byte 1, 2, 4, 8
 SideTurn .byte 3, 1                     ; left, right
 Turns   .byte 2, 3, 0, 1                ; the shark's choices, read backwards: right, ahead, left, back
-KindOf  .byte 0, 1+DARK*8, 2, 5, 6+TANK*4, 7, 8 ; the overlay of each thing (tools/views.py PICTURES): the
-                                        ; dark wreck's hunter is kind 9
-K_UP    = 7                             ; the ladder, seen from the hold
+; KindOf, the overlay of each thing seen, and K_UP, the ladder seen from the
+; hold, are the wreck's own, with its squares (tools/views.py)
 ; what each level changes: easy, normal, hard
 HurtT   .byte 24, 40, 60                ; air a sting or a bite takes
 SpearsT .byte 3, 3, 2                   ; with the harpoon
@@ -982,3 +1185,11 @@ TankT   .byte TANK_E, TANK_N, TANK_H    ; air the spare tank gives
         ENDIF
 SightT  .byte 3, 6, 6                   ; squares the shark sees along its water
 TimeT   .byte TIME_E, TIME_N, TIME_H        ; frames for each 1 of air time takes: less, deeper
+        IF WEED
+GrowT   .byte 64, 85, 128               ; of 256: the share of the spots Sow grows
+ChanceT .byte 4, 5, 8                   ; of 16: the same, for Sway
+SwayT   .byte 6, 4, 3                   ; turns between the current's moves
+CutT    .byte 3, 4, 6                   ; air a cut takes
+WLo     .byte 1, 2, 4, 8, 16, 32, 64, 128, 0, 0, 0, 0, 0, 0, 0, 0       ; each spot's bit in weed
+WHi     .byte 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 4, 8, 16, 32, 64, 128       ; and in weed+1
+        ENDIF
