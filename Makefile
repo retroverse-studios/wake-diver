@@ -83,8 +83,10 @@ site: manual
 	$(PY) site/build.py
 
 # Things to print and make, for the web page's downloads: the box and the
-# cartridge's labels, Calder's chart as a poster, and a 3D model of each
-# wreck. The poster's coasts are Natural Earth's (public domain), fetched once.
+# cartridge's labels, Calder's chart as a poster, and 3D models: each ship as
+# she was and as a wreck, and each wreck's deck plans. The poster's coasts
+# are Natural Earth's (public domain), fetched once. The ships need uv, which
+# fetches manifold3d for them.
 LAND     := build/ne_50m_land.geojson
 $(LAND):
 	@mkdir -p build
@@ -93,6 +95,7 @@ print: $(LAND)
 	$(PY) tools/chart_poster.py $(LAND) art/calder-chart.jpg
 	$(PY) tools/compose_print.py site/print
 	$(PY) tools/wreck_models.py site/print
+	uv run --quiet tools/ship_models.py site/print
 
 .PHONY: all run test manual site print
 .DELETE_ON_ERROR:
