@@ -30,8 +30,8 @@ import views as V  # noqa: E402
 NAMES = [n for n, _ in V.MESSAGES]
 WRECK = V.WRECK                 # tools/views.py takes it from the environment
 RULES = 16 * WRECK              # the slice of the wreck's rules
-NEWVIEW = "NewView" + ("", "_W", "_P", "_S")[WRECK]
-SHARK_SAID = ("M_JAWS", "M_LURE") if V.DARK else ("M_SHARK", "M_FIN")
+NEWVIEW = "NewView" + ("", "_W", "_P", "_S", "_M")[WRECK]
+SHARK_SAID = ("M_JAWS", "M_LURE") if V.DARK else ("M_LION", "M_COMES") if V.HERD else ("M_SHARK", "M_FIN")
 GRID, SEA = V.cells(), V.sea()
 START, CHEST, EEL, HARPOON = (V.find(c) for c in "S$EH")
 LADDER_D, LADDER_U = V.ladders()
@@ -45,6 +45,9 @@ LEVELS = ("easy", "normal", "hard")
 HURT, SPEARS, SIGHT = (24, 40, 60), (3, 3, 2), (3, 6, 6)     # by level
 GROW, CHANCE, SWAY, CUT = (64, 85, 128), (4, 5, 8), (6, 4, 3), (3, 4, 6)    # the weed's, by level
 FLOWS, LULLS = (6, 7, 8), (4, 3, 2)     # turns the current flows, and slackens, by level
+QUIET = (4, 6, 8)                       # quiet turns before the Dulcie May's herd settles, by level
+HUSH = V.hush() if V.HERD else set()
+KELP = V.kelp() if V.HERD else []
 UPSTREAM = V.STEP[V.FLOW ^ 2] if V.FLOW is not None else None          # a step against the current
 SPOTS = V.weed_spots() if V.WEED else [0] * 16       # the square weed grows on, by its spot
 
@@ -70,6 +73,9 @@ class Dive:
             self.jpos, self.jdir = SHARKS[1][0][0], SHARKS[1][1][0]
         self.spos, self.sdir, self.srest = (SHARKS[0][0][0], SHARKS[0][1][0], 0) if V.HAS_SHARK else (0, 0, 0)
         self.tide = 0                   # the current: turns it has flowed, or bit 7 and turns slack
+        if V.HERD:                      # the kelp all standing, no step taken, the herd asleep
+            self.jpos, self.jdir, self.jwait = (1 << len(KELP)) - 1, 0, 0
+            self.srest = DEAD           # the one that roams, asleep on its lair
         self.eel, self.spears = 0, LYING
         self.state, self.got, self.air, self.event = 0, 0, AIR_FULL, None
         self.weed = 0                   # a bit a spot, 1 grown
@@ -82,8 +88,49 @@ class Dive:
                 self.weed |= (rnd < GROW[skill]) << (15 - k)
 
     def grown(self):
-        """The squares weed has grown on."""
+        """The squares weed has grown on, or kelp or a sea lion fills."""
+        if V.HERD:
+            return set(self.blockers())
         return {q for i, q in enumerate(SPOTS) if q and self.weed >> i & 1}
+
+    def blockers(self):
+        """The Dulcie May's: what fills each square, as the overlay it shows."""
+        out = {q: V.K_WEED for i, q in enumerate(KELP) if self.jpos >> i & 1}
+        lion = V.K_WAKES if self.jwait else V.K_SLEEPS
+        out.update({z: lion for z in V.sleepers() if z != SHARKS[0][0][0] or not self.jwait})
+        return out
+
+    def noise(self):
+        """Noise where you are: in the hush round a sleeper it wakes them all,
+        or keeps them up longer."""
+        if self.pos not in HUSH:
+            return
+        if not self.jwait:
+            self.event, self.srest = "M_WOKE", 0
+            self.counts["woke them"] += 1
+        self.jwait = QUIET[self.skill]
+
+    def soft(self):
+        """A step into the hush straight after another is noise."""
+        if self.pos not in HUSH:
+            self.jdir = 0
+        elif self.jdir:
+            self.noise()
+        else:
+            self.jdir = 1
+
+    def herd_turn(self):
+        if not self.jwait:
+            return
+        self.jwait -= 1
+        if self.jwait:
+            return
+        if self.pos == SHARKS[0][0][0]:
+            self.jwait = 1              # not onto you: a turn more
+            return
+        self.spos, self.sdir, self.srest = SHARKS[0][0][0], SHARKS[0][1][0], DEAD
+        self.event = "M_SETTLE"
+        self.counts["the herd settled"] += 1
 
     def clone(self):
         """A copy for the solver, which keeps no map and no tallies."""
@@ -99,7 +146,7 @@ class Dive:
     @property
     def hurts(self):
         return sum(self.counts[k] for k in ("jelly in the way", "jelly drifted in", "swam at the shark",
-                                              "the shark came", "swam at the eel", "the eel came out"))
+                                              "the shark came", "swam at the eel", "the eel came out", "woke them"))
 
     def spend(self, n):
         self.air = max(0, self.air - n)
@@ -129,11 +176,15 @@ class Dive:
         for v, x in zip(self.NAMES[n], (pos, way, rest)):
             setattr(self, v, x)
 
-    def shark_bites(self, what, n=0):
+    def shark_bites(self, what, n=0, rnd=None):
         (lairs, ways, split) = SHARKS[n]
         lair = 1 if self.pos // 16 < split else 0
         self.set_shark(n, lairs[lair], ways[lair], REST)
-        self.hurt(what)
+        if V.HERD:                      # a sea lion barges you round, to face any way
+            self.facing = (rnd or 0) & 3
+            self.hurt(what, "M_BARGE")
+        else:
+            self.hurt(what)
 
     def jelly_turn(self):
         self.jwait ^= 1
@@ -151,7 +202,7 @@ class Dive:
         else:
             self.jpos = n
 
-    def shark_turn(self, n=0):
+    def shark_turn(self, n=0, rnd=None):
         """Shark n's turn: the first, or the second in the jellyfish's place."""
         spos, sdir, srest = self.shark(n)
         if srest == DEAD:
@@ -184,7 +235,7 @@ class Dive:
         q = spos + V.STEP[way]
         if q == self.pos:
             self.set_shark(n, spos, way, srest)
-            self.shark_bites("the shark came", n)
+            self.shark_bites("the shark came", n, rnd)
         else:
             self.set_shark(n, q, way, srest)
 
@@ -227,13 +278,15 @@ class Dive:
         if V.HAS_JELLY:
             self.jelly_turn()
         if V.HAS_SHARK:
-            self.shark_turn()
+            self.shark_turn(0, rnd)
         if V.SHARK2:
             self.shark_turn(1)
         if V.WEED:
             self.sway(rnd)
         if V.FLOW is not None:
             self.tide_turn()
+        if V.HERD:
+            self.herd_turn()
         self.eel_turn()
 
     def aim(self):
@@ -256,10 +309,16 @@ class Dive:
         """A push of the stick, U D L R, or W: a tap of fire. rnd: the
         cartridge's random number as it is taken, for the current."""
         ahead = self.pos + V.STEP[self.facing]
-        if k == "W" and V.KNIFE and self.spears == 0 and ahead in self.grown():
-            self.weed ^= 1 << V.spot_of(ahead)
+        if k == "W" and V.KNIFE and self.spears == 0 and ahead in self.grown() and (
+                not V.HERD or self.blockers()[ahead] == V.K_WEED):
+            if V.HERD:
+                self.jpos ^= 1 << KELP.index(ahead)
+            else:
+                self.weed ^= 1 << V.spot_of(ahead)
             self.counts["cut weed"] += 1
             self.event = "M_CUT"
+            if V.HERD:
+                self.noise()            # cutting is noise
             self.spend(CUT[self.skill])
             self.creatures(rnd)
         elif k == "W":
@@ -277,6 +336,7 @@ class Dive:
             else:
                 self.event = "M_WAIT"
                 self.counts["waits"] += 1
+                self.jdir = 0 if V.HERD else self.jdir      # a pause
             self.spend(1)
             self.creatures(rnd)
         elif k in "LR":
@@ -287,15 +347,20 @@ class Dive:
             if GRID[t]:
                 self.event = "M_BUMP"
                 self.counts["bumps"] += 1
+                if V.HERD:
+                    self.noise()
             elif t in self.grown():
-                self.event = "M_TANGLE"
-                self.counts["tangled in weed"] += 1
+                kelp = not V.HERD or self.blockers()[t] == V.K_WEED
+                self.event = "M_TANGLE" if kelp else "M_AWAKE"
+                self.counts["tangled in weed" if kelp else "bumped a sea lion"] += 1
+                if V.HERD:
+                    self.noise()
             elif V.HAS_JELLY and t == self.jpos:
                 self.jelly_stings("jelly in the way")
             elif V.SHARK2 and t == self.jpos and self.jwait != DEAD:
                 self.shark_bites("swam at the shark", 1)
             elif V.HAS_SHARK and t == self.spos and self.srest != DEAD:
-                self.shark_bites("swam at the shark")
+                self.shark_bites("swam at the shark", 0, rnd)
             elif t == EEL and self.eel == 2:
                 self.eel = 0
                 self.hurt("swam at the eel")
@@ -307,6 +372,8 @@ class Dive:
         self.counts["against the current"] += against
         self.pos, self.event = t, None
         self.spend(1 + self.got + against)
+        if V.HERD:
+            self.soft()
         self.creatures(rnd)
         if self.pos in (LADDER_D, LADDER_U):
             self.pos ^= 128
@@ -346,7 +413,8 @@ class Dive:
     def look(self):
         self.swum.add(self.pos)
         eel = 0 if self.eel == EEL_DEAD else self.eel
-        *view, seen = V.look(self.pos, self.facing, self.where(), eel, self.lamp, self.grown())
+        blocks = self.blockers() if V.HERD else self.grown()
+        *view, seen = V.look(self.pos, self.facing, self.where(), eel, self.lamp, blocks)
         self.seen = view
         jelly, shark, hole, chest, harpoon, hatch, ladder = seen
         self.red = 0
@@ -362,7 +430,9 @@ class Dive:
             self.msg = event or (
                 SHARK_SAID[0 if shark == 1 else 1] if shark else
                 ("M_HOLE", "M_EYES", "M_EEL")[eel] if hole else
-                (("M_TANGLE" if jelly == 1 else "M_WEED") if V.WEED else
+                (("M_TANGLE" if jelly == 1 else "M_WEED")
+                 if V.WEED or (V.HERD and blocks[self.pos + jelly * V.STEP[self.facing]] == V.K_WEED) else
+                 ("M_AWAKE" if self.jwait else "M_SLEEPS") if V.HERD else
                  ("M_SHARK" if jelly == 1 else "M_FIN") if V.SHARK2 else
                  ("M_JELLY" if jelly == 1 else "M_MOVES")) if jelly else
                 "M_GLINT" if chest else "M_METAL" if harpoon else
@@ -895,7 +965,11 @@ def knifed(rig, results):
     way. Still water: the weed is as it grew."""
     rig.restart()
     legs, m = [], rig.model
-    grown = len(m.grown())
+    if V.HERD:
+        standing = sum(m.jpos >> i & 1 for i in range(len(KELP)))
+        grown = f"{standing} of the {len(KELP)} squares of kelp standing"
+    else:
+        grown = f"{len(m.grown())} of the 16 squares of weed grown"
     for name, want, left in (
             ("the knife", lambda s: s.spears == 0, lambda s: distances(HARPOON)[s.pos]),
             ("home", lambda s: s.state == 2, homeward)):
@@ -908,8 +982,8 @@ def knifed(rig, results):
         drive(rig, path, f"{LEVELS[rig.skill]}, knife leg {n}", charts=9)
     c = rig.model.counts
     results.append((rig.z("state") == 2 and rig.z("spears") == 0 and c["took the knife"] == 1,
-                    f"{LEVELS[rig.skill]}: with {grown} of the 16 squares of weed grown, it takes the knife and "
-                    f"gets home in {sum(map(len, legs))} pushes, cutting {c['cut weed']} ({CUT[rig.skill]} air "
+                    f"{LEVELS[rig.skill]}: with {grown}, it takes the knife and "
+                    f"gets home in {sum(map(len, legs))} pushes, cutting {c['cut weed']}{' kelp' if V.HERD else ''} ({CUT[rig.skill]} air "
                     f"each), with {rig.z('air')} air left"))
 
 
@@ -926,14 +1000,16 @@ def longest_look():
             while len(ahead) < 4 and not GRID[p + V.STEP[facing]]:
                 p += V.STEP[facing]
                 ahead.append(p)
-            if V.WEED:                  # the weed in the shark's place: none, or all of it
+            if V.HERD:                  # the kelp, none or all, and the one that roams
+                pairs = [(k, s) for k in (0, (1 << len(KELP)) - 1) for s in ahead]
+            elif V.WEED:                # the weed in the shark's place: none, or all of it
                 pairs = [(0, w) for w in (0, 0xFF)]
             else:
                 pairs = [(j, s) for j in ahead for s in ahead]
             for (jpos, spos), got, eel, lamp in itertools.product(pairs, (0, 1), (0, 2, EEL_DEAD),
                                                                    (8, 0) if V.DARK else (8,)):
                 for name, value in (("pos", pos), ("facing", facing), ("jpos", jpos), ("spos", spos),
-                                    ("sdir", spos if V.WEED else 0),
+                                    ("sdir", spos if V.WEED else 0), ("jdir", 0),
                                     ("srest", 0), ("jwait", 0), ("chart", 0),
                                     ("got", got), ("eel", eel), ("spears", LYING), ("state", 0),
                                     ("desc", 0), ("event", 0xFF), ("curslice", RULES), ("wreck", RULES),
@@ -1112,7 +1188,11 @@ def main():
     rig.restart(fire=True)
     bare, _ = solve(rig.model, banned={HARPOON})
     if V.KNIFE:                         # the weed as it grew may need cutting
-        results.append((True, f"and this dive, with {len(rig.model.grown())} squares of weed, "
+        if V.HERD:
+            what = f"{sum(rig.model.jpos >> i & 1 for i in range(len(KELP)))} squares of kelp"
+        else:
+            what = f"{len(rig.model.grown())} squares of weed"
+        results.append((True, f"and this dive, with {what}, "
                         + (f"can be won leaving the knife where it lies, in {len(bare)}" if bare else
                            "needs the knife")))
     else:
@@ -1279,8 +1359,8 @@ def main():
               "bumps", "waits", "climbed down", "climbed up"]
     if V.TANK or V.KNIFE:
         wanted = [k for k in wanted if "speared" not in k and "harpoon" not in k]
-        wanted += ["took the tank"] if V.TANK else ["took the knife", "cut weed", "tangled in weed",
-                                                    "the weed grew", "the weed withered"]
+        wanted += ["took the tank"] if V.TANK else ["took the knife", "cut weed", "tangled in weed"]
+        wanted += ["the weed grew", "the weed withered"] if V.WEED else []
     if not EEL:
         wanted = [k for k in wanted if "eel" not in k]
     if not V.HAS_JELLY:
@@ -1291,8 +1371,14 @@ def main():
         wanted += ["the second shark saw you", "speared the second shark"]
     if V.FLOW is not None:
         wanted += ["lulls", "against the current"]
+    if V.HERD:
+        wanted += ["woke them", "the herd settled", "bumped a sea lion"]
+    def named(k):                       # the Dulcie May's shark is a sea lion, her weed kelp
+        if not V.HERD:
+            return k
+        return k.replace("the shark", "the sea lion").replace("weed", "kelp")
     results.append((all(c[k] for k in wanted), f"over {len(rig.dives)} dives: "
-                    + ", ".join(f"{k} {c[k]}" for k in wanted)))
+                    + ", ".join(f"{named(k)} {c[k]}" for k in wanted)))
 
     r = sorted(n for n in rig.redraws if n is not None)
     results.append((r[-1] <= 18, f"a turn is drawn in {r[0]} to {r[-1]} frames, half within {r[len(r) // 2]} "

@@ -2,15 +2,15 @@
 ### Instructions · RetroVerse Studios · For the Atari 2600
 
 *Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for the
-play test cartridge, which holds the first four wrecks on the chart.*
+play test cartridge, which holds the first five wrecks on the chart.*
 
 ---
 
 <!-- DRAFT, 2026-12-01. The story, the chart and the wrecks' notes are a
 first draft for the author to rewrite, as Deep Six's were. The Kittiwake, the
-Wick, the Plenty and the Evensong are in the cartridge. The other two wrecks are story so far: their
-creatures and rules come from docs/setting-ideas.md and nothing about them
-is decided. The rules sections describe the cartridge as built and tested. -->
+Wick, the Plenty, the Evensong and the Dulcie May are in the cartridge. The
+last wreck is story so far: its creatures and rules come from
+docs/setting-ideas.md and nothing about it is decided. The rules sections describe the cartridge as built and tested. -->
 
 <img src="art/box-front.png" width="400" alt="The box: WAKE DIVER over a painting of a diver with a lamp in the flooded corridor of a sunken ship">
 
@@ -43,8 +43,7 @@ Start where she started. The first mark is the easy one.
 ## The chart
 
 Calder's six wrecks, in the order she marked them. This cartridge holds the
-first four. The others are on the chart, and they are not in the cartridge
-yet.
+first five. The last is on the chart, and it is not in the cartridge yet.
 
 ### 1. Kittiwake
 
@@ -122,7 +121,8 @@ the left joystick.
 below.*
 
 Under the picture are the wreck and the level. Push the stick up or down to
-choose the wreck: the Kittiwake, the Wick, the Plenty or the Evensong. Push it left or right to choose
+choose the wreck: the Kittiwake, the Wick, the Plenty, the Evensong or the
+Dulcie May. Push it left or right to choose
 the level, or press SELECT to step through all three. Then tap the button:
 the diver goes over the side as you let it go.
 
@@ -206,6 +206,7 @@ The green bar is your air. A full tank is 255.
 
 The deeper the wreck, the faster time takes your air, because each breath
 at depth takes more from the tank. The Kittiwake lies at 30 metres. At the
+Dulcie May's 25 metres the tank lasts eight sevenths as long, at the
 Plenty's 40 metres the tank lasts four fifths as long, at the Evensong's 55
 metres eight thirteenths as long, and at the Wick's 60 metres four sevenths
 as long. Your map shows the
@@ -357,6 +358,56 @@ hunter's water, where the strongbox lies.
 
 ---
 
+## The Dulcie May
+
+<img src="manual/pictures/dulcie-title.png" width="448" alt="The title with DULCIE MAY between the arrows">
+
+Four sea lions sleep in the Dulcie May, one on her main deck and three in
+her hold. They fill the squares they sleep on, so you go round them, and
+they let you be as long as you keep quiet.
+
+<img src="manual/pictures/dulcie-inside.png" width="448" alt="A corridor on the main deck, and HUSH. THEY SLEEP.">
+<img src="manual/pictures/dulcie-sleeps.png" width="448" alt="A sea lion asleep on the deck at the end of a corridor, and A SEA LION SLEEPS">
+
+Noise wakes them, but only noise made near one: two squares or less from
+a sleeper on the same deck, counting across and along together. Near a sleeper, these are
+noise:
+
+- Swimming into the hull, kelp or a sea lion.
+- Two steps in a row. Wait a turn between steps and you pass quietly. A
+  wait makes no sound.
+- A cut with the knife.
+
+One wakes, they all wake. The words say **You woke them!** and one of
+the three in the hold gets up and roams its water, as the Kittiwake's shark roams its
+own. If you are in line with it, it comes for you, and when it reaches you
+it barges into you. That costs a bite of air and spins you round to face
+any way at all: the words say **Barged! Which way?**, so turn and look
+before you swim on.
+
+<img src="manual/pictures/dulcie-woke.png" width="448" alt="A corridor, and YOU WOKE THEM!">
+<img src="manual/pictures/dulcie-comes.png" width="448" alt="The view in red, a sea lion filling the corridor ahead, and SEA LION! GET CLEAR">
+
+Keep quiet and they settle again: after 4 quiet turns on Easy, 6 on Normal
+or 8 on Hard, the words say **They settle again** and the one in the hold
+goes back to sleep where it lay. The others stay where they are, awake or
+asleep. More noise near a sleeper while they are up
+starts the count again.
+
+Kelp stands in two of her passages and blocks the way, as the Plenty's
+weed does. It never moves. A **knife** lies on the main deck, and a tap of
+the button facing kelp cuts it away, as in the Plenty. Near a sleeper the
+cut is noise, so choose where you cut, or go round.
+
+<img src="manual/pictures/dulcie-knife.png" width="448" alt="A corridor with a knife lying on the deck, and METAL ON THE DECK">
+<img src="manual/pictures/dulcie-kelp.png" width="448" alt="A clump of kelp filling the corridor ahead, and WEED BLOCKS THE WAY">
+<img src="manual/pictures/dulcie-cut.png" width="448" alt="An open corridor where the kelp stood, and YOU CUT THROUGH">
+
+The pay chest lies in the hold, and an eel guards the way to it, as in the
+Kittiwake. With no harpoon aboard, you cannot spear it: time your pass.
+
+---
+
 ## What lives aboard
 
 Three creatures share the Kittiwake with you. None of them can be fought by
@@ -462,11 +513,13 @@ switched off.
 | Air that time takes, at 55 metres | 1 every 1.5 seconds | 1 every 1.5 seconds | 1 every second |
 | Air that time takes, at 60 metres | 1 every 1.4 seconds | 1 every 1.4 seconds | 1 every 0.95 seconds |
 | Air that time takes, at 40 metres | 1 every 2 seconds | 1 every 2 seconds | 1 every 1.3 seconds |
+| Air that time takes, at 25 metres | 1 every 2.85 seconds | 1 every 2.85 seconds | 1 every 1.9 seconds |
 | Air the Wick's spare tank gives | 128 | 112 | 96 |
 | The Plenty's weed as a dive starts, of 16 squares | about 4 | about 5 | about 8 |
 | Turns between the current's moves, in the Plenty | 6 | 4 | 3 |
 | Air a cut with the knife takes | 3 | 4 | 6 |
 | Turns the Evensong's current flows, then slackens | 6, then 4 | 7, then 3 | 8, then 2 |
+| Quiet turns before the Dulcie May's sea lions settle | 4 | 6 | 8 |
 
 The left difficulty switch is the Plenty's current. The right one does
 nothing.
@@ -494,6 +547,10 @@ nothing.
 - In the Evensong, count the turns the song plays. When it stops, stand
   still and listen: that is your chance to hear what is near.
 - In the Evensong, save the eastward swims for the lulls.
+- In the Dulcie May, step, wait, step near a sleeper. It is slow, and it is
+  cheaper than a barge.
+- In the Dulcie May, if you do wake them, stop and wait. They settle
+  sooner than you would think.
 - Before you take the salvage, check your map for the shortest way back to
   the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you

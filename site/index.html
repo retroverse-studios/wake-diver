@@ -160,13 +160,13 @@
         <p class="note">You will not hear the shark. Look.</p>
       </div>
     </li>
-    <li id="w-dulcie">
-      <figure><img src="art/wreck-dulcie.jpg" width="900" height="658" alt="A painting: an old wooden sailing ship sunk among dark rocks, divers below"><span class="tag">Charted</span></figure>
+    <li class="live" id="w-dulcie">
+      <figure><img src="art/wreck-dulcie.jpg" width="900" height="658" alt="A painting: an old wooden sailing ship sunk among dark rocks, divers below"><span class="tag">In the cartridge</span></figure>
       <div class="body">
         <span class="no">Wreck 5</span>
         <h3>Dulcie May</h3>
         <span class="where">Pacific, the Galápagos · schooner · 1912 · 25 m</span>
-        <p>A wooden trading schooner on black rock. Sea lions sleep in her hold, and they do not mind a diver who keeps quiet.</p>
+        <p>A wooden trading schooner on black rock. Sea lions sleep in her, and they do not mind a diver who keeps quiet. Bump into something near one, or swim past without a pause, and they all wake; one gets up and barges into you. Kelp stands in her passages, with a knife aboard to cut it, and an eel guards the pay chest.</p>
         <p class="note">Walk soft. One wakes, they all wake.</p>
       </div>
     </li>
@@ -219,18 +219,20 @@
         <tr><th>Air that time takes, at 55 m</th><td>1 every 1.5 s</td><td>1 every 1.5 s</td><td>1 every 1 s</td></tr>
         <tr><th>Air that time takes, at 60 m</th><td>1 every 1.4 s</td><td>1 every 1.4 s</td><td>1 every 0.95 s</td></tr>
         <tr><th>Air that time takes, at 40 m</th><td>1 every 2 s</td><td>1 every 2 s</td><td>1 every 1.3 s</td></tr>
+        <tr><th>Air that time takes, at 25 m</th><td>1 every 2.85 s</td><td>1 every 2.85 s</td><td>1 every 1.9 s</td></tr>
         <tr><th>Air the Wick's spare tank gives</th><td>128</td><td>112</td><td>96</td></tr>
         <tr><th>The Plenty's weed as a dive starts</th><td>about 4 of 16</td><td>about 5 of 16</td><td>about 8 of 16</td></tr>
         <tr><th>Turns between the current's moves</th><td>6</td><td>4</td><td>3</td></tr>
         <tr><th>Air a cut with the knife takes</th><td>3</td><td>4</td><td>6</td></tr>
         <tr><th>Turns the Evensong's current flows, then slackens</th><td>6, then 4</td><td>7, then 3</td><td>8, then 2</td></tr>
+        <tr><th>Quiet turns before the Dulcie May's sea lions settle</th><td>4</td><td>6</td><td>8</td></tr>
       </tbody>
     </table>
   </div>
   <ul class="facts">
     <li><b>One tank</b>255 air. A step costs 1, or 2 with the chest. Time takes the rest.</li>
     <li><b>Play it by ear</b>Your breathing quickens when air runs low. The jellyfish pulses, and the shark beats lower and quicker.</li>
-    <li><b>128K, no extra chip</b>A 3E cartridge with RAM. The console's own 6507 does every sum and draws every dot.</li>
+    <li><b>256K, no extra chip</b>A 3E cartridge with RAM. The console's own 6507 does every sum and draws every dot.</li>
     <li><b>Tested every build</b>A cycle-exact 6507 plays the dive beside a model of the rules and checks every picture dot for dot.</li>
   </ul>
 </section>
@@ -238,9 +240,9 @@
 <section id="download">
   <p class="over">Take it home</p>
   <h2>Download</h2>
-  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is a play test build: four wrecks, finished and playable, not yet released.</p>
+  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is a play test build: five wrecks, finished and playable, not yet released.</p>
   <div class="buttons">
-    <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 128 KB · 3E</small></a>
+    <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 256 KB · 3E</small></a>
     <a class="btn" href="manual.html">Manual</a>
     <a class="btn" href="https://github.com/retroverse-studios/wake-diver">Source <small>MIT</small></a>
   </div>
@@ -259,8 +261,8 @@
     <li class="done"><b>Done</b>Calder's chart on the title: hold the button to see where the wrecks lie, the chosen one blinking.</li>
     <li class="done"><b>Done</b>The third wreck, the Plenty: weed that grows somewhere new each dive, a current on the left difficulty switch that moves it as you go, and a knife to cut it.</li>
     <li class="done"><b>Done</b>The fourth wreck, the Evensong: a current that makes her sing over every sound, lulls when you can hear again, a shark on her main deck and the Wick's hunter in her dark hold.</li>
-    <li class="next"><b>Next</b>The Dulcie May, where the sea lions must not hear you, bringing back a little of the wrecks before.</li>
-    <li><b>Later</b>The last mark, and what happened to Ruth Calder.</li>
+    <li class="done"><b>Done</b>The fifth wreck, the Dulcie May: sea lions asleep that wake at a sound and barge you round, kelp and a knife to cut it, and an eel before the chest.</li>
+    <li class="next"><b>Next</b>The last mark, and what happened to Ruth Calder.</li>
   </ol>
 </section>
 
@@ -309,7 +311,7 @@
     { id: 'wick', name: 'WICK', lon: -50, lat: 46, live: true },
     { id: 'plenty', name: 'PLENTY', lon: 15, lat: 36.5, live: true },
     { id: 'evensong', name: 'EVENSONG', lon: 62, lat: -24, live: true },
-    { id: 'dulcie', name: 'DULCIE MAY', lon: -91, lat: -1 },
+    { id: 'dulcie', name: 'DULCIE MAY', lon: -91, lat: -1, live: true },
     { id: 'noname', name: '?', lon: 128, lat: -57 }
   ];
   var cards = document.getElementById('wrecks');

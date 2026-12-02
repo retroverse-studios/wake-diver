@@ -75,6 +75,10 @@ t3      ds 1
 weed    = spos                  ; 2: a bit for each spot weed grows on, 1 grown (WLo, WHi in src/dive.inc)
 sown    = jdir                  ; 1 until the weed grows, as the dive starts
 sway    = jwait                 ; turns since the current last moved the weed
+; The Dulcie May has no jellyfish: the herd lives in its place.
+kelp    = jpos                  ; a bit for each kelp, 1 standing
+soft    = jdir                  ; 1: your last turn was a step into the hush round a sleeper
+herd    = jwait                 ; turns of quiet before the herd settles, 0 asleep
 ; At the title the clock is still, so its count holds the wreck chosen next,
 ; until SwitchWreck (src/cart_fixed.inc) goes to it.
 chosen  = airtick

@@ -62,7 +62,7 @@ Michael chose these on 2026-12-02, planning the third wreck and the rest.
 
 **23. Three of the wrecks are about the senses.** In the Wick they see you: your lamp gives you away. In the Evensong you cannot hear them: the ship's song covers the creatures' pulses, and in its lulls, when the current drops, the shark's beat comes through. In the Dulcie May they hear you: bumps, shots, cutting and swimming past a sleeper without a pause wake the sea lions, and one wakes them all. A woken sea lion barges into you, costs air, and turns you to face a random way. The Dulcie May is the Wick's stealth again, with sound for light. The last wreck takes away your sense of direction.
 
-**24. Later wrecks carry a little of the earlier ones.** The Evensong brings back sharks, a dark stretch where the lamp matters, and a few patches of weed that never move, with a knife aboard. The Dulcie May brings back the eel's hole and kelp, and perhaps a dark hold. Tools turn up where a wreck's dangers need them.
+**24. Later wrecks carry a little of the earlier ones.** The Evensong brings back sharks, a dark stretch where the lamp matters, and a few patches of weed that never move, with a knife aboard. The Dulcie May brings back the eel's hole and kelp (decision 30). Tools turn up where a wreck's dangers need them.
 
 **25. The Plenty is the weed wreck.** 40 m, lit like the Kittiwake, with a new maze of two decks that has loops, so there is always a second way round. Its salvage is the ship's bell. It has one eel and no shark or jellyfish: a shark could not hunt through weed.
 
@@ -81,6 +81,14 @@ Michael chose these on 2026-12-02, starting the Evensong.
 **27. The Evensong has two sharks and a dark hold.** A shark keeps her main deck, and her hold is dark, as the Wick is, with the Wick's hunter in it: the lamp matters there and nowhere else. An eel and the harpoon, as in the Kittiwake. No jellyfish: the console has room for two creatures that move, and both are sharks. No weed: there was not room for it as well.
 
 **28. The current is seen as well as heard.** While it flows the silt streams with it, and in a lull it falls straight, so the Evensong can be played with the sound low.
+
+**29. In the Dulcie May, noise near a sleeper wakes the herd, and quiet settles it.** Noise counts only within a short reach of a sleeping sea lion. One wakes, they all wake. After a run of quiet turns they settle again, so a mistake costs time and air but does not end the dive.
+
+**30. The Evensong keeps the dark hold; the Dulcie May brings back kelp and a knife.** Decision 24 left a dark hold open for the Dulcie May. A dark hold suits a wreck about quiet, but the Evensong already brings back the lamp, so the Dulcie May brings back the Plenty's weed instead, as kelp that stays put. Cutting it is noise.
+
+**31. An eel guards the way to the Dulcie May's salvage**, as in the Kittiwake.
+
+Michael chose 29 to 31 on 2026-12-02, starting the Dulcie May.
 
 Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 
@@ -126,6 +134,14 @@ Michael asked for ladders between decks, and how a player would know which way t
 - Only the hunter, in the hold, sees by your lamp. The main deck's shark sees you either way.
 - Her words are "SHE SINGS. LOOK." at the start. The messages fill the three slices of words now: the next wreck's words need a fourth.
 
+**The Dulcie May (2026-12-02), as built**
+
+- 25 m, lit, two decks. Four sea lions sleep in her: one on the main deck and two in the hold that never leave their squares, and one on a lair in the hold that gets up. All of them fill their squares, asleep or awake, except the one that roams, while it is up.
+- The hush is every square two or less from a sleeper on the same deck, counting across and along together. In it, noise is a bump into the hull, kelp or a sea lion, a cut, or a second step straight after another. A wait between steps is quiet.
+- Noise in the hush wakes the herd and starts a count of quiet turns, 4, 6 or 8 by level; more noise starts it again. The one that roams runs on the shark's rules in the shark's bytes. Its barge costs a bite of air and turns the diver to face a random way: "BARGED! WHICH WAY?". When the count runs out it is back asleep on its lair, a turn later if the diver is standing there: "THEY SETTLE AGAIN".
+- Two squares of kelp on the main deck, which never move, shown and blocked as the Plenty's weed is. The knife cuts them for the Plenty's air. An eel in the hold, on the only way to the chest. No harpoon, no jellyfish.
+- The herd lives in the jellyfish's bytes, the kelp too. The words needed a fourth slice, so they moved to slices 26 to 29. The cartridge grew to 256K, which decision 13 allows.
+
 **Levels**
 
 - Easy, Normal and Hard. A sting or a bite costs 12, 20 or 30 air. The harpoon holds 3, 3 or 2 spears. The shark sees 3, 6 or 6 squares. Time takes 1 air every 150, 150 or 100 frames.
@@ -160,7 +176,7 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 **Story (a draft, 2026-12-01)**
 
-- `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake, the Wick and the Plenty are in the cartridge. The Evensong, the Dulcie May and the unnamed sixth are only story so far. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.
+- `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake, the Wick and the Plenty were in the cartridge then. The Evensong and the Dulcie May followed; the unnamed sixth is only story so far. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.
 - The chart on the web page is the world in dots, 96 across, as decision 12's chart might look in the game.
 
 ## Open

@@ -14,8 +14,9 @@
 ; must, and HUNTER that its shark is the Wick's hunter. JELLY and SHARK say
 ; which creatures it has, and SHARK2 that a second shark has the jellyfish's
 ; place. TANK and KNIFE say what lies aboard in the harpoon's place, WEED that
-; weed grows on its squares in WeedSq, and FLOW that a current runs through
-; it. M_NEAR0 and the like are the words for what it has.
+; weed grows on its squares in WeedSq, FLOW that a current runs through it,
+; and HERD that sea lions sleep in it, among kelp. M_NEAR0 and the like are
+; the words for what it has.
         include "coretab.inc"   ; the maze (tools/views.py)
 
 ; ---------------------------------------------------------------- the room
@@ -83,6 +84,13 @@ DiveRestart
         lda #$FF
         sta event
         sta fheld               ; a button still down from before does nothing
+    IF HERD
+        sta srest               ; the one that roams is asleep, on its lair
+        lda #KELP_ALL           ; all the kelp stands
+        sta kelp
+        lda #0
+        sta soft
+    ENDIF
         lda SWCHB               ; the lamp as the switch has it
         and #$08
         sta lamp
@@ -280,15 +288,31 @@ Controls
         jsr Weedy
         bne .tangle
     ENDIF
+    IF HERD
+        jsr Blocked
+        bne .stopped
+    ENDIF
         txa
         jmp Move
 .bump   lda #M_BUMP
 .said   sta event
         lda #SFX_BUMP
         jsr Play
+    IF HERD
+        jsr Noise               ; a bump is noise
+    ENDIF
         jmp Look
     IF WEED
 .tangle lda #M_TANGLE           ; weed holds you as the hull does
+        bne .said
+    ENDIF
+    IF HERD
+.stopped
+        cmp #K_WEED
+        beq .kelpy
+        lda #M_AWAKE            ; a sea lion in the way
+        bne .said
+.kelpy  lda #M_TANGLE           ; kelp holds you as the hull does
         bne .said
     ENDIF
 .right  lda facing
@@ -435,6 +459,9 @@ Move
         adc #1
     ENDIF
         jsr SpendAir
+    IF HERD
+        jsr Soft
+    ENDIF
         jsr Creatures
         lda pos                 ; the ladder: climb it, to the other deck
         cmp #LADDER_D
@@ -529,6 +556,31 @@ Tap
         lda CutT,x
         bne .spend              ; always
     ENDIF
+    IF HERD
+        lda spears
+        bmi .wait               ; the knife is still on the deck
+        ldx facing
+        lda pos
+        clc
+        adc StepT,x
+        tax
+        jsr Blocked
+        beq .wait
+        cmp #K_WEED
+        bne .wait               ; a sea lion: the knife is not for it
+        ldy t2                  ; cut: the kelp is gone
+        lda KelpBit,y
+        eor kelp
+        sta kelp
+        lda #M_CUT
+        sta event
+        lda #SFX_SHOT
+        jsr Play
+        jsr Noise               ; cutting is noise
+        ldx skill
+        lda CutT,x
+        bne .spend              ; always
+    ENDIF
     IF !KNIFE && !TANK
         lda spears
         beq .wait
@@ -577,7 +629,12 @@ Tap
 .next   dec t3
         bne .along
     ENDIF
-.wait   lda #M_WAIT
+.wait
+    IF HERD
+        lda #0                  ; a pause: the next step may be quick
+        sta soft
+    ENDIF
+        lda #M_WAIT
         sta event
     IF !KNIFE && !TANK
         bne .spent
@@ -613,6 +670,9 @@ Creatures
     ENDIF
     IF FLOW
         jsr Tide
+    ENDIF
+    IF HERD
+        jsr Herd
     ENDIF
         ; falls into Eel
 
@@ -777,6 +837,13 @@ Bite
         sty sdir
         lda #REST
         sta srest
+    IF HERD
+        lda rnd                 ; a sea lion barges you round, to face any way
+        and #3
+        sta facing
+        lda #M_BARGE
+        jmp HurtA
+    ENDIF
         ; falls into Hurt
     ENDIF
 
@@ -964,6 +1031,102 @@ Swap2   lda spos
         rts
     ENDIF
 
+    IF HERD
+; Blocked: does kelp or a sea lion fill square X? Z clear if so, and A the
+; overlay it shows as; for kelp, its number in t2. Keeps X and Y. Block marks
+; their squares; the one that roams fills its lair only while the herd sleeps.
+        SUBROUTINE
+Blocked jsr Which
+        lda Block,y
+        and mb
+        beq .open
+        ldy #KELPS-1
+.k      txa
+        cmp KelpSq,y
+        beq .kelp
+        dey
+        bpl .k
+        cpx #LAIR_A
+        bne .lion
+        lda herd
+        bne .open               ; up and away from its lair
+.lion   lda #K_SLEEPS
+        ldy herd
+        beq .said
+        lda #K_WAKES
+.said   ldy t0
+        ora #0
+        rts
+.kelp   sty t2
+        lda KelpBit,y
+        and kelp
+        beq .open
+        lda #K_WEED
+        bne .said
+.open   ldy t0
+        lda #0
+        rts
+
+; Noise, made where you are: in the hush round a sleeper (Hush), it wakes
+; them all, or keeps them up for longer.
+        SUBROUTINE
+Noise   ldx pos
+        jsr Which
+        lda Hush,y
+        ldy t0
+        and mb
+        beq .out
+        lda herd
+        bne .up
+        lda #M_WOKE
+        sta event
+        lda #0                  ; the one that roams is up
+        sta srest
+.up     ldx skill
+        lda QuietT,x
+        sta herd
+.out    rts
+
+; Soft: a step into the hush straight after another is noise. A wait between
+; them is not.
+        SUBROUTINE
+Soft    ldx pos
+        jsr Which
+        lda Hush,y
+        ldy t0
+        and mb
+        beq .loud
+        lda soft
+        bne Noise
+        inc soft
+        rts
+.loud   lda #0
+        sta soft
+        rts
+
+; Herd: while they are up, a turn of quiet nearer settling. Settled, the one
+; that roams is back asleep on its lair, unless you are on it.
+        SUBROUTINE
+Herd    lda herd
+        beq .out
+        dec herd
+        bne .out
+        lda pos
+        cmp #LAIR_A
+        beq .stay
+        lda #LAIR_A
+        sta spos
+        lda #LAIR_A_DIR
+        sta sdir
+        lda #$FF
+        sta srest
+        lda #M_SETTLE
+        sta event
+.out    rts
+.stay   inc herd                ; not onto you: a turn more
+        rts
+    ENDIF
+
 ; Air also goes with time, with the map open too. Not on the way down.
         SUBROUTINE
 Clock   lda state
@@ -1114,8 +1277,29 @@ NewView lda #0
         clc
         adc StepT,x
         tax
+    IF HERD
+        jsr Which               ; Solid and Blocked at once, as quick as can be
+        lda Maze,y
+        and mb
+        bne .hull
+        lda Block,y
+        ldy t0
+        and mb
+        beq .through
+        jsr Blocked
+        beq .through
+        iny                     ; kelp or a sea lion in the next square: seen there, its
+        cpy #4                  ; sides shut, nothing past it. Further off it is not seen
+        beq .wall
+        sty seen
+        sta where               ; what it is, for the overlay
+        bne .wall               ; always
+.hull   ldy t0
+        jmp .wall
+    ELSE
         jsr Solid
         bne .wall
+    ENDIF
     IF WEED
         lda WeedOf,x            ; Weedy, quicker: this is the slowest look
         beq .through
@@ -1126,8 +1310,8 @@ NewView lda #0
         beq .wall
         sty seen
         bne .wall               ; always
-.through
     ENDIF
+.through
         stx t1
         iny
         cpy #4
@@ -1167,6 +1351,13 @@ NewView lda #0
         cmp t1
         bne .other
         lda KindOf,y
+    IF HERD
+        cpy #0
+        bne .notz
+        lda where               ; kelp, or a sea lion asleep or up
+        bne .kind               ; always
+.notz
+    ENDIF
         cpy #2
         bne .notel
         clc
@@ -1234,7 +1425,13 @@ NewView lda #0
 .calm   lda event
         bmi .look
         cmp #M_WAIT
+    IF HERD
+        beq .waited             ; the sea lions' words leave .set out of reach
+        jmp .set
+.waited
+    ELSE
         bne .set
+    ENDIF
         lda seen
         ora seen+1
         ora seen+2
@@ -1258,6 +1455,17 @@ NewView lda #0
         bne .set
 .noeel  lda seen
         beq .nojelly
+    IF HERD
+        lda where
+        cmp #K_WEED
+        beq .kelp
+        lda #M_SLEEPS           ; a sea lion asleep, or up
+        ldy herd
+        beq .set
+        lda #M_AWAKE
+        bne .set
+.kelp   lda seen
+    ENDIF
         cmp #1
         bne .moves
         lda #M_NEAR0
@@ -1341,6 +1549,11 @@ TimeT   .byte TIME_E, TIME_N, TIME_H        ; frames for each 1 of air time take
 LairT   .byte LAIR_A, LAIR_B, LAIR_C, LAIR_D    ; each shark's lairs: the first's, the second's
 LairDirT .byte LAIR_A_DIR, LAIR_B_DIR, LAIR_C_DIR, LAIR_D_DIR
 LairRowT .byte LAIR_ROW, 0, LAIR_ROW2
+        ENDIF
+        IF HERD
+QuietT  .byte 4, 6, 8                   ; quiet turns before the herd settles
+KelpBit .byte 1, 2, 4, 8, 16, 32, 64, 128
+CutT    .byte 3, 4, 6                   ; air a cut takes
         ENDIF
         IF FLOW
 FlowT   .byte 6, 7, 8                   ; turns the current flows

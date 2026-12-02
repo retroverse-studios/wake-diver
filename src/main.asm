@@ -15,7 +15,7 @@
 
         processor 6502
 
-SLICES          = 64            ; 128K. Each slice is 2K; the last is the kit's fixed slice
+SLICES          = 128           ; 256K. Each slice is 2K; the last is the kit's fixed slice
 SL_MENU         = 0             ; room 0: the Kittiwake's controls and rules
 SL_SQUARES      = 1             ; the kit's multiply tables. Nothing multiplies; the kit needs the slice
 SL_DATA         = 2             ; the kit's help pages. None; the kit needs the labels
@@ -25,19 +25,22 @@ SL_MAP          = 7             ; the map before anything is swum
 SL_PAINT        = 8             ; code: drawing
 SL_LIFE         = 9             ; code: colour, sound, silt and bubbles
 SL_DROP         = 10            ; the descent's picture, and the diver on the line
-SL_HUD          = 11            ; 11 to 13: the words
+SL_HUD          = 26            ; 26 to 29: the words. Slices 11 to 13 are empty
 SL_CUT          = 14            ; the ship cut open, and the diver on the ladder
 SL_MAP2         = 15            ; the Kittiwake's hold's map before anything is swum
 SL_WICK         = 16            ; the Wick's controls and rules
 SL_WMAP         = 17            ; the Wick's maps, its main deck's
 SL_WMAP2        = 18            ; and its hold's
-SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each: 19 to 22
+SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each: 19 to 23
 SL_PLENTY       = 32            ; the Plenty's controls and rules. A wreck's rules are 16 slices apart
 SL_PMAP         = 33            ; the Plenty's maps, its main deck's
 SL_PMAP2        = 34            ; and its hold's
 SL_EVENSONG     = 48            ; the Evensong's controls and rules
 SL_EMAP         = 49            ; the Evensong's maps, its main deck's
 SL_EMAP2        = 50            ; and its hold's
+SL_DULCIE       = 64            ; the Dulcie May's controls and rules
+SL_DMAP         = 65            ; the Dulcie May's maps, her main deck's
+SL_DMAP2        = 66            ; and her hold's
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
@@ -153,9 +156,9 @@ HelpHi  .byte 0
         rorg $F000
         incbin "drop.bin"
 
-        org SL_HUD * $800
+        org (SL_DROP + 1) * $800 ; the words' old slices, 11 to 13
         rorg $F000
-        incbin "hud.bin"        ; three slices
+        ds 3 * $800, $FF
 
         org SL_CUT * $800
         rorg $F000
@@ -181,11 +184,21 @@ HelpHi  .byte 0
         incbin "chart_wick.bin" ; the next slices
         incbin "chart_plenty.bin"
         incbin "chart_evensong.bin"
+        incbin "chart_dulcie.bin"
 
-; The empty slices, up to the Plenty's.
+; The empty slices, up to the words.
         org (SL_CHART + WRECKS) * $800
         rorg $F000
-        ds (SL_PLENTY - SL_CHART - WRECKS) * $800, $FF
+        ds (SL_HUD - SL_CHART - WRECKS) * $800, $FF
+
+        org SL_HUD * $800
+        rorg $F000
+        incbin "hud.bin"        ; four slices
+
+; The empty slices, up to the Plenty's.
+        org (SL_HUD + 4) * $800
+        rorg $F000
+        ds (SL_PLENTY - SL_HUD - 4) * $800, $FF
 
         org SL_PLENTY * $800
         rorg $F000
@@ -212,9 +225,24 @@ HelpHi  .byte 0
         incbin "map_evensong_0.bin"
         incbin "map_evensong_1.bin" ; the next slice
 
-; The empty slices, up to the fixed one.
+; The empty slices, up to the Dulcie May's.
         org (SL_EMAP2 + 1) * $800
         rorg $F000
-        ds (SLICES - SL_EMAP2 - 2) * $800, $FF
+        ds (SL_DULCIE - SL_EMAP2 - 1) * $800, $FF
+
+        org SL_DULCIE * $800
+        rorg $F000
+        include "dive_dulcie.inc"
+        ECHO "slice 64, the Dulcie May's rules:", [$F800 - *]d, "bytes free"
+
+        org SL_DMAP * $800
+        rorg $F000
+        incbin "map_dulcie_0.bin"
+        incbin "map_dulcie_1.bin" ; the next slice
+
+; The empty slices, up to the fixed one.
+        org (SL_DMAP2 + 1) * $800
+        rorg $F000
+        ds (SLICES - SL_DMAP2 - 2) * $800, $FF
 
         include "kit_fixed.inc"

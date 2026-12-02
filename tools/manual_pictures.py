@@ -5,6 +5,7 @@
     WRECK=1 python3 tools/manual_pictures.py         the Wick's, named wick-*.png
     WRECK=2 python3 tools/manual_pictures.py         the Plenty's, named plenty-*.png
     WRECK=3 python3 tools/manual_pictures.py         the Evensong's, named evensong-*.png
+    WRECK=4 python3 tools/manual_pictures.py         the Dulcie May's, named dulcie-*.png
 
 Also draws manual/dive.gif: the title, the descent, the walk in and the whole
 armed dive, a picture for each turn.
@@ -36,7 +37,7 @@ CHECK = os.environ.get("CHECK_MJS", os.path.expanduser("~/.claude/skills/atari-2
 ROM = os.path.join(ROOT, "build", "wake-diver.bin")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "manual", "pictures")
 
-FIRE = (150, 180, 300, 400)[T.WRECK]   # fire sends the diver down, after down at 100, 200... chose the wreck
+FIRE = (150, 180, 300, 400, 500)[T.WRECK]   # fire sends the diver down, after down at 100, 200... chose the wreck
 CHOOSE = [f"down@{100 * (n + 1)}" for n in range(T.WRECK)]
 WEED = 0            # the Plenty's weed as the dive starts (sown())
 START = FIRE + 340  # the first frame in the wreck: a tap of fire dives as it is let go, 10 frames on
@@ -259,9 +260,41 @@ def evensong():
     print(f"{len(pictures)} pictures of the Evensong in {os.path.relpath(OUT, ROOT)}")
 
 
+def dulcie():
+    """The Dulcie May's: the title, a sea lion asleep, the knife, kelp in the
+    way and cut, then the herd woken and the one that roams coming."""
+    m, script = fresh(), ""
+    path, m = T.search(m, lambda s: s.spears == T.LYING and s.pos + T.V.STEP[s.facing] == T.HARPOON
+                       and says(s) == "M_METAL", lambda s: 0)
+    script += path
+    close = len(script) - 1
+    for want, hurt in ((lambda s: s.spears == 0, False),
+                       (lambda s: says(s) == "M_SLEEPS", False),
+                       (lambda s: says(s) == "M_TANGLE", False),
+                       (lambda s: s.counts["cut weed"], False),
+                       (lambda s: s.counts["woke them"], True),
+                       (lambda s: says(s) in ("M_COMES", "M_LION"), True)):
+        path, m = T.search(m, want, lambda s: 0, hurt=hurt)
+        if path is None:
+            sys.exit("no way to the Dulcie May's pictures")
+        script += path
+    said = states(script)
+    roams = next(n for n in ("M_COMES", "M_LION") if n in said)
+    pictures = capture(script, {"took": "M_KNIFE", "sleeps": "M_SLEEPS", "kelp": "M_TANGLE", "cut": "M_CUT",
+                                "woke": "M_WOKE", "comes": roams},
+                       fixed={"title": FIRE - 10, "inside": START - 20}, pushes={"knife": close})
+    pictures.update(capture("", {}, fixed={"chart": FIRE + 90}, chart=(FIRE + 20, FIRE + 100)))
+    os.makedirs(OUT, exist_ok=True)
+    for name, im in pictures.items():
+        im.save(os.path.join(OUT, f"dulcie-{name}.png"), optimize=True)
+    print(f"{len(pictures)} pictures of the Dulcie May in {os.path.relpath(OUT, ROOT)}")
+
+
 def main():
     if not os.path.exists(ROM):
         sys.exit(f"{ROM}: run make first")
+    if T.WRECK == 4:
+        return dulcie()
     if T.WRECK == 3:
         return evensong()
     if T.WRECK == 2:
