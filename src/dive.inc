@@ -15,8 +15,10 @@
 ; which creatures it has, and SHARK2 that a second shark has the jellyfish's
 ; place. TANK and KNIFE say what lies aboard in the harpoon's place, WEED that
 ; weed grows on its squares in WeedSq, FLOW that a current runs through it,
-; and HERD that sea lions sleep in it, among kelp. M_NEAR0 and the like are
-; the words for what it has.
+; KELP that kelp stands in it, and HERD that sea lions sleep among it. DOORS
+; is how many of its doorways lead elsewhere (the last wreck's), FINDS that
+; Calder's trail lies in it, and DEPTHS that its depth is chosen each dive.
+; M_NEAR0 and the like are the words for what it has.
         include "coretab.inc"   ; the maze (tools/views.py)
 
 ; ---------------------------------------------------------------- the room
@@ -86,10 +88,17 @@ DiveRestart
         sta fheld               ; a button still down from before does nothing
     IF HERD
         sta srest               ; the one that roams is asleep, on its lair
+    ENDIF
+    IF DOORS
+        sta wire                ; not wired yet (Rewire)
+    ENDIF
+    IF KELP
         lda #KELP_ALL           ; all the kelp stands
         sta kelp
+      IF HERD
         lda #0
         sta soft
+      ENDIF
     ENDIF
         lda SWCHB               ; the lamp as the switch has it
         and #$08
@@ -198,6 +207,16 @@ Controls
         jsr Sow
 .sown
     ENDIF
+    IF DOORS
+        lda wire                ; the dive starts, its first view drawn: the doorways are wired
+        bpl .wired
+        lda unit
+        cmp #U_LOOK
+        bcc .wired
+        FARCALL SL_XDOORS, Rewire       ; src/doors.inc
+        rts
+.wired
+    ENDIF
     IF DARK
         lda SWCHB               ; the Colour/B&W switch is the lamp. Not a turn
         and #$08
@@ -288,7 +307,7 @@ Controls
         jsr Weedy
         bne .tangle
     ENDIF
-    IF HERD
+    IF KELP
         jsr Blocked
         bne .stopped
     ENDIF
@@ -306,13 +325,16 @@ Controls
 .tangle lda #M_TANGLE           ; weed holds you as the hull does
         bne .said
     ENDIF
-    IF HERD
+    IF KELP
 .stopped
+      IF HERD
         cmp #K_WEED
         beq .kelpy
         lda #M_AWAKE            ; a sea lion in the way
         bne .said
-.kelpy  lda #M_TANGLE           ; kelp holds you as the hull does
+.kelpy
+      ENDIF
+        lda #M_TANGLE           ; kelp holds you as the hull does
         bne .said
     ENDIF
 .right  lda facing
@@ -449,7 +471,13 @@ Move
         sec
         adc got
     ELSE
-.free   sta pos
+.free
+      IF DOORS
+        tax                     ; a doorway that leads elsewhere (src/doors.inc)
+        FARCALL SL_XDOORS, DoorTo
+        txa
+      ENDIF
+        sta pos
         lda #$FF
         sta event
         lda #SFX_STEP
@@ -510,6 +538,27 @@ Move
         lda #SFX_GOLD
         jsr Play
 .nothing
+    IF FINDS
+        lda pos                 ; Calder's lamp or slate: 1 or 2 in trail, taken
+        ldx #1
+        cmp #LAMP_POS
+        beq .find
+        inx
+        cmp #SLATE_POS
+        bne .looked
+.find   txa
+        and trail
+        bne .looked
+        txa
+        ora trail
+        sta trail
+        lda FindT-1,x
+        sta event
+        lda #SFX_GOLD
+        jsr Play
+        jmp Look
+.looked
+    ENDIF
         lda got
         bne .home
         lda pos
@@ -517,7 +566,7 @@ Move
         bne .view
         lda #1
         sta got
-        lda #M_GOT
+        lda #M_SALVAGE
         sta event
         lda #SFX_GOLD
         jsr Play
@@ -556,7 +605,7 @@ Tap
         lda CutT,x
         bne .spend              ; always
     ENDIF
-    IF HERD
+    IF KELP
         lda spears
         bmi .wait               ; the knife is still on the deck
         ldx facing
@@ -566,8 +615,10 @@ Tap
         tax
         jsr Blocked
         beq .wait
+      IF HERD
         cmp #K_WEED
         bne .wait               ; a sea lion: the knife is not for it
+      ENDIF
         ldy t2                  ; cut: the kelp is gone
         lda KelpBit,y
         eor kelp
@@ -576,7 +627,9 @@ Tap
         sta event
         lda #SFX_SHOT
         jsr Play
+      IF HERD
         jsr Noise               ; cutting is noise
+      ENDIF
         ldx skill
         lda CutT,x
         bne .spend              ; always
@@ -885,6 +938,18 @@ SpendAir
         rts
 
     IF WEED
+; Rnd: the next random number, in A.
+        SUBROUTINE
+Rnd     lsr rnd
+        bcc .r
+        lda rnd
+        eor #$B8
+        sta rnd
+.r      lda rnd
+        rts
+    ENDIF
+
+    IF WEED
 ; Weedy: is square X grown weed? Z clear if so, and its spot in t2. Keeps X
 ; and Y. WeedOf has 1 + each square's spot, 0 where no weed grows, and WeedSq
 ; the square of each spot (tools/views.py). Grown: the same, with A = WeedOf,x
@@ -913,15 +978,6 @@ Flip    lda weed
         lda weed+1
         eor WHi,y
         sta weed+1
-        rts
-
-; Rnd: the next random number, in A.
-Rnd     lsr rnd
-        bcc .r
-        lda rnd
-        eor #$B8
-        sta rnd
-.r      lda rnd
         rts
 
 ; Sow: as the dive starts, weed grows on a random set of its squares: a
@@ -1031,21 +1087,27 @@ Swap2   lda spos
         rts
     ENDIF
 
-    IF HERD
+    IF KELP
 ; Blocked: does kelp or a sea lion fill square X? Z clear if so, and A the
 ; overlay it shows as; for kelp, its number in t2. Keeps X and Y. Block marks
 ; their squares; the one that roams fills its lair only while the herd sleeps.
         SUBROUTINE
-Blocked jsr Which
+Blocked
+      IF HERD
+        jsr Which
         lda Block,y
         and mb
         beq .open
+      ELSE
+        sty t0                  ; only kelp: look for it
+      ENDIF
         ldy #KELPS-1
 .k      txa
         cmp KelpSq,y
         beq .kelp
         dey
         bpl .k
+      IF HERD
         cpx #LAIR_A
         bne .lion
         lda herd
@@ -1054,18 +1116,24 @@ Blocked jsr Which
         ldy herd
         beq .said
         lda #K_WAKES
-.said   ldy t0
-        ora #0
-        rts
+        bne .said
+      ELSE
+        bmi .open               ; not kelp
+      ENDIF
 .kelp   sty t2
         lda KelpBit,y
         and kelp
         beq .open
         lda #K_WEED
-        bne .said
+.said   ldy t0
+        ora #0
+        rts
 .open   ldy t0
         lda #0
         rts
+    ENDIF
+
+    IF HERD
 
 ; Noise, made where you are: in the hush round a sleeper (Hush), it wakes
 ; them all, or keeps them up for longer.
@@ -1133,9 +1201,18 @@ Clock   lda state
         ora desc
         bne .out
         inc airtick
+    IF DEPTHS
+        lda skill               ; this dive's depth's pace
+        clc
+        adc deep
+        tax
+        lda airtick
+        cmp DepthTime,x
+    ELSE
         lda airtick
         ldx skill
         cmp TimeT,x
+    ENDIF
         bcc .out
         lda #0
         sta airtick
@@ -1178,7 +1255,18 @@ NewView lda #0
         ldx jwait
         bpl .j
       ENDIF
+      IF FINDS
+        ldx #0                  ; in the hold Calder's slate, till it is taken
+        bit pos
+        bpl .j1
+        lda trail
+        and #2
+        bne .j1
+        ldx #SLATE_POS
+.j1     txa                     ; on the main deck, weed from the look ahead
+      ELSE
         lda #0                  ; or weed, from the look ahead, takes the jellyfish's place
+      ENDIF
     ENDIF
 .j      sta where
     IF SHARK
@@ -1193,6 +1281,17 @@ NewView lda #0
         bpl .e
         lda #0
 .e      sta where+2
+    IF FINDS
+        bit pos                 ; on the main deck Calder's lamp, till it is taken
+        bmi .tank
+        lda trail
+        lsr
+        lda #LAMP_POS
+        bcc .c
+        lda #0
+        beq .c                  ; always
+.tank
+    ENDIF
         lda #CHEST_POS
         ldx got
         beq .c
@@ -1277,7 +1376,8 @@ NewView lda #0
         clc
         adc StepT,x
         tax
-    IF HERD
+    IF KELP
+      IF HERD
         jsr Which               ; Solid and Blocked at once, as quick as can be
         lda Maze,y
         and mb
@@ -1286,6 +1386,15 @@ NewView lda #0
         ldy t0
         and mb
         beq .through
+      ELSE
+        jsr Solid
+        bne .wall
+        cpx #KELP_A             ; two kelp, and nothing else that blocks
+        beq .kelpy
+        cpx #KELP_B
+        bne .through
+.kelpy
+      ENDIF
         jsr Blocked
         beq .through
         iny                     ; kelp or a sea lion in the next square: seen there, its
@@ -1294,8 +1403,10 @@ NewView lda #0
         sty seen
         sta where               ; what it is, for the overlay
         bne .wall               ; always
+      IF HERD
 .hull   ldy t0
         jmp .wall
+      ENDIF
     ELSE
         jsr Solid
         bne .wall
@@ -1315,7 +1426,12 @@ NewView lda #0
         stx t1
         iny
         cpy #4
+    IF FINDS
+        beq .wall               ; the last wreck's look is too long to branch round
+        jmp .next
+    ELSE
         bne .next
+    ENDIF
 .wall   tya                     ; and how far the lamp lights, * 16
     IF DARK
       IF DARK == 2
@@ -1344,19 +1460,30 @@ NewView lda #0
         ldx #2                  ; the place
         ldy #1                  ; this distance
 .dist   sty t1
-        lda #0
-        sta t2                  ; this thing
-.thing  ldy t2
-        lda seen,y
+        ldy #0                  ; this thing
+.thing  lda seen,y
         cmp t1
         bne .other
         lda KindOf,y
-    IF HERD
+    IF KELP
         cpy #0
         bne .notz
+      IF FINDS
+        bit where               ; Calder's slate: its square, in the hold
+        bmi .kind
+      ENDIF
         lda where               ; kelp, or a sea lion asleep or up
         bne .kind               ; always
 .notz
+    ENDIF
+    IF FINDS
+        cpy #3
+        bne .notl
+        bit pos                 ; the hold: her tank
+        bmi .kind
+        lda #K_LAMP             ; the main deck: her lamp
+        bne .kind
+.notl
     ENDIF
         cpy #2
         bne .notel
@@ -1377,9 +1504,8 @@ NewView lda #0
         sta objk,x
         dex
         bmi .full
-.other  inc t2
-        lda t2
-        cmp #7
+.other  iny
+        cpy #7
         bne .thing
         ldy t1
         iny
@@ -1395,15 +1521,21 @@ NewView lda #0
         inx                     ; no air: red
         lda #M_OUT
         jmp .set
-.won    lda #M_WIN
+.won
+    IF FINDS
+        ldy trail               ; aboard: the ending, by what of her trail you found
+        lda EndT,y
+    ELSE
+        lda #M_WIN
+    ENDIF
         jmp .set
 .quiet  lda #M_CALM              ; nothing to say: how the air is
         ldy air
-        bmi .won+2              ; to .won's jmp .set
+        bmi .said
         cpy #AIR_LOW
         lda #M_LOW               ; or the next, M_HALF, with the carry
         adc #0
-        jmp .set
+.said   jmp .set
 .alive
     IF JELLY || SHARK2
         lda seen                ; the jellyfish or the shark next to you
@@ -1455,6 +1587,13 @@ NewView lda #0
         bne .set
 .noeel  lda seen
         beq .nojelly
+    IF FINDS
+        bit pos                 ; in the hold, it is Calder's slate
+        bpl .notslate
+        lda #M_SLATE
+        bne .said
+.notslate
+    ENDIF
     IF HERD
         lda where
         cmp #K_WEED
@@ -1552,8 +1691,14 @@ LairRowT .byte LAIR_ROW, 0, LAIR_ROW2
         ENDIF
         IF HERD
 QuietT  .byte 4, 6, 8                   ; quiet turns before the herd settles
+        ENDIF
+        IF KELP
 KelpBit .byte 1, 2, 4, 8, 16, 32, 64, 128
 CutT    .byte 3, 4, 6                   ; air a cut takes
+        ENDIF
+        IF FINDS
+FindT   .byte M_HERLAMP, M_HERSLATE     ; Calder's lamp and slate, found
+EndT    .byte M_END0, M_END1, M_END1, M_END2    ; aboard with her tank, and none, one or both of them
         ENDIF
         IF FLOW
 FlowT   .byte 6, 7, 8                   ; turns the current flows

@@ -25,13 +25,13 @@ SL_MAP          = 7             ; the map before anything is swum
 SL_PAINT        = 8             ; code: drawing
 SL_LIFE         = 9             ; code: colour, sound, silt and bubbles
 SL_DROP         = 10            ; the descent's picture, and the diver on the line
-SL_HUD          = 26            ; 26 to 29: the words. Slices 11 to 13 are empty
+SL_HUD          = 26            ; 26 to 30: the words. Slices 11 to 13 are empty
 SL_CUT          = 14            ; the ship cut open, and the diver on the ladder
 SL_MAP2         = 15            ; the Kittiwake's hold's map before anything is swum
 SL_WICK         = 16            ; the Wick's controls and rules
 SL_WMAP         = 17            ; the Wick's maps, its main deck's
 SL_WMAP2        = 18            ; and its hold's
-SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each: 19 to 23
+SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each: 19 to 24
 SL_PLENTY       = 32            ; the Plenty's controls and rules. A wreck's rules are 16 slices apart
 SL_PMAP         = 33            ; the Plenty's maps, its main deck's
 SL_PMAP2        = 34            ; and its hold's
@@ -41,6 +41,10 @@ SL_EMAP2        = 50            ; and its hold's
 SL_DULCIE       = 64            ; the Dulcie May's controls and rules
 SL_DMAP         = 65            ; the Dulcie May's maps, her main deck's
 SL_DMAP2        = 66            ; and her hold's
+SL_NONAME       = 80            ; the last wreck's controls and rules
+SL_XMAP         = 81            ; her maps, her main deck's
+SL_XMAP2        = 82            ; and her hold's
+SL_XDOORS       = 83            ; and her doorways (src/doors.inc)
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
@@ -185,6 +189,7 @@ HelpHi  .byte 0
         incbin "chart_plenty.bin"
         incbin "chart_evensong.bin"
         incbin "chart_dulcie.bin"
+        incbin "chart_noname.bin"
 
 ; The empty slices, up to the words.
         org (SL_CHART + WRECKS) * $800
@@ -193,12 +198,12 @@ HelpHi  .byte 0
 
         org SL_HUD * $800
         rorg $F000
-        incbin "hud.bin"        ; four slices
+        incbin "hud.bin"        ; five slices
 
 ; The empty slices, up to the Plenty's.
-        org (SL_HUD + 4) * $800
+        org (SL_HUD + 5) * $800
         rorg $F000
-        ds (SL_PLENTY - SL_HUD - 4) * $800, $FF
+        ds (SL_PLENTY - SL_HUD - 5) * $800, $FF
 
         org SL_PLENTY * $800
         rorg $F000
@@ -240,9 +245,29 @@ HelpHi  .byte 0
         incbin "map_dulcie_0.bin"
         incbin "map_dulcie_1.bin" ; the next slice
 
-; The empty slices, up to the fixed one.
+; The empty slices, up to the last wreck's.
         org (SL_DMAP2 + 1) * $800
         rorg $F000
-        ds (SLICES - SL_DMAP2 - 2) * $800, $FF
+        ds (SL_NONAME - SL_DMAP2 - 1) * $800, $FF
+
+        org SL_NONAME * $800
+        rorg $F000
+        include "dive_noname.inc"
+        ECHO "slice 80, the last wreck's rules:", [$F800 - *]d, "bytes free"
+
+        org SL_XMAP * $800
+        rorg $F000
+        incbin "map_noname_0.bin"
+        incbin "map_noname_1.bin" ; the next slice
+
+        org SL_XDOORS * $800
+        rorg $F000
+        include "doors.inc"
+        ECHO "slice 83, the last wreck's doorways:", [$F800 - *]d, "bytes free"
+
+; The empty slices, up to the fixed one.
+        org (SL_XDOORS + 1) * $800
+        rorg $F000
+        ds (SLICES - SL_XDOORS - 2) * $800, $FF
 
         include "kit_fixed.inc"

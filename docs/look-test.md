@@ -95,14 +95,14 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | --- | --- |
 | The descent and the walk | 5.1 seconds from pressing fire to the first view |
 | A turn, from push to new picture | 11 to 14 frames, up to about a quarter of a second. The old view stays up until then. A climb shows for 51 frames more |
-| Looking round, at its longest | 44.8 of the 52 timer ticks its spell has in the Kittiwake, over 15,432 placings; 42.3 in the Wick, lamp on and off, over 29,736 |
+| Looking round, at its longest | Of the 52 timer ticks its spell has, 46 may be used: the Kittiwake 41.6, over 15,432 placings; the Wick 39.2, lamp on and off, over 29,736; the Plenty 41.7; the Evensong 42.3; the Dulcie May 42.0; the last wreck 43.3, over 21,936 |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
 | Pictures against the Python model | Kittiwake: 2,074 of the title and the descent, 3,334 views, 104 maps and 1,950 frames of climbs. Wick: 2,072, 3,654 views with the lamp on and off, 106 maps and 2,200 frames of climbs. All dot for dot |
 | Winning unhurt | Kittiwake: a solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare. Wick: 119 pushes, 124 to spare, at every level. The harpoon is not needed in either. On Hard the air also goes faster with time, so a slow player feels it |
 | The lamp | With it out, the Wick's hunter never once saw the diver over 500 pushes spent going after it |
 | Climbing | The cutaway and the diver at each of 35 places on the ladder match the model, down and up |
-| Space left | The cartridge is 256K. 263 bytes in the Kittiwake's rules slice, 264 in the Wick's, 53 in the Plenty's, 93 in the Evensong's and 29 in the Dulcie May's, 77 in the drawing's, 253 in colour and sound's, 9 in the fixed slice. Slices 11 to 13, 24, 25, 30, 31, 35 to 47, 51 to 63 and 67 to 126 are empty |
+| Space left | The cartridge is 256K. 270 bytes in the Kittiwake's rules slice, 271 in the Wick's, 60 in the Plenty's, 100 in the Evensong's, 36 in the Dulcie May's and 62 in the last wreck's, 1,911 in her doorways' slice, 33 in the drawing's, 218 in colour and sound's, 9 in the fixed slice. Slices 11 to 13, 25, 31, 35 to 47, 51 to 63, 67 to 79 and 84 to 126 are empty |
 
 The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
 

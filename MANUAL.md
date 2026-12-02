@@ -2,15 +2,15 @@
 ### Instructions · RetroVerse Studios · For the Atari 2600
 
 *Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for the
-play test cartridge, which holds the first five wrecks on the chart.*
+play test cartridge, which holds all six wrecks on the chart.*
 
 ---
 
 <!-- DRAFT, 2026-12-01. The story, the chart and the wrecks' notes are a
 first draft for the author to rewrite, as Deep Six's were. The Kittiwake, the
-Wick, the Plenty, the Evensong and the Dulcie May are in the cartridge. The
-last wreck is story so far: its creatures and rules come from
-docs/setting-ideas.md and nothing about it is decided. The rules sections describe the cartridge as built and tested. -->
+Wick, the Plenty, the Evensong, the Dulcie May and the last wreck are all in
+the cartridge. The words Calder left, on her slate and at the three
+endings, are a draft too. The rules sections describe the cartridge as built and tested. -->
 
 <img src="art/box-front.png" width="400" alt="The box: WAKE DIVER over a painting of a diver with a lamp in the flooded corridor of a sunken ship">
 
@@ -43,7 +43,7 @@ Start where she started. The first mark is the easy one.
 ## The chart
 
 Calder's six wrecks, in the order she marked them. This cartridge holds the
-first five. The last is on the chart, and it is not in the cartridge yet.
+all six.
 
 ### 1. Kittiwake
 
@@ -121,8 +121,8 @@ the left joystick.
 below.*
 
 Under the picture are the wreck and the level. Push the stick up or down to
-choose the wreck: the Kittiwake, the Wick, the Plenty, the Evensong or the
-Dulcie May. Push it left or right to choose
+choose the wreck: the Kittiwake, the Wick, the Plenty, the Evensong, the
+Dulcie May or the last, with no name. Push it left or right to choose
 the level, or press SELECT to step through all three. Then tap the button:
 the diver goes over the side as you let it go.
 
@@ -210,7 +210,8 @@ Dulcie May's 25 metres the tank lasts eight sevenths as long, at the
 Plenty's 40 metres the tank lasts four fifths as long, at the Evensong's 55
 metres eight thirteenths as long, and at the Wick's 60 metres four sevenths
 as long. Your map shows the
-depth under the deck's name.
+depth under the deck's name. Nobody knows how deep the last wreck lies: see
+**The last mark**.
 
 When there is nothing else to say, the words tell you how your air is:
 **Half your air is gone** at half a tank, and **Air low. Hurry.** when it
@@ -408,6 +409,47 @@ Kittiwake. With no harpoon aboard, you cannot spear it: time your pass.
 
 ---
 
+## The last mark
+
+<img src="manual/pictures/noname-title.png" width="448" alt="The title with NO NAME between the arrows">
+
+She is on no list, and nobody knows how deep she lies. Her depth is
+different on every dive, somewhere from 50 to 80 metres, and the deeper she
+lies the faster the air goes. The words tell you as you arrive. Your map
+says only **? M**.
+
+<img src="manual/pictures/noname-depth.png" width="448" alt="A corridor on the main deck, and SHE LIES AT 70 M">
+
+Some of her doorways lead somewhere else. Swim through one and you come out
+of another doorway on the same deck, facing the way you were going, so the
+corridor seems to go on. Nothing in the view shows it. Your map does: it
+marks only where you have been, and after a doorway like that, the passages
+you swam no longer join up. Which doorway leads where changes on every
+dive. On her main deck every one of them leads somewhere else. In her hold,
+on some dives they do and on some they do not.
+
+<img src="manual/pictures/noname-map.png" width="448" alt="The map of the main deck, the passages swum in two pieces that do not join, and MAIN DECK. ? M">
+
+Her hold is dark, as the Evensong's is, with the Wick's hunter in it,
+seeing only your light. Kelp stands in two places on her main deck, with a
+knife lying there to cut it, as in the Dulcie May. An eel guards the way to
+the end of the trail.
+
+<img src="manual/pictures/noname-lure.png" width="448" alt="The dark hold, lit two squares ahead, and far off a small fish with a light over its head, A LIGHT IN THE DARK">
+
+Calder left a trail. Her lamp lies near the way in, and her slate deeper
+down, in the hold. Swim onto each to take it. Each one tells you something
+about the way on. At the end of the trail lies her tank: bring it home, as
+you would any salvage. How much of her trail you found decides how the
+story ends.
+
+<img src="manual/pictures/noname-lamp.png" width="448" alt="Something small far down a corridor on the main deck, and SOMETHING GLINTS">
+<img src="manual/pictures/noname-found.png" width="448" alt="A corridor with kelp at the end, and HER LAMP POINTS DOWN">
+<img src="manual/pictures/noname-slate.png" width="448" alt="The dark hold, a slate written on standing on the deck ahead, and A SLATE ON THE DECK">
+<img src="manual/pictures/noname-tank.png" width="448" alt="A wall in the dark hold, and HER TANK. EMPTY. SHUT.">
+
+---
+
 ## What lives aboard
 
 Three creatures share the Kittiwake with you. None of them can be fought by
@@ -514,6 +556,9 @@ switched off.
 | Air that time takes, at 60 metres | 1 every 1.4 seconds | 1 every 1.4 seconds | 1 every 0.95 seconds |
 | Air that time takes, at 40 metres | 1 every 2 seconds | 1 every 2 seconds | 1 every 1.3 seconds |
 | Air that time takes, at 25 metres | 1 every 2.85 seconds | 1 every 2.85 seconds | 1 every 1.9 seconds |
+| Air that time takes, at 50 metres | 1 every 1.7 seconds | 1 every 1.7 seconds | 1 every 1.1 seconds |
+| Air that time takes, at 70 metres | 1 every 1.25 seconds | 1 every 1.25 seconds | 1 every 0.85 seconds |
+| Air that time takes, at 80 metres | 1 every 1.1 seconds | 1 every 1.1 seconds | 1 every 0.75 seconds |
 | Air the Wick's spare tank gives | 128 | 112 | 96 |
 | The Plenty's weed as a dive starts, of 16 squares | about 4 | about 5 | about 8 |
 | Turns between the current's moves, in the Plenty | 6 | 4 | 3 |
@@ -551,6 +596,10 @@ nothing.
   cheaper than a barge.
 - In the Dulcie May, if you do wake them, stop and wait. They settle
   sooner than you would think.
+- In the last wreck, trust your map over the corridor. Open it after every
+  doorway, and you will see where you came out.
+- In the last wreck, the doorways change every dive, and so does the
+  depth. Learn the decks, not the way through.
 - Before you take the salvage, check your map for the shortest way back to
   the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you

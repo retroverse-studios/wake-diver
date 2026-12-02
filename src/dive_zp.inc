@@ -66,7 +66,7 @@ rnd     ds 1
 pb      ds 4                    ; bubbles' rows. Bit 7: on screen. $7F: gone
 ps      ds SPECKS               ; silt's rows. Bit 7: on screen
 px      ds SPECKS               ; silt's dots across
-wreck   ds 1                    ; the slice of the rules of the wreck dived: SL_MENU, SL_WICK, SL_PLENTY or SL_EVENSONG
+wreck   ds 1                    ; the slice of the rules of the wreck dived: SL_MENU, SL_WICK and so on
 lamp    ds 1                    ; the Colour/B&W switch as last seen: 8 the lamp is on, 0 off
 t1      ds 1
 t2      ds 1
@@ -79,9 +79,15 @@ sway    = jwait                 ; turns since the current last moved the weed
 kelp    = jpos                  ; a bit for each kelp, 1 standing
 soft    = jdir                  ; 1: your last turn was a step into the hush round a sleeper
 herd    = jwait                 ; turns of quiet before the herd settles, 0 asleep
+; The last wreck has no jellyfish either: its kelp has the same byte as the
+; Dulcie May's, and the doorways' wiring and the depth have the others.
+wire    = jdir                  ; this dive's wiring, 8 for each, or $FF not yet wired
+deep    = jwait                 ; this dive's depth, 3 for each, into DepthTime
 ; At the title the clock is still, so its count holds the wreck chosen next,
 ; until SwitchWreck (src/cart_fixed.inc) goes to it.
 chosen  = airtick
 ; Calder's chart is only ever up at the title, so in the dive its byte is the
 ; Evensong's current: turns it has flowed, or with bit 7 set, slackened.
 tide    = chart
+; And in the last wreck, Calder's trail: 1 her lamp found, 2 her slate.
+trail   = chart

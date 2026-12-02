@@ -742,7 +742,7 @@ SkyOff  lda #0
             ECHO "the levels' messages must be in the order of the levels"
             ERR
         ENDIF
-        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / 16 || M_W_PLENTY != M_W_KITTIWAKE + SL_PLENTY / 16 || M_W_EVENSONG != M_W_KITTIWAKE + SL_EVENSONG / 16 || M_W_DULCIE != M_W_KITTIWAKE + SL_DULCIE / 16
+        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / 16 || M_W_PLENTY != M_W_KITTIWAKE + SL_PLENTY / 16 || M_W_EVENSONG != M_W_KITTIWAKE + SL_EVENSONG / 16 || M_W_DULCIE != M_W_KITTIWAKE + SL_DULCIE / 16 || M_W_NONAME != M_W_KITTIWAKE + SL_NONAME / 16
             ECHO "the wrecks' names must be in the order of their slices"
             ERR
         ENDIF
@@ -949,7 +949,7 @@ MapRows lda #80
 
 ; ---------------------------------------------------------------- tables
 PtBit   .byte 1, 2, 4, 8
-MapSlice .byte SL_MAP, SL_MAP2, SL_WMAP, SL_WMAP2, SL_PMAP, SL_PMAP2, SL_EMAP, SL_EMAP2, SL_DMAP, SL_DMAP2
+MapSlice .byte SL_MAP, SL_MAP2, SL_WMAP, SL_WMAP2, SL_PMAP, SL_PMAP2, SL_EMAP, SL_EMAP2, SL_DMAP, SL_DMAP2, SL_XMAP, SL_XMAP2
 LeftBits .byte $00,$80,$C0,$E0,$F0,$F8,$FC,$FE,$FF
 BarFrom .byte 2, 4, 6, 8
 BarTo   .byte 4, 6, 8, 10

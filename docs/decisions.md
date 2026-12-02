@@ -90,6 +90,22 @@ Michael chose these on 2026-12-02, starting the Evensong.
 
 Michael chose 29 to 31 on 2026-12-02, starting the Dulcie May.
 
+**32. The last wreck's corridors join up wrong: some doorways lead elsewhere.** A few doorways look like any other, but swimming through one puts you somewhere else on the deck. The view never shows the trick; the map, which marks only where you have been, is how you find it out. Which doorway leads where is chosen afresh on every dive, so neither Calder's notes nor your memory of the last dive can be trusted. The maze itself stays the same.
+
+**33. She brings back the dark, the hunter, and weed with the knife.** Her hold is dark, with the Wick's hunter in it, and kelp stands on her main deck, with a knife aboard to cut it. An eel, as always. No sleepers: there was RAM for the hunter or a sea lion that gets up, not both with the kelp, and Michael chose to drop the sea lions.
+
+**34. Her depth is different on every dive**, chosen as you go down, and the deeper the faster the air goes, as decision 18 has it. The chart says "depth ?".
+
+**35. Three finds, one ending that grows with them.** Calder is not found alive: you have come too far on her old chart for that to be believable, and finding her body would close the story. Instead her things make a trail, each one a pointer deeper and a hint for the dive:
+
+- her lamp, near the way in, switched off and set down pointing the way she went;
+- her slate, deeper, with her last notes, half working notes and half message, written calm;
+- her tank, deepest, past the hunter in the dark: empty, the valve shut, set down neatly with the harness unbuckled. She took it off on purpose, and nobody can tell you why.
+
+The lamp and the slate are picked up as you pass. The tank is what you bring home, in the salvage's place. The ending's words grow with how much of the trail you found: the tank alone, the tank and one more, or all three. Her fate stays open.
+
+Michael chose 32 to 35 on 2026-12-02, starting the last wreck.
+
 Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 
 ## Chosen while building
@@ -142,6 +158,17 @@ Michael asked for ladders between decks, and how a player would know which way t
 - Two squares of kelp on the main deck, which never move, shown and blocked as the Plenty's weed is. The knife cuts them for the Plenty's air. An eel in the hold, on the only way to the chest. No harpoon, no jellyfish.
 - The herd lives in the jellyfish's bytes, the kelp too. The words needed a fourth slice, so they moved to slices 26 to 29. The cartridge grew to 256K, which decision 13 allows.
 
+**The last wreck (2026-12-02), as built**
+
+- Her maze is her own. Six doorways lead elsewhere, x in `tools/views.py`: four on the main deck and two in the hold, each in a corridor that runs east and west, so you come out facing along the corridor you seem to be in. A doorway leads only to another on its deck.
+- There are eight ways to wire them. On the main deck every doorway leads somewhere else; the hold's two swap places in half of them and lead nowhere strange in the rest. `tools/views.py` checks every wiring: the knife can be reached without cutting kelp, the eel is on every way to the tank, all of Calder's things can be reached, and from anywhere you can get to there is a way back to the hatch. All eighteen possible wirings pass, and eight spread among them are kept.
+- As the dive starts, once the first view is up, the wiring and the depth are chosen from the console's random number, and the view is drawn again to say "SHE LIES AT 50 M" (or 60, 70, 80). The map says "? M", and so does the chart.
+- Her lamp lies on the main deck, two swims from the way in, and her slate in the dark hold, seen only in your lamp's reach. Each takes a place in what can be seen that is empty on its deck: the lamp the salvage's on the main deck, the slate the jellyfish's in the hold. Her tank is the salvage, the Wick's spare tank in the hunter's water, past the eel. Carrying it costs double, as any salvage does.
+- The ending is the words on arriving home: "ABOARD. NO SIGN OF HER" with the tank alone, "ABOARD. SHE WENT ON." with one more of her things, "SHE MEANT TO GO ON." with both. Her lamp says "HER LAMP POINTS DOWN" and her slate "SLATE: THE DOORS LIE". All of these are a first draft for Michael to rewrite.
+- RAM: the kelp is in the jellyfish's byte as in the Dulcie May, the wiring and the depth in its other two, and the trail in Calder's chart's byte, as the Evensong's current is.
+- Her rules did not fit their slice. The doorways' code and wirings went to a slice of their own, 83, reached with FARCALL, and her two squares of kelp are looked for by number, without the Dulcie May's map of them. The words needed a fifth slice, 26 to 30.
+- Looking round was then a little over its time. The loop that picks what to draw now keeps its count in a register, which saves about 190 cycles a look in every wreck.
+
 **Levels**
 
 - Easy, Normal and Hard. A sting or a bite costs 12, 20 or 30 air. The harpoon holds 3, 3 or 2 spears. The shark sees 3, 6 or 6 squares. Time takes 1 air every 150, 150 or 100 frames.
@@ -176,7 +203,7 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 **Story (a draft, 2026-12-01)**
 
-- `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake, the Wick and the Plenty were in the cartridge then. The Evensong and the Dulcie May followed; the unnamed sixth is only story so far. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.
+- `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake, the Wick and the Plenty were in the cartridge then. The Evensong, the Dulcie May and the unnamed sixth followed. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.
 - The chart on the web page is the world in dots, 96 across, as decision 12's chart might look in the game.
 
 ## Open

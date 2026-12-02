@@ -6,6 +6,7 @@
     WRECK=2 python3 tools/manual_pictures.py         the Plenty's, named plenty-*.png
     WRECK=3 python3 tools/manual_pictures.py         the Evensong's, named evensong-*.png
     WRECK=4 python3 tools/manual_pictures.py         the Dulcie May's, named dulcie-*.png
+    WRECK=5 python3 tools/manual_pictures.py         the last wreck's, named noname-*.png
 
 Also draws manual/dive.gif: the title, the descent, the walk in and the whole
 armed dive, a picture for each turn.
@@ -37,9 +38,10 @@ CHECK = os.environ.get("CHECK_MJS", os.path.expanduser("~/.claude/skills/atari-2
 ROM = os.path.join(ROOT, "build", "wake-diver.bin")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "manual", "pictures")
 
-FIRE = (150, 180, 300, 400, 500)[T.WRECK]   # fire sends the diver down, after down at 100, 200... chose the wreck
+FIRE = (150, 180, 300, 400, 500, 600)[T.WRECK]   # fire sends the diver down, after down at 100, 200... chose the wreck
 CHOOSE = [f"down@{100 * (n + 1)}" for n in range(T.WRECK)]
 WEED = 0            # the Plenty's weed as the dive starts (sown())
+WIRED = None        # the last wreck's wiring and depth as the dive starts (watched())
 START = FIRE + 340  # the first frame in the wreck: a tap of fire dives as it is let go, 10 frames on
 GAP = 34            # frames from one push to the next
 MAP_HOLD = 90       # fire held this long, once, to show the map
@@ -49,6 +51,10 @@ def fresh():
     """A new dive in the model, with the weed the cartridge grew."""
     m = T.Dive()
     m.weed = WEED
+    if WIRED:
+        m.jdir, m.jwait = WIRED
+        m.depth = T.V.DEPTHS[m.jwait // 3]
+        m.air_time = T.V.air_time(m.depth)
     return m
 
 
@@ -188,9 +194,10 @@ def wick():
     print(f"{len(pictures)} pictures of the Wick in {os.path.relpath(OUT, ROOT)}")
 
 
-def sown():
+def sown(names=("spos", "sdir")):
     """Run the cartridge to the start of the Plenty's dive, and read the weed
-    it grew there: the same inputs give the same weed every run."""
+    it grew there: the same inputs give the same weed every run. Or other
+    variables: names, the two to read."""
     with tempfile.TemporaryDirectory() as run:
         rom = os.path.join(run, "wake-diver.bin")
         with open(ROM, "rb") as src, open(rom, "wb") as dst:
@@ -198,14 +205,14 @@ def sown():
         with open(ROM[:-4] + ".sym", "rb") as src, open(rom[:-4] + ".sym", "wb") as dst:
             dst.write(src.read())
         taps = [a for c in CHOOSE for a in ("--tap", c)] + ["--tap", f"fire@{FIRE}"]
-        log = subprocess.run(["node", CHECK, rom, "--cart", "3E", "--frames", str(START), "--watch", "spos,sdir",
+        log = subprocess.run(["node", CHECK, rom, "--cart", "3E", "--frames", str(START), "--watch", ",".join(names),
                               *taps], capture_output=True, text=True)
     weed = {}
     for line in log.stdout.splitlines():
         words = line.replace(":", " ").split()
-        if len(words) >= 4 and words[0] == "frame" and words[2] in ("spos", "sdir"):
+        if len(words) >= 4 and words[0] == "frame" and words[2] in names:
             weed[words[2]] = int(words[-1])
-    return weed.get("spos", 0) | weed.get("sdir", 0) << 8
+    return weed.get(names[0], 0) | weed.get(names[1], 0) << 8
 
 
 def knife_plan():
@@ -290,9 +297,43 @@ def dulcie():
     print(f"{len(pictures)} pictures of the Dulcie May in {os.path.relpath(OUT, ROOT)}")
 
 
+def noname():
+    """The last wreck's: the title, her depth, Calder's lamp seen and found, the
+    main deck's map after a doorway that led elsewhere, her slate seen, the
+    hunter's light and her tank. The plan goes on to the fullest ending."""
+    global WIRED
+    both = sown(("jdir", "jwait"))
+    WIRED = both & 255, both >> 8
+    m, script = fresh(), ""
+    for want, hurt in ((lambda s: says(s) == "M_GLINT" and not s.pos & 128, False),
+                       (lambda s: s.trail & 1, False),
+                       (lambda s: s.spears == 0, False),
+                       (lambda s: says(s) == "M_SLATE", False),
+                       (lambda s: s.trail & 2, False),
+                       (lambda s: says(s) == "M_LURE", False),
+                       (lambda s: s.got, False),
+                       (lambda s: s.state == 2, False)):
+        path, m = T.search(m, want, lambda s: 0, hurt=hurt)
+        if path is None:
+            sys.exit("no way to the last wreck's pictures")
+        script += path
+    pictures = capture(script, {"lamp": "M_GLINT", "found": "M_HERLAMP", "slate": "M_SLATE",     # not what her
+                                "lure": "M_LURE", "tank": "M_HERTANK"},     # slate says, nor the ending
+
+                       fixed={"title": FIRE - 10, "inside": START - 20, "depth": START - 5}, map_after="M_KNIFE")
+    pictures.update(capture("", {}, fixed={"chart": FIRE + 90}, chart=(FIRE + 20, FIRE + 100)))
+    os.makedirs(OUT, exist_ok=True)
+    for name, im in pictures.items():
+        im.save(os.path.join(OUT, f"noname-{name}.png"), optimize=True)
+    print(f"{len(pictures)} pictures of the last wreck in {os.path.relpath(OUT, ROOT)}, wired "
+          f"{WIRED[0] >> 3}, at {T.V.DEPTHS[WIRED[1] // 3]} m")
+
+
 def main():
     if not os.path.exists(ROM):
         sys.exit(f"{ROM}: run make first")
+    if T.WRECK == 5:
+        return noname()
     if T.WRECK == 4:
         return dulcie()
     if T.WRECK == 3:

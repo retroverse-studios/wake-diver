@@ -266,8 +266,10 @@ Sound   lsr rnd
         bcc .shark
 .sung   rts
 .creatures
-        ldy #$7F                ; the Dulcie May has no jellyfish: kelp has its byte
-        cmp #SL_DULCIE
+        ldy #$7F                ; the Dulcie May and the last wreck have no jellyfish:
+        cmp #SL_DULCIE          ; kelp has its byte
+        beq .nojelly
+        cmp #SL_NONAME
         beq .nojelly
         lda jpos
         jsr HowFar
@@ -708,6 +710,8 @@ MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
         .byte $1E,$CA,$CA,$0A           ; the knife, weed in the way, weed ahead, cut
         .byte $9C                       ; she sings
         .byte $9C,$CA,$3A,$46,$3A,$46,$46,$CA   ; hush, asleep, up, get clear, comes, woke, barged, settle
+        .byte $0A,$9C,$9C,$9C,$9C               ; Calder came this way, how deep she lies
+        .byte $1E,$1E,$1E,$1E,$1E,$1E,$1E       ; her lamp, slate seen and found, her tank, the endings
         IF * - MsgColour != M_EASY
             ECHO "MsgColour needs a colour for each message before M_EASY"
             ERR
@@ -912,11 +916,13 @@ Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom: the Kittiwake
         .byte $AE,$AC,$AA,$A8,$A8,$A6,$A6,$A6   ; the Plenty, in clear Mediterranean water
         .byte $9C,$9A,$8A,$88,$88,$86,$86,$84   ; the Evensong, deep blue
         .byte $AE,$AE,$AC,$AA,$AA,$A8,$A8,$A6   ; the Dulcie May, bright and shallow
+        .byte $9A,$98,$96,$94,$94,$92,$92,$92   ; the last wreck, cold
 Hold    .byte $BA,$B8,$B6,$B6,$B4,$B4,$B4,$B4
         .byte $C8,$C6,$C6,$C4,$C4,$C4,$C4,$C4
         .byte $DA,$D8,$D6,$D6,$D4,$D4,$D4,$D4   ; the Plenty's, green with weed
         .byte $86,$84,$84,$82,$82,$82,$82,$82   ; the Evensong's, dark: your lamp is the light
         .byte $C8,$C8,$C6,$C6,$C4,$C4,$C4,$C4   ; the Dulcie May's, green among the black rock
+        .byte $06,$04,$04,$02,$02,$02,$02,$02   ; the last wreck's, dark and grey: your lamp is the light
 CutCol  .byte $AE,$AA,$9A,$98,$BC,$B8,$B6,$B4   ; the main deck in its blue, the hold in its green
 Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42
 
