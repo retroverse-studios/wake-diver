@@ -72,13 +72,9 @@ Michael chose these on 2026-12-02, planning the third wreck and the rest.
 - The Plenty's one thing aboard is a knife. A tap of fire facing weed cuts it, as a turn, for extra air. Cut weed can grow back in the current.
 - The knife and the way to it are clear of weed, so no dive can be lost before it starts.
 
-**The Plenty (2026-12-02), as built**
+Michael chose this on 2026-12-02, after the Plenty was built.
 
-- Each wreck's rules now say which creatures it has (JELLY, SHARK) and what lies aboard (TANK, KNIFE), so a wreck's copy holds only the code it needs. The Plenty's weed lives in the bytes the shark and the jellyfish use elsewhere.
-- Weed squares are found by their spot, (square ^ square >> 4) & 15: the column and the row together. No two weed squares may share a spot, which the maze is built round. Looking ahead checks only the squares straight ahead, so weed costs little time.
-- Weed is seen only straight ahead, where it ends the corridor: the view shows it in front of a wall. A doorway with weed in it, seen from the side, looks open. The map shows the hull only, never the weed.
-- The weed grows as the descent ends, from the console's random number at that moment, so the first view is drawn before it and must not show any weed square.
-- The cartridge grew to 128K, so that each wreck's rules keep a slice 16 apart: the Plenty's are in slice 32, its maps in 33 and 34. The stick up and down at the title goes round the three wrecks.
+**26. In the Evensong the current is what makes her sing.** Water runs through her one way. While it flows, the song covers the creatures' sounds; when it slackens, the lull of decision 23, you can hear them again. Swimming against the flow costs a little more air than swimming with it or across it. The current is how the Evensong's sound works, not a rule of its own, and the last wreck brings it back with the rest. The Plenty keeps its current as built: it moves the weed and does not pull the diver.
 
 Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 
@@ -108,6 +104,14 @@ Michael asked for ladders between decks, and how a player would know which way t
 - The Wick is the Kittiwake's layout turned east for west, with no eel; its hunter is the shark's rules and the shark's water. Its lens is the salvage. "JAWS! GET CLEAR" and "A LIGHT IN THE DARK" take the shark's words' places.
 - Turning the lamp off or on is not a turn. It says "LAMP OUT. LISTEN." or "YOUR LAMP IS ON". It waits while the map is up or a climb is shown.
 - "Press fire" moved into the sky over the title, to leave the line above the level for the wreck's name. It goes when the descent starts.
+
+**The Plenty (2026-12-02), as built**
+
+- Each wreck's rules now say which creatures it has (JELLY, SHARK) and what lies aboard (TANK, KNIFE), so a wreck's copy holds only the code it needs. The Plenty's weed lives in the bytes the shark and the jellyfish use elsewhere.
+- Weed squares are found by their spot, (square ^ square >> 4) & 15: the column and the row together. No two weed squares may share a spot, which the maze is built round. Looking ahead checks only the squares straight ahead, so weed costs little time.
+- Weed is seen only straight ahead, where it ends the corridor: the view shows it in front of a wall. A doorway with weed in it, seen from the side, looks open. The map shows the hull only, never the weed.
+- The weed grows as the descent ends, from the console's random number at that moment, so the first view is drawn before it and must not show any weed square.
+- The cartridge grew to 128K, so that each wreck's rules keep a slice 16 apart: the Plenty's are in slice 32, its maps in 33 and 34. The stick up and down at the title goes round the three wrecks.
 
 **Levels**
 
