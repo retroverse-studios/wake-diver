@@ -9,6 +9,7 @@ asked for.
     python3 tests/test_dive.py              the Kittiwake
     WRECK=1 python3 tests/test_dive.py      the Wick, chosen on the title
     WRECK=2 python3 tests/test_dive.py      the Plenty
+    WRECK=3 python3 tests/test_dive.py      the Evensong
 
 Each wreck has its own copy of the rules, so each is tested on its own.
 """
@@ -29,12 +30,12 @@ import views as V  # noqa: E402
 NAMES = [n for n, _ in V.MESSAGES]
 WRECK = V.WRECK                 # tools/views.py takes it from the environment
 RULES = 16 * WRECK              # the slice of the wreck's rules
-NEWVIEW = "NewView" + ("", "_W", "_P")[WRECK]
+NEWVIEW = "NewView" + ("", "_W", "_P", "_S")[WRECK]
 SHARK_SAID = ("M_JAWS", "M_LURE") if V.DARK else ("M_SHARK", "M_FIN")
 GRID, SEA = V.cells(), V.sea()
 START, CHEST, EEL, HARPOON = (V.find(c) for c in "S$EH")
 LADDER_D, LADDER_U = V.ladders()
-LAIRS = V.lairs()
+SHARKS = V.sharks()             # each shark's lairs, the way it faces in each, and its split
 HOLD, MAP_BANK, AIR_FULL = 20, 2, V.AIR_FULL
 TITLE = 0xFE
 DEAD, EEL_DEAD, LYING = 0xFF, 0x80, 0xFF
@@ -43,6 +44,8 @@ EASY, NORMAL, HARD = 0, 1, 2
 LEVELS = ("easy", "normal", "hard")
 HURT, SPEARS, SIGHT = (24, 40, 60), (3, 3, 2), (3, 6, 6)     # by level
 GROW, CHANCE, SWAY, CUT = (64, 85, 128), (4, 5, 8), (6, 4, 3), (3, 4, 6)    # the weed's, by level
+FLOWS, LULLS = (6, 7, 8), (4, 3, 2)     # turns the current flows, and slackens, by level
+UPSTREAM = V.STEP[V.FLOW ^ 2] if V.FLOW is not None else None          # a step against the current
 SPOTS = V.weed_spots() if V.WEED else [0] * 16       # the square weed grows on, by its spot
 
 
@@ -63,7 +66,10 @@ class Dive:
         self.skill, self.lamp, self.current = skill, lamp, current
         self.pos, self.facing = START, V.START_DIR
         self.jpos, self.jdir, self.jwait = V.find("J"), V.STEP[V.JELLY_DIR] if V.HAS_JELLY else 0, 0
-        self.spos, self.sdir, self.srest = (LAIRS[0], V.LAIR_DIRS[0], 0) if V.HAS_SHARK else (0, 0, 0)
+        if V.SHARK2:                    # the second shark, in the jellyfish's place
+            self.jpos, self.jdir = SHARKS[1][0][0], SHARKS[1][1][0]
+        self.spos, self.sdir, self.srest = (SHARKS[0][0][0], SHARKS[0][1][0], 0) if V.HAS_SHARK else (0, 0, 0)
+        self.tide = 0                   # the current: turns it has flowed, or bit 7 and turns slack
         self.eel, self.spears = 0, LYING
         self.state, self.got, self.air, self.event = 0, 0, AIR_FULL, None
         self.weed = 0                   # a bit a spot, 1 grown
@@ -88,7 +94,7 @@ class Dive:
 
     def key(self):
         return (self.pos, self.facing, self.jpos, self.jdir, self.jwait, self.spos, self.sdir, self.srest,
-                self.eel if EEL else 0, self.spears, self.got, self.state, self.lamp, self.weed)
+                self.eel if EEL else 0, self.spears, self.got, self.state, self.lamp, self.weed, self.tide)
 
     @property
     def hurts(self):
@@ -114,9 +120,19 @@ class Dive:
         self.jwait = 0
         self.hurt(what, "M_STUNG")
 
-    def shark_bites(self, what):
-        lair = 1 if self.pos // 16 < V.LAIR_SPLIT else 0
-        self.spos, self.sdir, self.srest = LAIRS[lair], V.LAIR_DIRS[lair], REST
+    NAMES = (("spos", "sdir", "srest"), ("jpos", "jdir", "jwait"))     # each shark's variables
+
+    def shark(self, n):
+        return [getattr(self, v) for v in self.NAMES[n]]
+
+    def set_shark(self, n, pos, way, rest):
+        for v, x in zip(self.NAMES[n], (pos, way, rest)):
+            setattr(self, v, x)
+
+    def shark_bites(self, what, n=0):
+        (lairs, ways, split) = SHARKS[n]
+        lair = 1 if self.pos // 16 < split else 0
+        self.set_shark(n, lairs[lair], ways[lair], REST)
         self.hurt(what)
 
     def jelly_turn(self):
@@ -135,16 +151,18 @@ class Dive:
         else:
             self.jpos = n
 
-    def shark_turn(self):
-        if self.srest == DEAD:
+    def shark_turn(self, n=0):
+        """Shark n's turn: the first, or the second in the jellyfish's place."""
+        spos, sdir, srest = self.shark(n)
+        if srest == DEAD:
             return
-        if self.srest:
-            self.srest -= 1
+        if srest:
+            self.set_shark(n, spos, sdir, srest - 1)
             return
         way = None
-        sees = self.lamp or not V.DARK      # a dark wreck's hunter sees only your light
+        sees = self.lamp or not V.DARK or n       # the hunter sees only your light
         for d in (3, 2, 1, 0) if sees else ():          # does it see you down a straight run of its water?
-            p = self.spos
+            p = spos
             for _ in range(SIGHT[self.skill]):
                 p += V.STEP[d]
                 if SEA[p]:
@@ -153,22 +171,32 @@ class Dive:
                     way = d
                     break
             if way is not None:
-                self.counts["the shark saw you"] += 1
+                self.counts["the second shark saw you" if n else "the shark saw you"] += 1
                 break
         if way is None:                 # no: right, ahead, left, back
             for turn in (1, 0, 3, 2):
-                d = (self.sdir + turn) & 3
-                if not SEA[self.spos + V.STEP[d]]:
+                d = (sdir + turn) & 3
+                if not SEA[spos + V.STEP[d]]:
                     way = d
                     break
             else:
                 return
-        self.sdir = way
-        n = self.spos + V.STEP[way]
-        if n == self.pos:
-            self.shark_bites("the shark came")
+        q = spos + V.STEP[way]
+        if q == self.pos:
+            self.set_shark(n, spos, way, srest)
+            self.shark_bites("the shark came", n)
         else:
-            self.spos = n
+            self.set_shark(n, q, way, srest)
+
+    def tide_turn(self):
+        """The current: it flows, then slackens, a number of turns each."""
+        self.tide += 1
+        if self.tide & 0x80:
+            if self.tide & 0x7F >= LULLS[self.skill]:
+                self.tide = 0
+        elif self.tide >= FLOWS[self.skill]:
+            self.tide = 0x80
+            self.counts["lulls"] += 1
 
     def eel_turn(self):
         if self.eel == EEL_DEAD:
@@ -200,8 +228,12 @@ class Dive:
             self.jelly_turn()
         if V.HAS_SHARK:
             self.shark_turn()
+        if V.SHARK2:
+            self.shark_turn(1)
         if V.WEED:
             self.sway(rnd)
+        if V.FLOW is not None:
+            self.tide_turn()
         self.eel_turn()
 
     def aim(self):
@@ -210,8 +242,10 @@ class Dive:
         p = self.pos
         for _ in range(3):
             p += V.STEP[self.facing]
-            if GRID[p] or p == self.jpos:
+            if GRID[p] or (V.HAS_JELLY and p == self.jpos):
                 return None
+            if V.SHARK2 and p == self.jpos and self.jwait != DEAD:
+                return "second shark"
             if p == self.spos and self.srest != DEAD:
                 return "shark"
             if p == EEL and self.eel in (1, 2):
@@ -233,6 +267,8 @@ class Dive:
             if target:
                 if target == "shark":
                     self.srest = DEAD
+                elif target == "second shark":
+                    self.jwait = DEAD
                 else:
                     self.eel = EEL_DEAD
                 self.counts["speared the " + target] += 1
@@ -256,6 +292,8 @@ class Dive:
                 self.counts["tangled in weed"] += 1
             elif V.HAS_JELLY and t == self.jpos:
                 self.jelly_stings("jelly in the way")
+            elif V.SHARK2 and t == self.jpos and self.jwait != DEAD:
+                self.shark_bites("swam at the shark", 1)
             elif V.HAS_SHARK and t == self.spos and self.srest != DEAD:
                 self.shark_bites("swam at the shark")
             elif t == EEL and self.eel == 2:
@@ -265,8 +303,10 @@ class Dive:
                 self.move(t, rnd)
 
     def move(self, t, rnd=None):
+        against = t - self.pos == UPSTREAM and not self.tide & 0x80      # against the current as it flows
+        self.counts["against the current"] += against
         self.pos, self.event = t, None
-        self.spend(1 + self.got)
+        self.spend(1 + self.got + against)
         self.creatures(rnd)
         if self.pos in (LADDER_D, LADDER_U):
             self.pos ^= 128
@@ -297,7 +337,8 @@ class Dive:
 
     def where(self):
         """The squares of what can be seen, in views.look()'s order."""
-        return [self.jpos if V.HAS_JELLY else None, None if self.srest == DEAD or not V.HAS_SHARK else self.spos,
+        return [self.jpos if V.HAS_JELLY or (V.SHARK2 and self.jwait != DEAD) else None,
+                None if self.srest == DEAD or not V.HAS_SHARK else self.spos,
                 None if self.eel == EEL_DEAD else EEL,
                 None if self.got else CHEST, HARPOON if self.spears == LYING else None, START,
                 LADDER_U if self.pos & 128 else LADDER_D]
@@ -314,7 +355,7 @@ class Dive:
         elif self.state == 2:
             self.msg = "M_WIN"
         else:
-            self.red = int((V.HAS_JELLY and jelly == 1) or shark == 1 or (hole == 1 and eel == 2))
+            self.red = int(((V.HAS_JELLY or V.SHARK2) and jelly == 1) or shark == 1 or (hole == 1 and eel == 2))
             event = self.event
             if event == "M_WAIT" and (jelly or shark or hole):
                 event = None            # what is ahead says more
@@ -322,12 +363,13 @@ class Dive:
                 SHARK_SAID[0 if shark == 1 else 1] if shark else
                 ("M_HOLE", "M_EYES", "M_EEL")[eel] if hole else
                 (("M_TANGLE" if jelly == 1 else "M_WEED") if V.WEED else
+                 ("M_SHARK" if jelly == 1 else "M_FIN") if V.SHARK2 else
                  ("M_JELLY" if jelly == 1 else "M_MOVES")) if jelly else
                 "M_GLINT" if chest else "M_METAL" if harpoon else
                 "M_HATCH" if self.got and hatch else
                 ("M_UP" if self.pos & 128 else "M_DOWN") if ladder else
                 "M_BACK" if self.got else
-                ("M_HUNTS" if V.DARK else "M_FIND") if self.pos == START else
+                V.START_SAYS if self.pos == START else
                 "M_CALM" if self.air >= 128 else "M_HALF" if self.air >= AIR_LOW else "M_LOW")
 
     def set_lamp(self, on):
@@ -532,7 +574,7 @@ class Rig:
         return {"pos": m.pos, "facing": m.facing, "jpos": m.jpos, "jdir": m.jdir & 255, "jwait": m.jwait,
                 "spos": spos, "sdir": sdir, "srest": m.srest, "eel": m.eel, "spears": m.spears,
                 "state": m.state, "got": m.got, "air": m.air, "desc": 0, "msg": NAMES.index(m.msg) | m.red << 7,
-                "skill": m.skill, "lamp": 8 if m.lamp else 0, "wreck": RULES}
+                "skill": m.skill, "lamp": 8 if m.lamp else 0, "wreck": RULES, "chart": m.tide}
 
     def check(self, what):
         self.settle()
@@ -768,11 +810,12 @@ def hunt(rig, q, prey, pushes, armed):
         if m.state:
             rig.restart(fire=True)
             continue
-        at = m.jpos if prey == "jelly" else EEL if prey == "eel" else m.spos
-        if (prey == "shark" and m.srest == DEAD) or (prey == "eel" and m.eel == EEL_DEAD):
+        at = m.jpos if prey in ("jelly", "second shark") else EEL if prey == "eel" else m.spos
+        if ((prey == "shark" and m.srest == DEAD) or (prey == "eel" and m.eel == EEL_DEAD)
+                or (prey == "second shark" and m.jwait == DEAD)):
             rig.restart()
             continue
-        near = distances(at).get(m.pos, 99) <= (1 if prey != "shark" else 3)
+        near = distances(at).get(m.pos, 99) <= (3 if "shark" in prey else 1)
         if armed and m.spears == LYING:
             k = route(m, HARPOON)
         elif armed and m.aim() and q.random() < 0.5:
@@ -784,7 +827,8 @@ def hunt(rig, q, prey, pushes, armed):
         rig.redraws.append(rig.push(k))
         rig.check(f"{LEVELS[rig.skill]}, hunting the {prey}, push {n} {k}")
         m = rig.model
-        if m.pos == m.jpos or (m.pos == m.spos and m.srest != DEAD):
+        if ((m.pos == m.jpos and (V.HAS_JELLY or (V.SHARK2 and m.jwait != DEAD)))
+                or (m.pos == m.spos and m.srest != DEAD)):
             rig.wrong.append((f"hunting the {prey}, push {n}", "sharing a square with a creature", 0, 0, []))
 
 
@@ -797,10 +841,14 @@ def armed(rig, results):
         return knifed(rig, results)
     rig.restart()
     legs, m = [], rig.model
+    spears = SPEARS[rig.skill]
+    second = V.SHARK2                   # a second shark to spear, and the eel if a spear is left for it
+    eel = EEL and spears > 1 + second
     for name, want, left in (
             ("the harpoon", lambda s: s.spears == SPEARS[s.skill], lambda s: distances(HARPOON)[s.pos]),
             ("the shark speared", lambda s: s.srest == DEAD, lambda s: 0),
-            *((("the eel speared", lambda s: s.eel == EEL_DEAD, lambda s: 0),) if EEL else ()),
+            *((("the second shark speared", lambda s: s.jwait == DEAD, lambda s: 0),) if second else ()),
+            *((("the eel speared", lambda s: s.eel == EEL_DEAD, lambda s: 0),) if eel else ()),
             ("home", lambda s: s.state == 2, homeward)):
         path, m = search(m, want, left)
         if path is None:
@@ -810,11 +858,13 @@ def armed(rig, results):
     for n, path in enumerate(legs):
         drive(rig, path, f"{LEVELS[rig.skill]}, armed leg {n}", charts=9)
     c = rig.model.counts
-    spare = SPEARS[rig.skill] - (2 if EEL else 1)
-    results.append((rig.z("state") == 2 and rig.z("srest") == DEAD and (rig.z("eel") == EEL_DEAD or not EEL)
-                    and rig.z("spears") == spare and c["speared the shark"] == 1
-                    and c["speared the eel"] == (1 if EEL else 0),
-                    f"{LEVELS[rig.skill]}: armed, it spears the shark" + (" and the eel" if EEL else "")
+    spare = spears - 1 - second - eel
+    results.append((rig.z("state") == 2 and rig.z("srest") == DEAD and (rig.z("eel") == EEL_DEAD or not eel)
+                    and (rig.z("jwait") == DEAD or not second) and rig.z("spears") == spare
+                    and c["speared the shark"] == 1 and c["speared the second shark"] == second
+                    and c["speared the eel"] == eel,
+                    f"{LEVELS[rig.skill]}: armed, it spears the shark" + (" and the second shark" if second else "")
+                    + (" and the eel" if eel else "")
                     + f" and gets home, in {sum(map(len, legs))} pushes, with {spare} spears left"))
 
 
@@ -884,7 +934,8 @@ def longest_look():
                                                                    (8, 0) if V.DARK else (8,)):
                 for name, value in (("pos", pos), ("facing", facing), ("jpos", jpos), ("spos", spos),
                                     ("sdir", spos if V.WEED else 0),
-                                    ("srest", 0), ("got", got), ("eel", eel), ("spears", LYING), ("state", 0),
+                                    ("srest", 0), ("jwait", 0), ("chart", 0),
+                                    ("got", got), ("eel", eel), ("spears", LYING), ("state", 0),
                                     ("desc", 0), ("event", 0xFF), ("curslice", RULES), ("wreck", RULES),
                                     ("lamp", lamp)):
                     m.ram[sym[name] & 0x7F] = value
@@ -1144,8 +1195,9 @@ def main():
 
     # go after each creature, waiting in its path now and then, armed or not
     for prey, pushes, spear in (("jelly", 150, False), ("eel", 150, False), ("shark", 250, False),
-                                ("eel", 150, True), ("shark", 350, True)):
-        if {"eel": EEL, "jelly": V.HAS_JELLY, "shark": V.HAS_SHARK}[prey]:
+                                ("eel", 150, True), ("shark", 350, True), ("second shark", 250, False),
+                                ("second shark", 250, True)):
+        if {"eel": EEL, "jelly": V.HAS_JELLY, "shark": V.HAS_SHARK, "second shark": V.SHARK2}[prey]:
             hunt(rig, q, prey, pushes, spear)
 
     # the easy and the hard dive: won, armed, and the creatures met
@@ -1177,8 +1229,8 @@ def main():
         results.append((gaps == {AIR_TIME[level]} and rig.z("air") == AIR_FULL - 4,
                         f"{LEVELS[level]}: left alone, the air goes 1 every {sorted(gaps)} frames"))
         for prey, pushes, spear in (("jelly", 60, False), ("eel", 80, True), ("shark", 150, False),
-                                    ("shark", 150, True)):
-            if {"eel": EEL, "jelly": V.HAS_JELLY, "shark": V.HAS_SHARK}[prey]:
+                                    ("shark", 150, True), ("second shark", 120, True)):
+            if {"eel": EEL, "jelly": V.HAS_JELLY, "shark": V.HAS_SHARK, "second shark": V.SHARK2}[prey]:
                 hunt(rig, q, prey, pushes, spear)
     rig.begin()
     rig.choose(NORMAL)
@@ -1235,6 +1287,10 @@ def main():
         wanted = [k for k in wanted if "jelly" not in k]
     if not V.HAS_SHARK:
         wanted = [k for k in wanted if "shark" not in k]
+    if V.SHARK2:
+        wanted += ["the second shark saw you", "speared the second shark"]
+    if V.FLOW is not None:
+        wanted += ["lulls", "against the current"]
     results.append((all(c[k] for k in wanted), f"over {len(rig.dives)} dives: "
                     + ", ".join(f"{k} {c[k]}" for k in wanted)))
 

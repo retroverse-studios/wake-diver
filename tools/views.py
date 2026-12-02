@@ -130,13 +130,43 @@ WRECKS = [
          "#U##########...#",
          "################",
      ]},
+    # The Evensong sings: a current runs through her one way, and while it
+    # flows her song covers every creature's sound. In its lulls you hear
+    # them again. A shark keeps her main deck, and her hold is dark, with the
+    # Wick's hunter in it: the lamp matters there. An eel, and the harpoon.
+    {"name": "evensong", "title": "EVENSONG", "dark": "hold", "depth": 55, "tank": False,
+     "sea": "INDIAN OCEAN", "start_dir": NORTH, "jelly_dir": NORTH, "flow": WEST,
+     "start_says": "M_SINGS",
+     # the sharks, in lairs() order: the main deck's two lairs, then the hold's.
+     # The hold's hunter is the first shark of the rules, the main deck's the second
+     "lair_dirs": [EAST, WEST, EAST, NORTH], "lair_split": 11, "lair_split2": 3,
+     "maze": [
+         # the main deck
+         "################",
+         "#H..#.Looooo#..#",
+         "#.#...o#..#o#.##",
+         "#.#.#.o#.##o...#",
+         "#...#.oooooL#.##",
+         "###.#.#..#....D#",
+         "#......S...#..##",
+         "################",
+         # the hold
+         "################",
+         "#Looooooo#.....#",
+         "#o##o###o#.###.#",
+         "#o$#o###oE...#.#",
+         "#o##o###o#.#.#.#",
+         "#ooooooLo#.#..U#",
+         "#########..#####",
+         "################",
+     ]},
 ]
 
 
 def use(n):
     """Make wreck n the one the functions below describe."""
     global WRECK, MAZE, START_DIR, JELLY_DIR, LAIR_DIRS, LAIR_SPLIT, DARK, DEPTH, TANK, KNIFE, BELL, WEED
-    global HAS_JELLY, HAS_SHARK
+    global HAS_JELLY, HAS_SHARK, SHARK2, FLOW, LAIR_SPLIT2, START_SAYS
     w = WRECKS[n]
     TANK = w["tank"]            # what lies aboard at H: a spare tank, a knife, or the harpoon
     KNIFE = w.get("knife", False)
@@ -144,8 +174,18 @@ def use(n):
     WEED = any("w" in row for row in w["maze"])
     HAS_JELLY = any("J" in row for row in w["maze"])
     HAS_SHARK = any("L" in row for row in w["maze"])
+    SHARK2 = sum(row.count("L") for row in w["maze"]) == 4     # a second shark, in the jellyfish's place
     WRECK, MAZE, START_DIR, JELLY_DIR = n, w["maze"], w["start_dir"], w["jelly_dir"]
-    LAIR_DIRS, LAIR_SPLIT, DARK, DEPTH = w["lair_dirs"], w["lair_split"], w["dark"], w["depth"]
+    LAIR_DIRS, LAIR_SPLIT, DEPTH = w["lair_dirs"], w["lair_split"], w["depth"]
+    LAIR_SPLIT2 = w.get("lair_split2", 0)
+    DARK = {False: 0, True: 1, "hold": 2}[w["dark"]]    # 2: the hold only
+    FLOW = w.get("flow")                # the way the current runs, if one does
+    START_SAYS = w.get("start_says", "M_HUNTS" if DARK else "M_FIND")
+
+
+def dark_at(pos):
+    """Is square pos where the lamp is all the light there is?"""
+    return DARK == 1 or (DARK == 2 and bool(pos & 128))
 
 
 # Frames for each 1 of air that time takes, by level, at 30 metres. Deeper, a
@@ -203,6 +243,18 @@ def weed_spots():
 
 def spot_of(p):
     return (p ^ p >> 4) & 15
+
+
+def sharks():
+    """Each shark's two lairs, the way it faces in each, and its split: the
+    first is the rules' shark (spos), the second the one in the jellyfish's
+    place (jpos). Bitten above the split, a shark goes to its second lair."""
+    found = lairs()
+    if not found:
+        return []
+    if len(found) == 2:
+        return [(found, LAIR_DIRS, LAIR_SPLIT)]
+    return [(found[2:], LAIR_DIRS[2:], LAIR_SPLIT), (found[:2], LAIR_DIRS[:2], LAIR_SPLIT2)]
 
 
 def lairs():
@@ -1060,6 +1112,7 @@ MESSAGES = [
     ("M_TANGLE", "WEED BLOCKS THE WAY"),
     ("M_WEED", "WEED AHEAD"),
     ("M_CUT", "YOU CUT THROUGH"),
+    ("M_SINGS", "SHE SINGS. LOOK."),          # the Evensong's M_FIND
     # the title's bottom line: the level, in the order of the levels, and what
     # takes its place on the way down. The spaces keep the word in the middle.
     ("M_EASY", "  EASY >"),
@@ -1178,9 +1231,15 @@ KIND_OF = [JELLYFISH, K_SHARK, K_HOLE, K_CHEST, K_HARPOON, K_HATCH, K_DOWN]
 THINGS = len(KIND_OF)
 
 
-def reach(lamp=True):
-    """Squares the lamp lights: all of them in a wreck that is not dark."""
-    return 4 if not DARK else 2 if lamp else 0
+def reach(lamp=True, pos=0):
+    """Squares the lamp lights from square pos: all of them where it is not dark."""
+    return 2 if lamp and dark_at(pos) else 0 if dark_at(pos) else 4
+
+
+def kinds():
+    """The overlay of each thing seen, in the order of where (look())."""
+    return [K_WEED if WEED else K_SHARK if SHARK2 else JELLYFISH, K_ANGLER if DARK else K_SHARK, K_HOLE,
+            K_BELL if BELL else K_CHEST, K_TANK if TANK else K_KNIFE if KNIFE else K_HARPOON, K_HATCH, K_DOWN]
 
 
 def look(pos, facing, where, eel=0, lamp=True, weed=()):
@@ -1211,12 +1270,11 @@ def look(pos, facing, where, eel=0, lamp=True, weed=()):
             front = seen[0] = d + 1
             break
         p += ahead
-    r = reach(lamp)
+    r = reach(lamp, pos)
     seen = [d if n == 1 or d < r else 0 for n, d in enumerate(seen)]
     # the nearest three, then drawn from the far end of that list
-    kinds = ([K_WEED if WEED else JELLYFISH, K_ANGLER if DARK else K_SHARK, K_HOLE, K_BELL if BELL else K_CHEST,
-              K_TANK if TANK else K_KNIFE if KNIFE else K_HARPOON] + KIND_OF[5:6] + [K_HATCH if pos & 128 else K_DOWN])
-    near = [(kinds[n] + (eel if n == 2 else 0), d) for d in (1, 2, 3) for n in range(THINGS) if seen[n] == d][:3]
+    kind = kinds()[:6] + [K_HATCH if pos & 128 else K_DOWN]
+    near = [(kind[n] + (eel if n == 2 else 0), d) for d in (1, 2, 3) for n in range(THINGS) if seen[n] == d][:3]
     return front, ol, orr, near[::-1], r, seen
 
 
@@ -1601,23 +1659,28 @@ def checks():
     if {down, up} & ((shaft() if HAS_JELLY else set()) | {eel, start, chest, harpoon}):
         raise SystemExit("the maze: the ladder must keep clear of the jellyfish, the eel and the things")
     if HAS_SHARK:
-        if len(lairs()) != 2 or lairs()[0] // 16 >= LAIR_SPLIT or lairs()[1] // 16 < LAIR_SPLIT:
-            raise SystemExit("the maze: two lairs, the first above the split and the second below")
         swim = {p for p in range(len(grid)) if not water[p]}
-        if swim & (shaft() | {start, eel, down, up}):
+        if swim & ((shaft() if HAS_JELLY else set()) | {start, eel, down, up}):
             raise SystemExit("the maze: the shark must keep clear of the start, the jellyfish, the eel and "
                              "the ladder")
-        seen, todo = {lairs()[0]}, [lairs()[0]]
-        while todo:
-            p = todo.pop()
-            for step in STEP:
-                if p + step in swim and p + step not in seen:
-                    seen.add(p + step)
-                    todo.append(p + step)
-        links = sum(1 for p in swim for step in (1, 16) if p + step in swim)
-        if seen != swim or links < len(swim):
-            raise SystemExit("the maze: the shark's water must be in one piece and go round in a ring")
-    elif lairs() or any(c in row for row in MAZE for c in "o"):
+        pieces = []
+        for (a, b), _, split in sharks():
+            if not a // 16 < split <= b // 16:
+                raise SystemExit("the maze: a shark's first lair above its split and the second below")
+            seen, todo = {a}, [a]
+            while todo:
+                p = todo.pop()
+                for step in STEP:
+                    if p + step in swim and p + step not in seen:
+                        seen.add(p + step)
+                        todo.append(p + step)
+            links = sum(1 for p in seen for step in (1, 16) if p + step in seen)
+            if b not in seen or links < len(seen):
+                raise SystemExit("the maze: each shark's water must hold its lairs and go round in a ring")
+            pieces.append(seen)
+        if set().union(*pieces) != swim or (len(pieces) == 2 and pieces[0] & pieces[1]):
+            raise SystemExit("the maze: each shark has water of its own, and there is no other")
+    elif any(c in row for row in MAZE for c in "o"):
         raise SystemExit("the maze: shark water needs two lairs")
     if WEED:
         spots = {p for p in weed_spots() if p}
@@ -1760,6 +1823,9 @@ def build(out):
             f.write(f"{name:<12}= {n}\n")
         f.write(f"MAP_TOP   = {MAP_TOP}\nDIVE_TRAVEL = {TRAVEL}\nDESC_END  = {DESC_END}\n"
                 f"WRECKS    = {len(WRECKS)}\n")
+        for w in WRECKS:            # the way each current runs, for the silt (src/life.inc)
+            if w.get("flow") is not None:
+                f.write(f"FLOW_{w['name'].upper()} = {w['flow']}\n")
     for n, w in enumerate(WRECKS):
         use(n)
         with open(os.path.join(out, f"coretab_{w['name']}.inc"), "w") as f:
@@ -1768,18 +1834,25 @@ def build(out):
             f.write(f"JELLY_POS = {find('J')}\nJELLY_DIR = {STEP[JELLY_DIR] & 255}\nCHEST_POS = {find('$')}\n")
             f.write(f"EEL_POS   = {find('E')}\nHARP_POS  = {find('H')}\n")
             f.write(f"LADDER_D  = {ladders()[0]}\nLADDER_U  = {ladders()[1]}\n")
-            for k, name in enumerate("AB"):
-                f.write(f"LAIR_{name}    = {lairs()[k] if HAS_SHARK else 0}\n"
-                        f"LAIR_{name}_DIR = {LAIR_DIRS[k] if HAS_SHARK else 0}\n")
-            f.write(f"LAIR_ROW  = {LAIR_SPLIT * 16}\nDARK      = {int(DARK)}\nDEPTH     = {DEPTH}\n"
+            two = sharks() + [((0, 0), (0, 0), 0)] * (2 - len(sharks()))
+            for n, ((a, b), (da, db), split) in enumerate(two):
+                for name, at, d in zip("AB" if n == 0 else "CD", (a, b), (da, db)):
+                    f.write(f"LAIR_{name}    = {at}\nLAIR_{name}_DIR = {d}\n")
+                f.write(f"LAIR_ROW{'' if n == 0 else '2'} = {split * 16}\n")
+            # the words for what is seen, by the wreck's creatures and things
+            said = {"M_NEAR1": "M_JAWS" if DARK else "M_SHARK", "M_FAR1": "M_LURE" if DARK else "M_FIN",
+                    "M_NEAR0": "M_TANGLE" if WEED else "M_SHARK" if SHARK2 else "M_JELLY",
+                    "M_FAR0": "M_WEED" if WEED else "M_FIN" if SHARK2 else "M_MOVES",
+                    "M_ITEM": "M_TANK" if TANK else "M_KNIFE" if KNIFE else "M_HARPOON", "M_START": START_SAYS}
+            f.write("".join(f"{k:<9} = {NAMES.index(v)}\n" for k, v in said.items()))
+            f.write(f"SHARK2    = {int(SHARK2)}\nHUNTER    = {int(bool(DARK))}\n"
+                    f"FLOW      = {int(FLOW is not None)}\nUPSTREAM  = {STEP[FLOW ^ 2] & 255 if FLOW is not None else 0}\n")
+            f.write(f"DARK      = {DARK}\nDEPTH     = {DEPTH}\n"
                     f"TANK      = {int(TANK)}\nKNIFE     = {int(KNIFE)}\nWEED      = {int(WEED)}\n"
                     f"JELLY     = {int(HAS_JELLY)}\nSHARK     = {int(HAS_SHARK)}\n")
             # the overlay of each thing seen, in NewView's order (look() above)
-            kinds = [K_WEED if WEED else JELLYFISH, K_ANGLER if DARK else K_SHARK, K_HOLE,
-                     K_BELL if BELL else K_CHEST, K_TANK if TANK else K_KNIFE if KNIFE else K_HARPOON,
-                     K_HATCH, K_DOWN]
             f.write(f"K_UP      = {K_HATCH}\n")
-            f.write("KindOf  .byte " + ", ".join(map(str, kinds)) + "\n")
+            f.write("KindOf  .byte " + ", ".join(map(str, kinds())) + "\n")
             if WEED:
                 f.write("WeedSq\n" + byte_lines(weed_spots()))
                 f.write("WeedOf\n" + byte_lines(spot_of(p) + 1 if p in weed_spots() and p else 0
@@ -1809,7 +1882,8 @@ def build(out):
             f.write(("MarkBits\n" if not i else "") + byte_lines(marks))
     print(f"views: {STRIPS} strips, {len(views)} bytes; overlays {len(over)} bytes; words {len(hud)} bytes; "
           + "; ".join(f"{w['title'].title()}: salvage {a} squares from the hatch, "
-                      + (f"{b} squares of weed" if w["name"] == "plenty" else f"{b} the way round")
+                      + (f"{b} squares of weed" if w["name"] == "plenty" else f"{b} the way round"
+                         if b != a else "")
                       for w, (a, b) in zip(WRECKS, trips)))
 
 

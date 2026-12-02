@@ -2,13 +2,13 @@
 ### Instructions · RetroVerse Studios · For the Atari 2600
 
 *Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for the
-play test cartridge, which holds the first three wrecks on the chart.*
+play test cartridge, which holds the first four wrecks on the chart.*
 
 ---
 
 <!-- DRAFT, 2026-12-01. The story, the chart and the wrecks' notes are a
 first draft for the author to rewrite, as Deep Six's were. The Kittiwake, the
-Wick and the Plenty are in the cartridge. The other three wrecks are story so far: their
+Wick, the Plenty and the Evensong are in the cartridge. The other two wrecks are story so far: their
 creatures and rules come from docs/setting-ideas.md and nothing about them
 is decided. The rules sections describe the cartridge as built and tested. -->
 
@@ -43,7 +43,7 @@ Start where she started. The first mark is the easy one.
 ## The chart
 
 Calder's six wrecks, in the order she marked them. This cartridge holds the
-first three. The others are on the chart, and they are not in the cartridge
+first four. The others are on the chart, and they are not in the cartridge
 yet.
 
 ### 1. Kittiwake
@@ -122,7 +122,7 @@ the left joystick.
 below.*
 
 Under the picture are the wreck and the level. Push the stick up or down to
-choose the wreck: the Kittiwake, the Wick or the Plenty. Push it left or right to choose
+choose the wreck: the Kittiwake, the Wick, the Plenty or the Evensong. Push it left or right to choose
 the level, or press SELECT to step through all three. Then tap the button:
 the diver goes over the side as you let it go.
 
@@ -206,8 +206,9 @@ The green bar is your air. A full tank is 255.
 
 The deeper the wreck, the faster time takes your air, because each breath
 at depth takes more from the tank. The Kittiwake lies at 30 metres. At the
-Plenty's 40 metres the tank lasts four fifths as long, and at the Wick's 60
-metres four sevenths as long. Your map shows the
+Plenty's 40 metres the tank lasts four fifths as long, at the Evensong's 55
+metres eight thirteenths as long, and at the Wick's 60 metres four sevenths
+as long. Your map shows the
 depth under the deck's name.
 
 When there is nothing else to say, the words tell you how your air is:
@@ -327,6 +328,35 @@ In Stella, F5 sets the left difficulty switch to A and F6 to B.
 
 ---
 
+## The Evensong
+
+<img src="manual/pictures/evensong-title.png" width="448" alt="The title with EVENSONG between the arrows">
+
+A current runs through the Evensong from east to west, and while it flows
+she sings. Her song plays over everything you would listen for: you cannot
+hear a shark coming. Every few turns the current slackens and the song
+stops, and in that lull you hear the creatures again. You can see the
+current too: while it flows, the silt streams past you with it, and in a
+lull it falls straight.
+
+<img src="manual/pictures/evensong-inside.png" width="448" alt="A corridor on the main deck, and SHE SINGS. LOOK.">
+
+Swimming east, against the current while it flows, costs one more air a
+step. In a lull it costs no more than any other way.
+
+A shark keeps her main deck, in its own water, as the Kittiwake's keeps its
+hold. Her hold is dark, as the whole Wick is: your lamp lights your square
+and the next, and the Wick's hunter lives there, seeing only your light.
+Your lamp is the Colour/B&W switch, and it matters only in the hold.
+
+<img src="manual/pictures/evensong-fin.png" width="448" alt="A small shark far down a corridor, and A SHARK IS NEAR">
+<img src="manual/pictures/evensong-lure.png" width="448" alt="The dark hold, lit two squares ahead, and far off a small fish with a light over its head, A LIGHT IN THE DARK">
+
+The harpoon lies on the main deck. An eel guards the only way into the
+hunter's water, where the strongbox lies.
+
+---
+
 ## What lives aboard
 
 Three creatures share the Kittiwake with you. None of them can be fought by
@@ -429,12 +459,14 @@ switched off.
 | Spears with the harpoon | 3 | 3 | 2 |
 | How far the shark sees, in squares | 3 | 6 | 6 |
 | Air that time takes, at 30 metres | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
+| Air that time takes, at 55 metres | 1 every 1.5 seconds | 1 every 1.5 seconds | 1 every second |
 | Air that time takes, at 60 metres | 1 every 1.4 seconds | 1 every 1.4 seconds | 1 every 0.95 seconds |
 | Air that time takes, at 40 metres | 1 every 2 seconds | 1 every 2 seconds | 1 every 1.3 seconds |
 | Air the Wick's spare tank gives | 128 | 112 | 96 |
 | The Plenty's weed as a dive starts, of 16 squares | about 4 | about 5 | about 8 |
 | Turns between the current's moves, in the Plenty | 6 | 4 | 3 |
 | Air a cut with the knife takes | 3 | 4 | 6 |
+| Turns the Evensong's current flows, then slackens | 6, then 4 | 7, then 3 | 8, then 2 |
 
 The left difficulty switch is the Plenty's current. The right one does
 nothing.
@@ -459,6 +491,9 @@ nothing.
   the way means a long way round, or a long wait.
 - In the Plenty's current, a cut costs more than a wait, but a wait may
   not open the way. Count the air before you choose.
+- In the Evensong, count the turns the song plays. When it stops, stand
+  still and listen: that is your chance to hear what is near.
+- In the Evensong, save the eastward swims for the lulls.
 - Before you take the salvage, check your map for the shortest way back to
   the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you

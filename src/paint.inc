@@ -291,7 +291,7 @@ BaseUnit
         txa
         ora #MAP_BANK
         sta dbank
-        lda wreck               ; this wreck's: 0, 2 or 4, and the deck
+        lda wreck               ; this wreck's: 0, 2, 4 or 6, and the deck
         lsr
         lsr
         lsr
@@ -313,7 +313,7 @@ ChartUnit
         bne .more
         lda #$FF                ; the last: then nothing, not a look round
         sta unit
-.more   lda wreck               ; SL_MENU, SL_WICK or SL_PLENTY: the chart's slice
+.more   lda wreck               ; the wreck's rules' slice, 16 a wreck: the chart's slice
         lsr
         lsr
         lsr
@@ -742,7 +742,7 @@ SkyOff  lda #0
             ECHO "the levels' messages must be in the order of the levels"
             ERR
         ENDIF
-        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / 16 || M_W_PLENTY != M_W_KITTIWAKE + SL_PLENTY / 16
+        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / 16 || M_W_PLENTY != M_W_KITTIWAKE + SL_PLENTY / 16 || M_W_EVENSONG != M_W_KITTIWAKE + SL_EVENSONG / 16
             ECHO "the wrecks' names must be in the order of their slices"
             ERR
         ENDIF
@@ -949,7 +949,7 @@ MapRows lda #80
 
 ; ---------------------------------------------------------------- tables
 PtBit   .byte 1, 2, 4, 8
-MapSlice .byte SL_MAP, SL_MAP2, SL_WMAP, SL_WMAP2, SL_PMAP, SL_PMAP2   ; each wreck's maps: main deck, hold
+MapSlice .byte SL_MAP, SL_MAP2, SL_WMAP, SL_WMAP2, SL_PMAP, SL_PMAP2, SL_EMAP, SL_EMAP2 ; each wreck's maps
 LeftBits .byte $00,$80,$C0,$E0,$F0,$F8,$FC,$FE,$FF
 BarFrom .byte 2, 4, 6, 8
 BarTo   .byte 4, 6, 8, 10

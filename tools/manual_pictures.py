@@ -4,6 +4,7 @@
     python3 tools/manual_pictures.py [out_dir]       (default manual/pictures)
     WRECK=1 python3 tools/manual_pictures.py         the Wick's, named wick-*.png
     WRECK=2 python3 tools/manual_pictures.py         the Plenty's, named plenty-*.png
+    WRECK=3 python3 tools/manual_pictures.py         the Evensong's, named evensong-*.png
 
 Also draws manual/dive.gif: the title, the descent, the walk in and the whole
 armed dive, a picture for each turn.
@@ -35,7 +36,7 @@ CHECK = os.environ.get("CHECK_MJS", os.path.expanduser("~/.claude/skills/atari-2
 ROM = os.path.join(ROOT, "build", "wake-diver.bin")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "manual", "pictures")
 
-FIRE = (150, 180, 300)[T.WRECK]     # fire sends the diver down, after down at 100 (and 200) chose the wreck
+FIRE = (150, 180, 300, 400)[T.WRECK]   # fire sends the diver down, after down at 100, 200... chose the wreck
 CHOOSE = [f"down@{100 * (n + 1)}" for n in range(T.WRECK)]
 WEED = 0            # the Plenty's weed as the dive starts (sown())
 START = FIRE + 340  # the first frame in the wreck: a tap of fire dives as it is let go, 10 frames on
@@ -92,7 +93,8 @@ def sights_plan():
     eyes show, to the chest, in the shark's line, then in sight of the ladder
     up."""
     m, script = fresh(), ""
-    for msg in ("M_DOWN", "M_LURE", "M_JAWS") if T.V.DARK else ("M_DOWN", "M_EYES", "M_GLINT", "M_SHARK", "M_UP"):
+    for msg in (("M_FIN", "M_DOWN", "M_LURE", "M_JAWS") if T.V.SHARK2 else ("M_DOWN", "M_LURE", "M_JAWS") if T.V.DARK
+                else ("M_DOWN", "M_EYES", "M_GLINT", "M_SHARK", "M_UP")):
         path, m = T.search(m, lambda s, msg=msg: says(s) == msg, lambda s: 0)
         script += path
     return script
@@ -244,9 +246,24 @@ def plenty():
           f"with weed on {bin(WEED).count('1')} squares")
 
 
+def evensong():
+    """The Evensong's: the title with her chosen, the main deck's shark, the
+    ladder, the hunter's light in the dark hold, and the chart."""
+    unarmed = sights_plan()
+    pictures = capture(unarmed, {"fin": "M_FIN", "down": "M_DOWN", "lure": "M_LURE", "jaws": "M_JAWS"},
+                       fixed={"title": FIRE - 10, "inside": START - 20})
+    pictures.update(capture("", {}, fixed={"chart": FIRE + 90}, chart=(FIRE + 20, FIRE + 100)))
+    os.makedirs(OUT, exist_ok=True)
+    for name, im in pictures.items():
+        im.save(os.path.join(OUT, f"evensong-{name}.png"), optimize=True)
+    print(f"{len(pictures)} pictures of the Evensong in {os.path.relpath(OUT, ROOT)}")
+
+
 def main():
     if not os.path.exists(ROM):
         sys.exit(f"{ROM}: run make first")
+    if T.WRECK == 3:
+        return evensong()
     if T.WRECK == 2:
         return plenty()
     if T.WRECK:

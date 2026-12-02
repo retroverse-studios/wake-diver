@@ -34,7 +34,9 @@ $(GEN)/dive_wick.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
 	$(PY) tools/wreck_rules.py $(GEN) wick _W
 $(GEN)/dive_plenty.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
 	$(PY) tools/wreck_rules.py $(GEN) plenty _P
-RULES    := $(GEN)/dive_kittiwake.inc $(GEN)/dive_wick.inc $(GEN)/dive_plenty.inc
+$(GEN)/dive_evensong.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
+	$(PY) tools/wreck_rules.py $(GEN) evensong _S
+RULES    := $(GEN)/dive_kittiwake.inc $(GEN)/dive_wick.inc $(GEN)/dive_plenty.inc $(GEN)/dive_evensong.inc
 
 # The ROM must be exactly 128K: 64 slices of 2K.
 $(ROM): $(SRC) $(TABLES) $(GEN)/common.inc $(RULES)
@@ -57,12 +59,14 @@ test: $(ROM)
 	$(PY) tests/test_dive.py
 	WRECK=1 $(PY) tests/test_dive.py
 	WRECK=2 $(PY) tests/test_dive.py
+	WRECK=3 $(PY) tests/test_dive.py
 
 # The manual's pictures, from the cartridge running in 6502.ts.
 manual: $(ROM)
 	$(PY) tools/manual_pictures.py
 	WRECK=1 $(PY) tools/manual_pictures.py
 	WRECK=2 $(PY) tools/manual_pictures.py
+	WRECK=3 $(PY) tools/manual_pictures.py
 
 # The web page's generated parts: the manual page, the pictures, the paintings
 # and the ROM. Serve site/ as it is: python3 -m http.server -d site

@@ -31,10 +31,13 @@ SL_MAP2         = 15            ; the Kittiwake's hold's map before anything is 
 SL_WICK         = 16            ; the Wick's controls and rules
 SL_WMAP         = 17            ; the Wick's maps, its main deck's
 SL_WMAP2        = 18            ; and its hold's
-SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each: 19 to 21
+SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each: 19 to 22
 SL_PLENTY       = 32            ; the Plenty's controls and rules. A wreck's rules are 16 slices apart
 SL_PMAP         = 33            ; the Plenty's maps, its main deck's
 SL_PMAP2        = 34            ; and its hold's
+SL_EVENSONG     = 48            ; the Evensong's controls and rules
+SL_EMAP         = 49            ; the Evensong's maps, its main deck's
+SL_EMAP2        = 50            ; and its hold's
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
@@ -85,7 +88,7 @@ TITLE           = $FE           ; desc: the title screen, waiting for fire
 SWITCH          = $FD           ; desc: another wreck chosen at the title, to start at the end of the work
 REDRAW          = $FC           ; desc: the title kept on screen while it is drawn for the wreck chosen
 SWITCH_TICKS    = 24            ; time the start of another wreck takes (tests/test_dive.py measures it)
-DRIFT_TICKS     = 24            ; and a bubble's and a speck's move
+DRIFT_TICKS     = 26            ; and a bubble's and a speck's move, with the Evensong's current
 
 ; FARCALL slice, routine: call a routine in another slice. Spoils A.
         MAC FARCALL
@@ -177,6 +180,7 @@ HelpHi  .byte 0
         incbin "chart_kittiwake.bin"
         incbin "chart_wick.bin" ; the next slices
         incbin "chart_plenty.bin"
+        incbin "chart_evensong.bin"
 
 ; The empty slices, up to the Plenty's.
         org (SL_CHART + WRECKS) * $800
@@ -193,9 +197,24 @@ HelpHi  .byte 0
         incbin "map_plenty_0.bin"
         incbin "map_plenty_1.bin" ; the next slice
 
-; The empty slices, up to the fixed one.
+; The empty slices, up to the Evensong's.
         org (SL_PMAP2 + 1) * $800
         rorg $F000
-        ds (SLICES - SL_PMAP2 - 2) * $800, $FF
+        ds (SL_EVENSONG - SL_PMAP2 - 1) * $800, $FF
+
+        org SL_EVENSONG * $800
+        rorg $F000
+        include "dive_evensong.inc"
+        ECHO "slice 48, the Evensong's rules:", [$F800 - *]d, "bytes free"
+
+        org SL_EMAP * $800
+        rorg $F000
+        incbin "map_evensong_0.bin"
+        incbin "map_evensong_1.bin" ; the next slice
+
+; The empty slices, up to the fixed one.
+        org (SL_EMAP2 + 1) * $800
+        rorg $F000
+        ds (SLICES - SL_EMAP2 - 2) * $800, $FF
 
         include "kit_fixed.inc"

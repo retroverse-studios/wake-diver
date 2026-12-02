@@ -10,9 +10,12 @@
 
 ; Each wreck has its own copy of this file, in its own slice, made by
 ; tools/wreck_rules.py with the wreck's constants in place of this include:
-; DARK is 1 for a wreck the lamp must light, JELLY and SHARK say which
-; creatures it has, TANK and KNIFE what lies aboard in the harpoon's place, and
-; WEED that weed grows on its squares in WeedSq.
+; DARK is 1 for a wreck the lamp must light, 2 for one whose hold only it
+; must, and HUNTER that its shark is the Wick's hunter. JELLY and SHARK say
+; which creatures it has, and SHARK2 that a second shark has the jellyfish's
+; place. TANK and KNIFE say what lies aboard in the harpoon's place, WEED that
+; weed grows on its squares in WeedSq, and FLOW that a current runs through
+; it. M_NEAR0 and the like are the words for what it has.
         include "coretab.inc"   ; the maze (tools/views.py)
 
 ; ---------------------------------------------------------------- the room
@@ -46,6 +49,12 @@ DiveRestart
         sta jpos
     IF JELLY
         lda #JELLY_DIR
+        sta jdir
+    ENDIF
+    IF SHARK2
+        lda #LAIR_C
+        sta jpos
+        lda #LAIR_C_DIR
         sta jdir
     ENDIF
     IF SHARK
@@ -361,11 +370,28 @@ Move
         jmp Look
 .shark
     ENDIF
+    IF SHARK2
+        cmp jpos                ; the second shark
+        bne .first
+        ldx jwait
+        bmi .first              ; speared
+        jsr Swap2
+        ldx #2
+        stx t1
+        jsr Bite
+        jsr Swap2
+        jmp Look
+.first
+    ENDIF
     IF SHARK
         cmp spos
         bne .eel
         ldx srest
         bmi .eel                ; speared
+      IF SHARK2
+        ldx #0
+        stx t1
+      ENDIF
         jsr Bite
         jmp Look
 .eel
@@ -379,6 +405,26 @@ Move
         stx eel
         jsr Hurt
         jmp Look
+    IF FLOW
+.free   ldy #0
+        tax
+        sec
+        sbc pos
+        cmp #UPSTREAM           ; against the current while it flows: harder
+        bne .with
+        bit tide
+        bmi .with
+        iny
+.with   txa
+        sta pos
+        lda #$FF
+        sta event
+        lda #SFX_STEP
+        jsr Play                ; keeps Y
+        tya                     ; heavy salvage: each step costs double
+        sec
+        adc got
+    ELSE
 .free   sta pos
         lda #$FF
         sta event
@@ -387,6 +433,7 @@ Move
         lda got                 ; heavy salvage: each step costs double
         clc
         adc #1
+    ENDIF
         jsr SpendAir
         jsr Creatures
         lda pos                 ; the ladder: climb it, to the other deck
@@ -431,7 +478,7 @@ Move
         sta spears
         lda #1
         sta barpart
-        lda #M_HARPOON+TANK*(M_TANK-M_HARPOON)+KNIFE*(M_KNIFE-M_HARPOON)
+        lda #M_ITEM
         sta event
         lda #SFX_GOLD
         jsr Play
@@ -498,8 +545,20 @@ Tap
         tax
         jsr Solid
         bne .wait
+    IF JELLY
         cpx jpos
         beq .wait
+    ENDIF
+    IF SHARK2
+        cpx jpos                ; the second shark
+        bne .one
+        lda jwait
+        bmi .one
+        lda #DEAD
+        sta jwait
+        bne .hit
+.one
+    ENDIF
         cpx spos
         bne .eel
         lda srest
@@ -540,10 +599,20 @@ Creatures
         jsr Jelly
     ENDIF
     IF SHARK
+      IF SHARK2
+        lda #0                  ; the first shark's lairs
+        sta t1
+      ENDIF
         jsr Shark
+    ENDIF
+    IF SHARK2
+        jsr Shark2
     ENDIF
     IF WEED
         jsr Sway
+    ENDIF
+    IF FLOW
+        jsr Tide
     ENDIF
         ; falls into Eel
 
@@ -612,8 +681,13 @@ Shark   lda srest
 .out    rts
 .awake
     IF DARK
+      IF SHARK2
+        lda t1                  ; the second shark sees you lit or not
+        bne .sees
+      ENDIF
         lda lamp                ; the hunter sees only your light
         beq .round
+.sees
     ENDIF
         ldy #1                  ; the way to you, if you are in line: east
         lda spos
@@ -678,14 +752,27 @@ Shark   lda srest
         rts
 
 ; Bite: the shark's. It swims off to the lair farther from you and lies still.
+; With two sharks, t1 says whose lairs: 0 the first's, 2 the second's.
         SUBROUTINE
-Bite    ldx #LAIR_B
+Bite
+    IF SHARK2
+        ldx t1
+        lda pos
+        cmp LairRowT,x
+        bcs .near               ; below its split: its first lair
+        inx
+.near   lda LairT,x
+        ldy LairDirT,x
+        tax
+    ELSE
+        ldx #LAIR_B
         ldy #LAIR_B_DIR
         lda pos
         cmp #LAIR_ROW
         bcc .there
         ldx #LAIR_A
         ldy #LAIR_A_DIR
+    ENDIF
 .there  stx spos
         sty sdir
         lda #REST
@@ -831,6 +918,52 @@ Sway    bit SWCHB               ; bit 6: the left difficulty switch at A
 .out    rts
     ENDIF
 
+    IF FLOW
+; Tide: the current flows for some turns, and then a lull for some: bit 7 of
+; tide set. While it flows the ship sings over every other sound (Sound,
+; src/life.inc), the silt streams with it, and swimming against it costs more.
+        SUBROUTINE
+Tide    ldx skill
+        inc tide
+        lda tide
+        and #$7F
+        bit tide
+        bmi .lull
+        cmp FlowT,x
+        bcc .out
+        lda #$80                ; it slackens
+        sta tide
+        rts
+.lull   cmp LullT,x
+        bcc .out
+        lda #0                  ; it flows again
+        sta tide
+.out    rts
+    ENDIF
+
+    IF SHARK2
+; Shark2: the second shark's turn, by the first's rules: swapped into the
+; first's place for it, and back.
+        SUBROUTINE
+Shark2  jsr Swap2
+        lda #2
+        sta t1
+        jsr Shark
+Swap2   lda spos
+        ldx jpos
+        sta jpos
+        stx spos
+        lda sdir
+        ldx jdir
+        sta jdir
+        stx sdir
+        lda srest
+        ldx jwait
+        sta jwait
+        stx srest
+        rts
+    ENDIF
+
 ; Air also goes with time, with the map open too. Not on the way down.
         SUBROUTINE
 Clock   lda state
@@ -877,9 +1010,14 @@ NewView lda #0
     IF JELLY
         lda jpos
     ELSE
-        lda #0                  ; weed takes the jellyfish's place, from the look ahead
+      IF SHARK2
+        lda jpos                ; the second shark, unless speared
+        ldx jwait
+        bpl .j
+      ENDIF
+        lda #0                  ; or weed, from the look ahead, takes the jellyfish's place
     ENDIF
-        sta where
+.j      sta where
     IF SHARK
         lda spos
         ldx srest
@@ -917,10 +1055,15 @@ NewView lda #0
 .next   tya
         beq .sides
     IF DARK
+      IF DARK == 2
+        bit pos                 ; only the hold is dark
+        bpl .lit
+      ENDIF
         ldx lamp                ; out of the lamp's reach only the hunter is seen, by its own light
         beq .far
         cpy #2
         bcs .far
+.lit
     ENDIF
         ldx #5
 .here   lda where,x
@@ -991,10 +1134,19 @@ NewView lda #0
         bne .next
 .wall   tya                     ; and how far the lamp lights, * 16
     IF DARK
+      IF DARK == 2
+        bit pos
+        bpl .bright
+      ENDIF
         ldx lamp
         beq .unlit
         ora #$20
 .unlit
+      IF DARK == 2
+        jmp .reach
+.bright ora #$40
+.reach
+      ENDIF
     ELSE
         ora #$40
     ENDIF
@@ -1062,7 +1214,7 @@ NewView lda #0
         adc #0
         jmp .set
 .alive
-    IF JELLY
+    IF JELLY || SHARK2
         lda seen                ; the jellyfish or the shark next to you
         cmp #1
         beq .red
@@ -1093,9 +1245,9 @@ NewView lda #0
         beq .noshark
         cmp #1
         bne .fin
-        lda #M_SHARK+DARK*(M_JAWS-M_SHARK)
+        lda #M_NEAR1
         bne .set
-.fin    lda #M_FIN+DARK*(M_LURE-M_FIN)
+.fin    lda #M_FAR1
         bne .set
 .noshark
         lda seen+2
@@ -1108,9 +1260,9 @@ NewView lda #0
         beq .nojelly
         cmp #1
         bne .moves
-        lda #M_JELLY+WEED*(M_TANGLE-M_JELLY)
+        lda #M_NEAR0
         bne .set
-.moves  lda #M_MOVES+WEED*(M_WEED-M_MOVES)
+.moves  lda #M_FAR0
         bne .set
 .nojelly
         lda seen+3
@@ -1141,7 +1293,7 @@ NewView lda #0
         beq .empty
         lda #M_BACK
         bne .set
-.empty  lda #M_FIND+DARK*(M_HUNTS-M_FIND)
+.empty  lda #M_START
         ldy pos
         cpy #START_POS
         beq .set
@@ -1185,6 +1337,15 @@ TankT   .byte TANK_E, TANK_N, TANK_H    ; air the spare tank gives
         ENDIF
 SightT  .byte 3, 6, 6                   ; squares the shark sees along its water
 TimeT   .byte TIME_E, TIME_N, TIME_H        ; frames for each 1 of air time takes: less, deeper
+        IF SHARK2
+LairT   .byte LAIR_A, LAIR_B, LAIR_C, LAIR_D    ; each shark's lairs: the first's, the second's
+LairDirT .byte LAIR_A_DIR, LAIR_B_DIR, LAIR_C_DIR, LAIR_D_DIR
+LairRowT .byte LAIR_ROW, 0, LAIR_ROW2
+        ENDIF
+        IF FLOW
+FlowT   .byte 6, 7, 8                   ; turns the current flows
+LullT   .byte 4, 3, 2                   ; and turns it slackens
+        ENDIF
         IF WEED
 GrowT   .byte 64, 85, 128               ; of 256: the share of the spots Sow grows
 ChanceT .byte 4, 5, 8                   ; of 16: the same, for Sway

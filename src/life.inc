@@ -256,6 +256,16 @@ Sound   lsr rnd
         lda wreck               ; nor in the Plenty: weed has their places
         cmp #SL_PLENTY
         beq .quiet
+        cmp #SL_EVENSONG
+        bne .creatures
+        jsr Sing                ; carry set: she sings. Clear: A, the nearer shark
+        bcs .sung
+        ldx #0
+        cmp #8
+        bcs .quiet
+        bcc .shark
+.sung   rts
+.creatures
         lda jpos
         jsr HowFar
         sta t3                  ; squares to the jellyfish
@@ -303,6 +313,49 @@ Sound   lsr rnd
         sbc t3
         tax
 .quiet  stx AUDV1
+        rts
+
+; Sing: the Evensong's sound. While the current flows, her song, a slow tune
+; on the channel the creatures' sounds use, a note every quarter second, each
+; dying away, and carry set. In a lull, carry clear and A the squares to the
+; nearer shark, whose beat comes through.
+        SUBROUTINE
+Sing    bit tide
+        bmi .lull
+        lda frame
+        lsr
+        lsr
+        lsr
+        lsr
+        and #7
+        tax
+        lda SongF,x
+        sta AUDF1
+        lda #12
+        sta AUDC1
+        lda frame
+        and #15
+        lsr
+        lsr
+        eor #7                  ; 7 as the note starts, down to 4
+        sta AUDV1
+        sec
+        rts
+.lull   lda #$7F
+        sta t3
+        lda jwait
+        bmi .first              ; the main deck's shark is speared
+        lda jpos
+        jsr HowFar
+        sta t3
+.first  lda srest
+        bmi .t3
+        lda spos
+        jsr HowFar
+        cmp t3
+        bcc .out
+.t3     lda t3
+.out    clc
         rts
 
 ; HowFar: squares from you to square A, across and down, or $7F from the
@@ -429,7 +482,33 @@ Drift   lda frame
         clc
         adc px,x
         sta px,x
-.put    jsr Speck
+.put    lda wreck               ; the Evensong's current carries the silt while it flows:
+        cmp #SL_EVENSONG        ; across the view, or past you, as you face it
+        bne .drawn
+        lda #FLOW_EVENSONG
+        sec
+        sbc facing
+        and #3
+        tay
+        ldx t3
+        bit tide
+        bmi .edge               ; a lull: it falls straight
+        lda ps,x
+        clc
+        adc FlowY,y
+        sta ps,x
+        lda px,x
+        clc
+        adc FlowX,y
+        sta px,x
+.edge   lda px,x                ; off a side, as the current or a wobble takes it: in again
+        sec
+        sbc #4
+        cmp #88                 ; dots 4 to 91
+        bcc .drawn
+        lda FlowWrap,y
+        sta px,x
+.drawn  jsr Speck
         ldx t3
         lda ps,x
         ora #$80
@@ -622,6 +701,7 @@ MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
         .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA,$9C,$9C,$9C,$9C,$46,$3A,$1E,$0A
         .byte $1E,$3A,$46,$3A           ; the spare tank, it hunts, air low, half gone
         .byte $1E,$CA,$CA,$0A           ; the knife, weed in the way, weed ahead, cut
+        .byte $9C                       ; she sings
         IF * - MsgColour != M_EASY
             ECHO "MsgColour needs a colour for each message before M_EASY"
             ERR
@@ -824,9 +904,11 @@ ChartZc .byte $0E,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CH
 Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom: the Kittiwake
         .byte $98,$96,$96,$94,$94,$94,$94,$94   ; the Wick, colder and darker
         .byte $AE,$AC,$AA,$A8,$A8,$A6,$A6,$A6   ; the Plenty, in clear Mediterranean water
+        .byte $9C,$9A,$8A,$88,$88,$86,$86,$84   ; the Evensong, deep blue
 Hold    .byte $BA,$B8,$B6,$B6,$B4,$B4,$B4,$B4
         .byte $C8,$C6,$C6,$C4,$C4,$C4,$C4,$C4
         .byte $DA,$D8,$D6,$D6,$D4,$D4,$D4,$D4   ; the Plenty's, green with weed
+        .byte $86,$84,$84,$82,$82,$82,$82,$82   ; the Evensong's, dark: your lamp is the light
 CutCol  .byte $AE,$AA,$9A,$98,$BC,$B8,$B6,$B4   ; the main deck in its blue, the hold in its green
 Blood   .byte $48,$46,$46,$44,$44,$42,$42,$42
 
@@ -846,4 +928,11 @@ BubLast .byte 0, 1, 0                   ; its rows, less one
 BubBits .byte $60,$30, $90,$48, $60,$30        ; bottom, middle, top, each two ways
 
 SiltRow .byte 5, 22, 39, 55
+; the current, by the way it runs less the way you face: away from you, to
+; your right, at you, to your left. Silt falls a row more, or goes 2 dots across
+FlowY   .byte 1, 0, 1, 0
+FlowX   .byte 0, 2, 0, -2
+FlowWrap .byte 48, 4, 48, 91
+; the Evensong's song, a note at a time (AUDC 12)
+SongF   .byte 15, 17, 19, 17, 15, 23, 19, 25
 SiltX   .byte 26, 70, 40, 58

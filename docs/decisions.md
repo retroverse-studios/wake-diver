@@ -76,6 +76,12 @@ Michael chose this on 2026-12-02, after the Plenty was built.
 
 **26. In the Evensong the current is what makes her sing.** Water runs through her one way. While it flows, the song covers the creatures' sounds; when it slackens, the lull of decision 23, you can hear them again. Swimming against the flow costs a little more air than swimming with it or across it. The current is how the Evensong's sound works, not a rule of its own, and the last wreck brings it back with the rest. The Plenty keeps its current as built: it moves the weed and does not pull the diver.
 
+Michael chose these on 2026-12-02, starting the Evensong.
+
+**27. The Evensong has two sharks and a dark hold.** A shark keeps her main deck, and her hold is dark, as the Wick is, with the Wick's hunter in it: the lamp matters there and nowhere else. An eel and the harpoon, as in the Kittiwake. No jellyfish: the console has room for two creatures that move, and both are sharks. No weed: there was not room for it as well.
+
+**28. The current is seen as well as heard.** While it flows the silt streams with it, and in a lull it falls straight, so the Evensong can be played with the sound low.
+
 Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
 
 ## Chosen while building
@@ -112,6 +118,13 @@ Michael asked for ladders between decks, and how a player would know which way t
 - Weed is seen only straight ahead, where it ends the corridor: the view shows it in front of a wall. A doorway with weed in it, seen from the side, looks open. The map shows the hull only, never the weed.
 - The weed grows as the descent ends, from the console's random number at that moment, so the first view is drawn before it and must not show any weed square.
 - The cartridge grew to 128K, so that each wreck's rules keep a slice 16 apart: the Plenty's are in slice 32, its maps in 33 and 34. The stick up and down at the title goes round the three wrecks.
+
+**The Evensong (2026-12-02), as built**
+
+- The current runs west. It flows for 6, 7 or 8 turns by level, then slackens for 4, 3 or 2. While it flows a step east costs one air more, the song plays on the sound the creatures use, and the silt streams across the view, or falls faster when the current runs along it. In a lull the nearer shark's beat comes through, as the Kittiwake's does.
+- The second shark lives in the jellyfish's bytes and runs on the first shark's rules: the two swap places for its turn. Each has its own water, on its own deck, with its own two lairs. The current's state lives in Calder's chart's byte, which only the title uses.
+- Only the hunter, in the hold, sees by your lamp. The main deck's shark sees you either way.
+- Her words are "SHE SINGS. LOOK." at the start. The messages fill the three slices of words now: the next wreck's words need a fourth.
 
 **Levels**
 
