@@ -106,7 +106,7 @@ The lamp and the slate are picked up as you pass. The tank is what you bring hom
 
 Michael chose 32 to 35 on 2026-12-02, starting the last wreck.
 
-Built so far: 2, 3, 4, 6, 7, 8, 9 and 10, and the visible hatch of 5. Michael asked on 2026-11-30 for the rest to be added. The lost diver of 5 is not built: it would stand in place of the treasure, so it needs a second wreck.
+Built, as of 2026-12-02: all of these, in all six wrecks, except the lost diver of 5. Nobody is brought home alive: in the last wreck you follow Calder's trail and bring back her tank (decision 35).
 
 ## Chosen while building
 
@@ -171,7 +171,7 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 **Levels**
 
-- Easy, Normal and Hard. A sting or a bite costs 12, 20 or 30 air. The harpoon holds 3, 3 or 2 spears. The shark sees 3, 6 or 6 squares. Time takes 1 air every 150, 150 or 100 frames.
+- Easy, Normal and Hard. A sting or a bite costs 24, 40 or 60 air. The harpoon holds 3, 3 or 2 spears. The shark sees 3, 6 or 6 squares. Time takes 1 air every 150, 150 or 100 frames.
 - The stick and Select change the level. It starts at Normal and lasts until the console is switched off.
 - The left difficulty switch is the Plenty's current (decision 25). The right one does nothing.
 
@@ -208,7 +208,8 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 ## Open
 
-1. Settled by 11: Earth's oceans.
-2. How many wrecks, and how long is a sitting? The test's one wreck has no name on screen. With two decks it takes a solver about 120 pushes.
-3. Does the lamp rule from `setting-ideas.md` go in?
-4. Which other creatures from `setting-ideas.md` survive the move underwater?
+1. How long is a sitting? There are six wrecks (decision 22). A solver takes about 120 pushes for the Kittiwake, and no player has been timed.
+2. Do any other creatures from `setting-ideas.md` come in? So far the jellyfish, the eel, the shark, the Wick's hunter and the sea lions have.
+3. Calder's words: the story, the wrecks' notes and the three endings are a first draft for Michael to rewrite.
+
+Settled since this list was first written: the setting is Earth's oceans (decision 11), and the lamp rule went in with the Wick (decisions 15 and 17).

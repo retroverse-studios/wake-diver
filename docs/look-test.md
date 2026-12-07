@@ -1,6 +1,6 @@
 # The play test
 
-Built 2026-11-30, changed 2026-12-01. A small cartridge to play before there is a spec. `decisions.md` says which of its choices are agreed and which were made while building.
+Built 2026-11-30 as one small wreck to play before there was a spec, and grown since to all six. `decisions.md` says which of its choices are agreed and which were made while building. How to play is in `../MANUAL.md`.
 
 ![The title, the descent and the walk, then an armed dive on Normal, down to the hold and back](../manual/dive.gif)
 
@@ -24,46 +24,6 @@ Needs dasm, Python 3 and Stella. The tests take about twenty minutes for each wr
 
 `make run BLEND=80` evens the columns out further.
 
-## How to play
-
-Choose a level at the title and press fire. You are lowered to the sea bed and walk into the wreck. Find the chest and bring it back to the ladder you started at.
-
-| Control | What it does |
-| --- | --- |
-| Stick up, down | Swim forward, swim back |
-| Stick left, right | Quarter turn |
-| Tap fire | Wait a turn. With a spear and a target ahead, shoot |
-| Hold fire | Your map, until you let go |
-| Stick left, right at the title | Choose the level |
-| Select at the title | The next level, round and round |
-| Fire at the title | Start down |
-| Fire on the way down | Skip to the maze |
-| Fire, once a dive is over | Back to the title |
-| Reset | Back to the title |
-
-The level stays as you left it until the console is switched off. No player has tried these numbers yet.
-
-| | Easy | Normal | Hard |
-| --- | --- | --- | --- |
-| Air a sting or a bite takes, of 255 | 24 | 40 | 60 |
-| Spears with the harpoon | 3 | 3 | 2 |
-| Squares the shark sees along its water | 3 | 6 | 6 |
-| Air that time takes | 1 every 2.5 seconds | 1 every 2.5 seconds | 1 every 1.7 seconds |
-
-A step, a wait and a shot are turns. Turning round is not, and creatures move only on turns.
-
-| Creature | What it does | Getting past |
-| --- | --- | --- |
-| Jellyfish | Drifts up and down a short shaft, every second turn | Wait until it has moved aside, or take the longer way |
-| Eel | Three turns over and over: its hole is quiet, then eyes show, then it is out | Swim onto the hole while it is quiet, and off it on the next turn. Or spear it while you can see it |
-| Shark | Circles the far part of the hold. Comes for you when you are in line with it | Get out of the line, get out of its water, or spear it |
-
-- A step costs 1 of the 255 air, or 2 with the chest. Air also goes with time, with the map open too.
-- Swimming onto the ladder climbs it, to the other deck. The ship is shown cut open with the diver climbing, and the hold is a murky green.
-- Swimming into any of them hurts, and so does being where one is going.
-- Spears fly three squares, and the hull and the jellyfish stop them.
-- Each deck has its own map. It shows the ladder, and only the squares you have been in. Your arrow blinks.
-
 ## What is in it
 
 - A title screen: the name, a boat, a diver kicking at the surface, the wreck on the sea bed, and the level in green, yellow or red.
@@ -71,7 +31,7 @@ A step, a wait and a shot are turns. Turning round is not, and creatures move on
 - Walls shaded with dot patterns, side openings, and a colour for each band of rows. The view turns red next to a creature that is about to be a danger.
 - Silt, bubbles, an air bar, spears left, and one line of words.
 - Sound: breathing that quickens in danger or on low air, steps, bumps, a sting, the salvage, a shot, a soft pulse when the jellyfish is near and a lower, quicker one for the shark.
-- One wreck of two decks joined by a ladder, a jellyfish, an eel, a shark, a harpoon, one chest and the hatch.
+- Six wrecks, each of two decks joined by a ladder, with a hatch and something to bring home. `decisions.md` and the manual say what lives in each.
 
 ## How it is put together
 
@@ -98,8 +58,8 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | Looking round, at its longest | Of the 52 timer ticks its spell has, 46 may be used: the Kittiwake 41.6, over 15,432 placings; the Wick 39.2, lamp on and off, over 29,736; the Plenty 41.7; the Evensong 42.3; the Dulcie May 42.0; the last wreck 43.3, over 21,936 |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
-| Pictures against the Python model | Kittiwake: 2,074 of the title and the descent, 3,334 views, 104 maps and 1,950 frames of climbs. Wick: 2,072, 3,654 views with the lamp on and off, 106 maps and 2,200 frames of climbs. All dot for dot |
-| Winning unhurt | Kittiwake: a solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare. Wick: 119 pushes, 124 to spare, at every level. The harpoon is not needed in either. On Hard the air also goes faster with time, so a slow player feels it |
+| Pictures against the Python model | Counted for the first two wrecks only. Kittiwake: 2,074 of the title and the descent, 3,334 views, 104 maps and 1,950 frames of climbs. Wick: 2,072, 3,654 views with the lamp on and off, 106 maps and 2,200 frames of climbs. All dot for dot |
+| Winning unhurt | Counted for the first two wrecks only. Kittiwake: a solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare. Wick: 119 pushes, 124 to spare, at every level. The harpoon is not needed in either. On Hard the air also goes faster with time, so a slow player feels it |
 | The lamp | With it out, the Wick's hunter never once saw the diver over 500 pushes spent going after it |
 | Climbing | The cutaway and the diver at each of 35 places on the ladder match the model, down and up |
 | Space left | The cartridge is 256K. 270 bytes in the Kittiwake's rules slice, 271 in the Wick's, 60 in the Plenty's, 100 in the Evensong's, 36 in the Dulcie May's and 62 in the last wreck's, 1,911 in her doorways' slice, 33 in the drawing's, 218 in colour and sound's, 9 in the fixed slice. Slices 11 to 13, 25, 31, 35 to 47, 51 to 63, 67 to 79 and 84 to 126 are empty |
@@ -115,4 +75,4 @@ The solver knows where everything is. A player will need more air than it does, 
 
 ## Agreed and not built
 
-A lost diver to bring home, which needs a second wreck.
+A lost diver to bring home (decision 5). The last wreck has Calder's trail and her tank instead (decision 35).

@@ -1,9 +1,9 @@
-; Wake Diver, a play test. Go down a line from a boat, walk into the wreck,
-; swim its flooded maze, two decks and a ladder between, to a chest and bring it back up the ladder
-; you came down: shaded walls, a colour
-; for every row, silt, bubbles, breathing, a jellyfish and an eel to time, a
-; shark to flee or spear, waiting, and a map of where you have been. It is not
-; yet the game's design.
+; Wake Diver. Choose one of six wrecks, go down a line from a boat, walk into
+; her, swim her flooded maze, two decks and a ladder between, to the salvage
+; and bring it back up the ladder you came down: shaded walls, a colour for
+; every row, silt, bubbles, breathing, creatures to time, flee or spear,
+; waiting, and a map of where you have been. docs/decisions.md says what each
+; wreck adds.
 ;
 ; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K
 ; RAM banks. The dive is the kit's room 0. Its code is in three slices: the
