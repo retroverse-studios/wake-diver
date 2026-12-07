@@ -112,10 +112,9 @@
 <section id="chart">
   <p class="over">Calder's chart</p>
   <h2>Six wrecks, every ocean</h2>
-  <p>Each blinking dot is a wreck Calder marked. The white one is in the cartridge now. The others are charted and waiting, and each will come with its own creatures and its own rule to learn. Choose a dot to read her note.</p>
+  <p>Each blinking dot is a wreck Calder marked. All six are in the cartridge, each with its own creatures and its own rule to learn. Choose a dot to read her note.</p>
   <div class="chart-box">
     <svg id="chart-map" role="img" aria-label="A chart of the world drawn in dots, with six wrecks marked"></svg>
-    <div class="chart-legend"><span class="live">In the cartridge</span><span>Charted, not yet dived</span></div>
   </div>
 
   <ol class="wrecks" id="wrecks">
@@ -149,6 +148,7 @@
         <span class="where">Mediterranean · grain ship · 1949 · 40 m</span>
         <p>Her cargo swelled in the sea and split her open. Weed grows through every hatch, and it moves with the current. Each dive the weed grows somewhere new, and with the current running it grows and withers as you go. There is a knife aboard to cut it, an eel on the way to the bell, and nothing else: no shark could hunt through that weed.</p>
         <p class="note">The way you came in may not be there when you turn back.</p>
+        <div class="buttons"><a class="btn primary" href="#play">Dive now</a></div>
       </div>
     </li>
     <li class="live" id="w-evensong">
@@ -159,6 +159,7 @@
         <span class="where">Indian Ocean · liner · 1924 · 55 m</span>
         <p>A liner on her side, with four funnels and a thousand portholes. The current runs through her and she sings, and the tune covers every sound you would listen for. When the current slackens the song stops, and you can hear again. A shark keeps her main deck, and her hold is dark, with a hunter that sees by your lamp.</p>
         <p class="note">You will not hear the shark. Look.</p>
+        <div class="buttons"><a class="btn primary" href="#play">Dive now</a></div>
       </div>
     </li>
     <li class="live" id="w-dulcie">
@@ -169,6 +170,7 @@
         <span class="where">Pacific, the Galápagos · schooner · 1912 · 25 m</span>
         <p>A wooden trading schooner on black rock. Sea lions sleep in her, and they do not mind a diver who keeps quiet. Bump into something near one, or swim past without a pause, and they all wake; one gets up and barges into you. Kelp stands in her passages, with a knife aboard to cut it, and an eel guards the pay chest.</p>
         <p class="note">Walk soft. One wakes, they all wake.</p>
+        <div class="buttons"><a class="btn primary" href="#play">Dive now</a></div>
       </div>
     </li>
     <li class="unknown live" id="w-noname">
@@ -179,6 +181,7 @@
         <span class="where">Southern Ocean · on no list · depth ?</span>
         <p>The last mark. No ship of this shape was ever registered. Calder went down to it, and her boat came back without her. Her doorways lead somewhere else, and a different somewhere on every dive; her depth changes too. Her hold is dark, with the hunter in it, and kelp stands on her main deck. Calder left a trail: how much of it you find decides how the story ends.</p>
         <p class="note">Corridors that join up wrong. Going down at first light.</p>
+        <div class="buttons"><a class="btn primary" href="#play">Dive now</a></div>
       </div>
     </li>
   </ol>
@@ -216,12 +219,12 @@
         <tr><th>Air a sting or a bite takes, of 255</th><td>24</td><td>40</td><td>60</td></tr>
         <tr><th>Spears with the harpoon</th><td>3</td><td>3</td><td>2</td></tr>
         <tr><th>How far the shark sees</th><td>3 squares</td><td>6 squares</td><td>6 squares</td></tr>
+        <tr><th>Air that time takes, at 25 m</th><td>1 every 2.85 s</td><td>1 every 2.85 s</td><td>1 every 1.9 s</td></tr>
         <tr><th>Air that time takes, at 30 m</th><td>1 every 2.5 s</td><td>1 every 2.5 s</td><td>1 every 1.7 s</td></tr>
+        <tr><th>Air that time takes, at 40 m</th><td>1 every 2 s</td><td>1 every 2 s</td><td>1 every 1.3 s</td></tr>
+        <tr><th>Air that time takes, at 50 m</th><td>1 every 1.7 s</td><td>1 every 1.7 s</td><td>1 every 1.1 s</td></tr>
         <tr><th>Air that time takes, at 55 m</th><td>1 every 1.5 s</td><td>1 every 1.5 s</td><td>1 every 1 s</td></tr>
         <tr><th>Air that time takes, at 60 m</th><td>1 every 1.4 s</td><td>1 every 1.4 s</td><td>1 every 0.95 s</td></tr>
-        <tr><th>Air that time takes, at 40 m</th><td>1 every 2 s</td><td>1 every 2 s</td><td>1 every 1.3 s</td></tr>
-        <tr><th>Air that time takes, at 25 m</th><td>1 every 2.85 s</td><td>1 every 2.85 s</td><td>1 every 1.9 s</td></tr>
-        <tr><th>Air that time takes, at 50 m</th><td>1 every 1.7 s</td><td>1 every 1.7 s</td><td>1 every 1.1 s</td></tr>
         <tr><th>Air that time takes, at 70 m</th><td>1 every 1.25 s</td><td>1 every 1.25 s</td><td>1 every 0.85 s</td></tr>
         <tr><th>Air that time takes, at 80 m</th><td>1 every 1.1 s</td><td>1 every 1.1 s</td><td>1 every 0.75 s</td></tr>
         <tr><th>Air the Wick's spare tank gives</th><td>128</td><td>112</td><td>96</td></tr>
