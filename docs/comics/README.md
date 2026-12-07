@@ -6,6 +6,8 @@ An idea from 2026-12-07, not yet agreed: a small comic for each wreck, packed wi
 
 Each comic is Ruth Calder's own dive on that wreck, years before the player's. It ends on the pencil note she wrote on her chart afterwards, which is the note in `../../MANUAL.md`. The reader sees how she learned the wreck's rule, then goes down and uses it.
 
+What Calder and her kit look like, so she stays the same woman throughout, is in `calder-character-sheet.md`.
+
 ## The six
 
 1. **The Kittiwake: "The Easy One."** A young Calder's first paid job, the mining company's pay chest. She learns the eel's rhythm the hard way, and comes up alive with no chest and no harpoon. She never goes back, so her note says the chest is still aboard and "someone left a harpoon": the player finishes her first job. Script: `01-kittiwake.md`.

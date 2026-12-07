@@ -97,7 +97,7 @@ A script for the Kittiwake's comic. A first draft, 2026-12-07, for Michael to re
 
 > SOUND: (none. The panel is silent, and the bubbles do the work.)
 
-**Panel 3.** She has backed away down a short side passage that ends in a blank wall. She sits with her back to it, one hand on her ribs, breathing hard. The air gauge on her wrist has dropped a long way.
+**Panel 3.** She has backed away down a short side passage that ends in a blank wall. She sits with her back to it, one hand on her ribs, breathing hard. Her mask is knocked crooked, and a thread of blood rises from her left eyebrow: the scar she keeps (`calder-character-sheet.md`). The air gauge on her wrist has dropped a long way.
 
 > CAPTION: A dead end. I sat in it and shook, and watched a third of my air go up to the surface without me.
 
