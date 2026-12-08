@@ -2,6 +2,8 @@
 
 An idea from 2026-12-07, not yet agreed: a small comic for each wreck, packed with the cartridge the way DC's mini-comics came with Atari's Swordquest games and Atari Force came with Defender. Everything here is a draft for Michael to change.
 
+Two companion books are planned beside the comics: `../books.md`. The comics show what happened on each dive; Calder's journal has what is around the dives.
+
 ## The frame
 
 Each comic is Ruth Calder's own dive on that wreck, years before the player's. It ends on the pencil note she wrote on her chart afterwards, which is the note in `../../MANUAL.md`. The reader sees how she learned the wreck's rule, then goes down and uses it.

@@ -18,6 +18,7 @@ A first-person maze game for the Atari 2600. You are a wake-diver, boarding dead
 | `docs/look-test.md` | How the cartridge is put together, and what its tests measured |
 | `docs/setting-ideas.md` | The wrecks, what is aboard, what you carry, story lines |
 | `docs/comics/` | An idea, not yet agreed: a small comic for each wreck, and a script for the first |
+| `docs/books.md` | An idea: two companion books, a dockside book of tales and shanties and Calder's lost journal |
 | `docs/00-original-concept.md` | The first note the idea came from |
 | `art/README.md` | How the paintings were made |
 | `site/` | The web page, its manual page and the browser player |
