@@ -587,6 +587,8 @@ nothing.
   past a full tank, so taking it early wastes it.
 - In the Plenty, take the knife before anything else. Without it, weed in
   the way means a long way round, or a long wait.
+- On Hard, do not go below in the Plenty without the knife. Enough weed
+  grows that there may be no way round at all.
 - In the Plenty's current, a cut costs more than a wait, but a wait may
   not open the way. Count the air before you choose.
 - In the Evensong, count the turns the song plays. When it stops, stand
@@ -604,6 +606,26 @@ nothing.
   the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you
   what is near.
+
+### A clean dive
+
+A dive with no wrong turns, no stings and no bites, on Normal, takes about
+this many pushes of the stick and the button. Count yours, and go back for
+a better one.
+
+| Wreck | Pushes |
+| --- | --- |
+| Kittiwake | 119 |
+| Wick | 119 |
+| Plenty | 80 |
+| Evensong | 78 |
+| Dulcie May | 75 |
+| The last mark, with her tank alone | about 60 |
+| The last mark, with all of her trail | about 100 |
+
+The last mark changes every dive, so hers are only a guide. How much air a
+clean dive leaves you depends on how long you stop to think: time takes
+air too.
 
 ---
 

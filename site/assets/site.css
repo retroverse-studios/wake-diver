@@ -186,6 +186,11 @@ kbd { font: .78rem var(--mono); border: 1px solid var(--line); border-bottom-wid
 .wrecks p { color: var(--dim); margin: .75rem 0 0; font-size: .97rem; }
 .wrecks .note { font-size: 1.45rem; margin-top: 1rem; }
 .wrecks .buttons { margin-top: 1.25rem; }
+.wrecks .stuck { margin-top: 1.25rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+.wrecks .stuck summary { font: 600 .78rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--brass); cursor: pointer; }
+.wrecks .stuck ul { list-style: none; padding: 0; margin: .25rem 0 0; }
+.wrecks .stuck li { background: none; border: 0; display: block; color: var(--dim); font-size: .92rem; margin-top: .6rem; }
+.wrecks .stuck li b { color: var(--ink, inherit); }
 .wrecks .unknown figure img { filter: saturate(.7); }
 .extras figure { background: #000; }
 .extras figure img { object-fit: contain; }
