@@ -14,6 +14,7 @@ A first-person maze game for the Atari 2600. You are a wake-diver, boarding dead
 | --- | --- |
 | `MANUAL.md` | The player's manual. Its story and wrecks are a draft |
 | `BRIEF.md` | What was settled first, what is open, and why |
+| `PRIOR-ART.md` | The games that came before: which shaped this one, which are kin, and which were found after |
 | `docs/decisions.md` | Later choices. Newer than the brief |
 | `docs/look-test.md` | How the cartridge is put together, and what its tests measured |
 | `docs/setting-ideas.md` | The wrecks, what is aboard, what you carry, story lines |
