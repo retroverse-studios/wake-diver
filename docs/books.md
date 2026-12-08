@@ -4,6 +4,12 @@ Ideas from 2026-12-07 and 2026-12-08 for two companion books. Neither is started
 
 With the comics (`comics/README.md`) they make a set: the manual has the rules, the comics show Calder's dives, the journal is her own notebook, and the dockside book is what everyone else says.
 
+Scaffolds to write from, added 2026-12-08, are in `books/`:
+
+- `books/canon.md`: what the game already fixes, for the comics and both books.
+- `books/01-dockside.md`: the dockside book's parts, tellers and songs.
+- `books/02-journal.md`: the journal's storyline and chapters.
+
 ## Decided
 
 Michael chose these on 2026-12-08.
