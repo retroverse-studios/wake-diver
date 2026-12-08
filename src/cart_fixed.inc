@@ -2,7 +2,8 @@
 ; or a slice other than the room's, is in the window.
 ;
 ;   WkKernel  the 96 by 80 picture, with a colour for every row, from the
-;             bank in `front`
+;             bank in `front`: half the columns a frame, the shimmer, or all
+;             of them on every frame in scanlines, as the kit's `flicker` says
 ;   WkCopy    bytes from a ROM slice to the picture in `dbank`
 ;   WkOver    the same into `back`, laid over what is there through a mask
 ;   WkRmw     change bytes of a picture: (old AND amask) EOR aval
@@ -10,6 +11,9 @@
 
 ; The zone of each row, by the kernel's index, 79 - row: ten bands of eight
 ; rows. Zones 0 to 7 are the view from the top, 8 the air bar, 9 the words.
+        IF >* != >(* + 79)      ; the table must lie in one page
+            ALIGN 256, $FF
+        ENDIF
 ZoneOf  ds 8, 9
         ds 8, 8
         ds 8, 7
@@ -66,7 +70,10 @@ WkKernel
         lda front
         sta $3E
         ldy #79
-        lda frame
+        lda flicker             ; 0: the steady picture
+        bne .flick
+        jmp .scan
+.flick  lda frame
         lsr
         bcs .odd
 .even   sta WSYNC
@@ -83,6 +90,47 @@ WkKernel
         dey
         bpl .odd
         jmp HiEnd
+
+; The steady picture, as the kit's scanline kernel draws it (kit/KIT.md,
+; "Scanlines, not flicker"), with the row's colour. The players sit in the
+; even place on every frame. Each row's top line shows the even strips. An
+; HMOVE at the start of its bottom line moves the players 8 dots right for
+; the odd strips, and one at that line's very end, cycle 73, moves them 8
+; back: so late, an HMOVE moves everything 8 dots further left than its
+; HMxx says. The bottom line's last cycle is the next top line's first, so
+; there is no WSYNC between them, and every cycle of the loop counts.
+.scan   sta WSYNC
+.top    WLINE COL0,COL2,COL4,COL6,COL8,COL10,0      ; 57
+        lda #$80                ; 59: right 8 at the next line's start
+        sta HMP0                ; 62
+        sta HMP1                ; 65
+        sta WSYNC
+        sta HMOVE               ; 3: so every write is 3 cycles later, as on an odd frame
+        lda COL1,y              ; 7
+        sta GRP0                ; 10
+        lda COL3,y              ; 14
+        sta GRP1                ; 17
+        ldx COL9,y              ; 21
+        jsr Return              ; 33
+        bit frame               ; 36
+        lda COL5,y              ; 40
+        sta GRP0                ; 43
+        lda COL7,y              ; 47
+        sta GRP1                ; 50
+        stx GRP0                ; 53
+        lda COL11,y             ; 57
+        sta GRP1                ; 60
+        lda #0                  ; 62
+        sta HMP0                ; 65
+        sta HMP1                ; 68
+        dey                     ; 70
+        sta HMOVE               ; 73: late, so 0 is 8 dots left
+        bpl .top                ; 76, the next line's 0
+        IF >.top != >*
+            ECHO "the steady kernel's loop crosses a page: its branch would take a cycle more"
+            ERR
+        ENDIF
+        jmp HiOff               ; 2 of the line after the picture, as after HiEnd's WSYNC
 
 ; ---------------------------------------------------------------- drawing
 ; All three take Y = the count less one and work from the top index down.
@@ -165,7 +213,19 @@ InitAny ldx wreck
         stx curslice
         stx $3F
         jmp $F000
-WorkAny ldx wreck
+; The right difficulty switch chooses the picture: B the shimmer, A steady.
+; It is read in the second spell only, after the picture, so the frame's
+; kernel and the place the kit put the players for it always agree.
+WorkAny tax
+        beq .go
+    IFNCONST FORCE_STEADY       ; a test build keeps flicker 0: steady whatever the switch says
+        ldx #0
+        bit SWCHB               ; bit 7: the right difficulty switch at A
+        bmi .set
+        inx
+.set    stx flicker
+    ENDIF
+.go     ldx wreck
         stx curslice
         stx $3F
         jmp $F003

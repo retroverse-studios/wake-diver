@@ -24,6 +24,8 @@ Needs dasm, Python 3 and Stella. The tests take about twenty minutes for each wr
 
 `make run BLEND=80` evens the columns out further.
 
+**The steady picture.** The right difficulty switch at A (F7 in Stella, F8 for B) draws every column on every frame: each row's even strips on its top scanline and its odd strips on the bottom one, as the lab kit's scanline kernel does, with this game's colour for each row. It needs no blending and no 60 Hz screen. `make test` checks the switch (`tests/test_switch.py`). `make test-steady` plays the cartridge both ways in the atari-2600 skill's checker and compares the screens dot for dot and colour for colour, in six scenes; it needs node, so it is not part of `make test`.
+
 ## What is in it
 
 - A title screen: the name, a boat, a diver kicking at the surface, the wreck on the sea bed, and the level in green, yellow or red.
@@ -58,17 +60,18 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | Looking round, at its longest | Of the 52 timer ticks its spell has, 46 may be used: the Kittiwake 41.6, over 15,432 placings; the Wick 39.2, lamp on and off, over 29,736; the Plenty 41.7, over 4,992; the Evensong 42.3, over 34,872; the Dulcie May 42.0, over 10,584; the last wreck 43.3, over 21,936 |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
+| The steady picture | The same dots in the same colours as two frames of the shimmer, at the title, with another wreck chosen, Calder's chart, the descent, inside the wreck and after a step and a turn, on 2026-12-08 |
 | Pictures against the Python model | All dot for dot, on 2026-12-08. Title and descent, views, maps, frames of climbs: Kittiwake 2,068, 3,334, 104, 1,950. Wick 2,068, 3,660 with the lamp on and off, 106, 2,000. Plenty 2,066, 2,111, 83, 1,650. Evensong 2,067, 4,475, 89, 3,100. Dulcie May 2,066, 2,734, 73, 1,500. Last wreck 2,067, 3,543, 70, 1,300 |
 | Winning unhurt | A solver's pushes on Easy, Normal and Hard, and the air it has to spare of 255. Kittiwake: 115, 119, 119, with 126, 122, 122. Wick: 119 at every level, with 124. Plenty: 80, 80, 95, with 158, 158, 133. Evensong: 75, 78, 78, with 157, 151, 148. Dulcie May: 75 at every level, with 166. Last wreck: 60, 58, 54, with 177, 184, 185, and 96 pushes with 126 to spare for the fullest ending on Normal. What lies aboard is not needed, except the Plenty's knife on Hard. On Hard the air also goes faster with time, so a slow player feels it |
 | The lamp | With it out, the hunter never once saw the diver over 500 pushes spent going after it, in the Wick, the Evensong and the last wreck |
 | Climbing | The cutaway and the diver at each of 35 places on the ladder match the model, down and up |
-| Space left | The cartridge is 256K. 270 bytes in the Kittiwake's rules slice, 271 in the Wick's, 60 in the Plenty's, 100 in the Evensong's, 36 in the Dulcie May's and 62 in the last wreck's, 1,911 in her doorways' slice, 33 in the drawing's, 218 in colour and sound's, 9 in the fixed slice. Slices 11 to 13, 25, 31, 35 to 47, 51 to 63, 67 to 79 and 84 to 126 are empty |
+| Space left | The cartridge is 256K. 270 bytes in the Kittiwake's rules slice, 271 in the Wick's, 60 in the Plenty's, 100 in the Evensong's, 36 in the Dulcie May's and 62 in the last wreck's, 1,911 in her doorways' slice, 33 in the drawing's, 218 in colour and sound's, 275 in the fixed slice. Slices 11 to 13, 25, 31, 35 to 47, 51 to 63, 67 to 79 and 84 to 126 are empty |
 
 The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
 
 ## Not checked
 
-- How it looks on a television. In Stella on a 60 Hz screen the black bars are gone, but nobody has yet judged how steady the picture is. It flickers at 30 Hz, and the stills hide that.
+- How it looks on a television. In Stella on a 60 Hz screen the black bars are gone, but nobody has yet judged how steady the picture is. The shimmer is at 30 Hz, and the stills hide that. The right difficulty switch at A draws a steady picture in scanlines, which has been seen only in the test's emulator.
 - How it sounds. The emulator shows only what is sent to the sound chip.
 - A real console, and PAL.
 - Whether it is fun, whether the three levels feel different, and whether the shark and the eel can be read without this page.

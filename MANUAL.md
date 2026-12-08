@@ -148,10 +148,17 @@ at once. We kept the shimmer by choice: it looks like light coming down
 through moving water, and a wreck seen through it feels like one you are
 swimming in.
 
-On a television there is nothing to set. In Stella, phosphor blending
-(Cmd+P, or Alt+P) softens the shimmer to a steadier picture, and a 60 Hz
-screen is needed either way. If you see upright black bars, the blending is
-off or the screen is running at 30 Hz.
+If you would sooner have a steady picture, set the **right difficulty
+switch** to A. The cartridge then draws every column on every frame, in
+fine lines with a dark line under each, like an old terminal. It is dimmer
+and it does not shimmer. B, where the switch starts, is the shimmer. You
+can move the switch at any time, and nothing else about the game changes.
+
+In Stella, F7 sets the right difficulty switch to A and F8 to B. On the web
+page, use the Shimmer button or the P key. For the shimmer, Stella's
+phosphor blending (Cmd+P, or Alt+P) softens it, and it needs a 60 Hz screen:
+if you see upright black bars, the blending is off or the screen is running
+at 30 Hz. The steady picture needs neither.
 
 ---
 
@@ -580,8 +587,8 @@ switched off.
 | Turns the Evensong's current flows, then slackens | 6, then 4 | 7, then 3 | 8, then 2 |
 | Quiet turns before the Dulcie May's sea lions settle | 4 | 6 | 8 |
 
-The left difficulty switch is the Plenty's current. The right one does
-nothing.
+The left difficulty switch is the Plenty's current. The right one chooses
+the picture: B the shimmer, A steady.
 
 ---
 

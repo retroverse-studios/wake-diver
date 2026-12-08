@@ -70,7 +70,7 @@ wreck   ds 1                    ; the slice of the rules of the wreck dived: SL_
 lamp    ds 1                    ; the Colour/B&W switch as last seen: 8 the lamp is on, 0 off
 t1      ds 1
 t2      ds 1
-t3      ds 1
+t3      = pDH                   ; a byte of the kit's multiply, which this cartridge leaves out
 ; The Plenty has no shark and no jellyfish: its weed lives in their places.
 weed    = spos                  ; 2: a bit for each spot weed grows on, 1 grown (WLo, WHi in src/dive.inc)
 sown    = jdir                  ; 1 until the weed grows, as the dive starts

@@ -5,13 +5,14 @@
 //
 //   WakeDiverPlayer.mount({ canvas, rom: 'wake-diver.bin', worker: 'player/worker.js',
 //                           keys: element, onState: fn })
-//   -> { start(), reset(down), select(down), lamp(on), current(on), sound(on), resize(), stop() }
+//   -> { start(), reset(down), select(down), lamp(on), current(on), steady(on), sound(on), resize(), stop() }
 //
 // Each frame of Wake Diver draws every other column of the picture, so the
 // phosphor is turned well up to lay two frames together, as Stella's blend
 // does. The cartridge is 3E with RAM, set here rather than guessed. The
 // console's Colour/B&W switch is the diver's lamp in a dark wreck: B&W is off.
 // The left difficulty switch is the Plenty's current: A runs it, B is still.
+// The right one chooses the picture: A draws it steady, in scanlines.
 import * as stelleratorModule from '6502.ts/lib/web/embedded/stellerator/Stellerator';
 
 // The module is CommonJS and bundlers wrap its export in different ways.
@@ -63,6 +64,8 @@ function mount({ canvas, rom, worker, keys, onState }) {
     lamp(on) { panel().color().toggle(!on); },
     // 6502.ts reads a switch that is toggled on as B.
     current(on) { panel().difficultyPlayer1().toggle(!on); },
+    // The right difficulty switch chooses the picture: A is steady, B the shimmer.
+    steady(on) { panel().difficultyPlayer2().toggle(!on); },
     // Sound off sets the volume to nothing; the game plays on as before.
     sound(on) { s.setVolume(on ? VOLUME : 0); },
     resize() { s.resize(); },

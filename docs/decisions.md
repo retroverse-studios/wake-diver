@@ -173,7 +173,13 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 - Easy, Normal and Hard. A sting or a bite costs 24, 40 or 60 air. The harpoon holds 3, 3 or 2 spears. The shark sees 3, 6 or 6 squares. Time takes 1 air every 150, 150 or 100 frames.
 - The stick and Select change the level. It starts at Normal and lasts until the console is switched off.
-- The left difficulty switch is the Plenty's current (decision 25). The right one does nothing.
+- The left difficulty switch is the Plenty's current (decision 25). The right one chooses the picture (below, "The picture").
+
+**The picture**
+
+- The shimmer is kept on purpose. Each frame draws half the picture's columns, and Michael chose on 2026-12-08 to keep that as the look of light through moving water, on the title too. The manual says so ("The shimmer").
+- The right difficulty switch gives a steady picture instead: B, where it starts, is the shimmer, and A draws every column on every frame in scanlines. Added the same day, so a player who finds the shimmer tiring has a choice. It can be moved at any time and changes nothing else.
+- It is one cartridge, not two. The lab kit copied in is now 67e36e9, which can leave out the multiply, the dots, the help pages and the shaded squares. This game calls none of them, and leaving them out freed the fixed slice for a second kernel.
 
 **Jellyfish**
 
@@ -211,6 +217,6 @@ Michael asked for ladders between decks, and how a player would know which way t
 1. How long is a sitting? There are six wrecks (decision 22). A solver takes about 120 pushes for the Kittiwake, and no player has been timed.
 2. Do any other creatures from `setting-ideas.md` come in? So far the jellyfish, the eel, the shark, the Wick's hunter and the sea lions have.
 3. Calder's words: the story, the wrecks' notes and the three endings are a first draft for Michael to rewrite.
-4. How does the shimmer look on a television? The picture draws half its columns a frame, and on 2026-12-08 Michael chose to keep that as the look of light through water, on the title too (`MANUAL.md`, "The shimmer"). It has only been judged in Stella with phosphor blending on. On a real set, or in Stella with blending off on a 60 Hz screen, 30 Hz flicker is harsher and may tire a player over a long sitting. To try before release. If it is too much, a steady scanline picture is possible: the newer lab kit can leave out code this game never calls, which frees the room for it.
+4. How does the shimmer look on a television? The picture draws half its columns a frame, and on 2026-12-08 Michael chose to keep that as the look of light through water, on the title too (`MANUAL.md`, "The shimmer"). It has only been judged in Stella with phosphor blending on. On a real set, or in Stella with blending off on a 60 Hz screen, 30 Hz flicker is harsher and may tire a player over a long sitting. To try before release. The right difficulty switch at A gives a steady scanline picture, so the question is which of the two the switch should start on, and nobody has seen either on a television.
 
 Settled since this list was first written: the setting is Earth's oceans (decision 11), and the lamp rule went in with the Wick (decisions 15 and 17).

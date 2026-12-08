@@ -107,6 +107,17 @@ DRIFT_TICKS     = 26            ; and a bubble's and a speck's move, with the Ev
         jsr Far
         ENDM
 
+; The kit's parts this cartridge never calls are left out of the fixed slice
+; (kit/KIT.md, "Leaving out what a cartridge does not use").
+KIT_NO_MULTIPLY = 1
+KIT_NO_CELLS    = 1
+KIT_NO_DOTS     = 1
+KIT_NO_HELP     = 1
+; Both of the kit's pictures, and its variable flicker to choose between them
+; each frame (kit/KIT.md, "Scanlines, not flicker"). WorkAny sets it from the
+; right difficulty switch: B is the shimmer, A the steady picture.
+KIT_DISPLAY_SWITCH = 1
+
         include "kit_defs.inc"
         include "common.inc"    ; the messages' numbers, and sizes every slice uses (tools/views.py)
 

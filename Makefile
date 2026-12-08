@@ -59,8 +59,20 @@ SCREEN   ?= 0
 run: $(ROM)
 	stella -display $(SCREEN) -bs 3E -tv.phosphor always -tv.phosblend $(BLEND) -pp YES -ppblend $(BLEND) $(ROM)
 
+# The same cartridge with the steady picture whatever the right difficulty
+# switch says, for tests/test_steady.py, whose checker cannot move the switch.
+STEADY   := build/steady-test.bin
+$(STEADY): $(ROM)
+	dasm src/main.asm -DFORCE_STEADY=1 -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/steady-test.lst -sbuild/steady-test.sym
+
+# The steady picture on screen against the shimmer, dot for dot. It needs node
+# and the atari-2600 skill's checker, so it is not part of `make test`.
+test-steady: $(ROM) $(STEADY)
+	$(PY) tests/test_steady.py $(ROM) $(STEADY)
+
 test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
+	$(PY) tests/test_switch.py
 	$(PY) tests/test_dive.py
 	WRECK=1 $(PY) tests/test_dive.py
 	WRECK=2 $(PY) tests/test_dive.py
@@ -97,5 +109,5 @@ print: $(LAND)
 	$(PY) tools/deck_plans.py site/print
 	uv run --quiet tools/ship_models.py site/print
 
-.PHONY: all run test manual site print
+.PHONY: all run test test-steady manual site print
 .DELETE_ON_ERROR:

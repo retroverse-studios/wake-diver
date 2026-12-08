@@ -93,6 +93,7 @@
         <tr><td><kbd>↑</kbd> <kbd>↓</kbd> on the title</td><td>Choose the wreck</td></tr>
         <tr><td><kbd>L</kbd></td><td>Your lamp, in the Wick: the Colour/B&amp;W switch</td></tr>
         <tr><td><kbd>C</kbd></td><td>The current, in the Plenty: the left difficulty switch</td></tr>
+        <tr><td><kbd>P</kbd></td><td>The picture, shimmering or steady: the right difficulty switch</td></tr>
         <tr><td><kbd>M</kbd></td><td>Sound off, and on again</td></tr>
       </table>
       <h3>Console</h3>
@@ -101,6 +102,7 @@
         <button class="btn" id="reset" type="button" disabled>RESET</button>
         <button class="btn" id="lamp" type="button" disabled aria-pressed="true">Lamp on</button>
         <button class="btn" id="current" type="button" disabled aria-pressed="false">Still water</button>
+        <button class="btn" id="steady" type="button" disabled aria-pressed="false">Shimmer</button>
         <button class="btn sound" id="sound" type="button">Sound on</button>
       </div>
       <p class="keys">SELECT steps through the levels on the title. RESET goes back to it. A gamepad works too, and on a phone the left of the screen is the stick and the right is the button.</p>
@@ -318,7 +320,7 @@
     <a class="btn" href="manual.html">Manual</a>
     <a class="btn" href="https://github.com/retroverse-studios/wake-diver">Source <small>MIT</small></a>
   </div>
-  <p class="keys">In Stella, turn on phosphor blending (<kbd>Cmd</kbd>+<kbd>P</kbd> or <kbd>Alt</kbd>+<kbd>P</kbd>) and use a 60 Hz screen. Each frame draws every other column, and the blend lays two together. The shimmer that is left is a choice: it looks like light through moving water.</p>
+  <p class="keys">In Stella, turn on phosphor blending (<kbd>Cmd</kbd>+<kbd>P</kbd> or <kbd>Alt</kbd>+<kbd>P</kbd>) and use a 60 Hz screen. Each frame draws every other column, and the blend lays two together. The shimmer that is left is a choice: it looks like light through moving water. For a steady picture, set the right difficulty switch to A (<kbd>F7</kbd> in Stella).</p>
 </section>
 
 <section id="make">
@@ -528,6 +530,7 @@
   var sound = document.getElementById('sound');
   var lamp = document.getElementById('lamp');
   var current = document.getElementById('current');
+  var steady = document.getElementById('steady');
   if (!window.WakeDiverPlayer) {            // the player's script did not arrive
     power.disabled = true;
     status.textContent = 'The player did not load. Reload the page to try again.';
@@ -545,7 +548,7 @@
     status.textContent = 'Loading...';
     player.start().then(function () {
       cover.hidden = true;
-      [reset, select, lamp, current].forEach(function (b) { b.disabled = false; });
+      [reset, select, lamp, current, steady].forEach(function (b) { b.disabled = false; });
       screen.focus();
     }).catch(function (e) {
       power.disabled = false;
@@ -624,6 +627,22 @@
   });
   screen.addEventListener('keydown', function (e) {
     if ((e.key === 'c' || e.key === 'C') && !e.repeat && !current.disabled) setCurrent(!currentOn);
+  });
+
+  // The picture: the right difficulty switch. B shimmers, A is steady.
+  var steadyOn = false;
+  function setSteady(on) {
+    steadyOn = on;
+    player.steady(on);
+    steady.textContent = on ? 'Steady' : 'Shimmer';
+    steady.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  steady.addEventListener('click', function () {
+    setSteady(!steadyOn);
+    screen.focus();
+  });
+  screen.addEventListener('keydown', function (e) {
+    if ((e.key === 'p' || e.key === 'P') && !e.repeat && !steady.disabled) setSteady(!steadyOn);
   });
 
   // Keep the arrow keys and Space for the game while the screen has focus.
