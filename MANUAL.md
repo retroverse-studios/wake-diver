@@ -139,6 +139,20 @@ in the hull. Press the button again to skip straight to the wreck.
 <img src="manual/pictures/descent.png" width="448" alt="The diver going down the line toward the wreck, with FIRE SKIPS below">
 <img src="manual/pictures/walk.png" width="448" alt="The diver walking across the sea bed toward a doorway in the hull">
 
+### The shimmer
+
+The picture shimmers, and it is meant to. The cartridge draws half of the
+picture's columns on one frame and the other half on the next, thirty times
+a second each. That is how it shows finer walls than the console can draw
+at once. We kept the shimmer by choice: it looks like light coming down
+through moving water, and a wreck seen through it feels like one you are
+swimming in.
+
+On a television there is nothing to set. In Stella, phosphor blending
+(Cmd+P, or Alt+P) softens the shimmer to a steadier picture, and a 60 Hz
+screen is needed either way. If you see upright black bars, the blending is
+off or the screen is running at 30 Hz.
+
 ---
 
 ## Inside the wreck
