@@ -14,7 +14,7 @@ of all twelve, and ships-small.jpg, a picture of them for the web page.
 
 The ships are built from simple solids, joined with manifold3d so that each
 model is one closed mesh. They are not to scale with each other: each is
-made to fit a 180 mm bed, the liner the longest. Nothing in the game says
+grown by a quarter, or to 170 mm if that is less, to fit a 180 mm bed. Nothing in the game says
 how they looked, so they follow the paintings (art/) and Calder's notes:
 - the Kittiwake, a little coastal steamer with one tall funnel;
 - the Wick, a lighthouse tender, with buoys and a derrick forward;
@@ -40,8 +40,10 @@ sys.path.insert(0, HERE)
 import views as V  # noqa: E402
 
 SEG = 40                        # segments round a cylinder
-PLINTH_H = 8                    # mm
-PLINTH_W = 58
+PLINTH_H = 6                    # mm
+PLINTH_W = 50
+GROW = 1.25                     # the ships are built small and grown to print: by this much,
+LONGEST = 170                   # or to this length in mm if that is less, to fit a 180 mm bed
 
 
 # ------------------------------------------------------------------ parts
@@ -258,19 +260,22 @@ def model(n, wreck):
     s = SHIPS[n]()
     ship = s.solid
     (x0, y0, z0, x1, y1, z1) = ship.bounding_box()
-    length = max(x1 - x0 + 14, 120)
+    grow = min(GROW, LONGEST / (x1 - x0))
+    ship = ship.scale([grow, grow, grow])
+    (x0, y0, z0, x1, y1, z1) = ship.bounding_box()
+    length = x1 - x0 + 6
     w = V.WRECKS[n]
     name = "NO NAME" if w["name"] == "noname" else w["title"]
     base = plinth(length, name, *FACTS[n])
     sit = PLINTH_H + 0.6                                     # for the wreck: the sand's top, about
-    y_ship = 8
+    y_ship = 9
     if not wreck:
         ship = ship.translate([-(x0 + x1) / 2, y_ship, PLINTH_H - 0.4])     # into the plinth a little
         return base + ship
     # the wreck: she lists to port, her bow down, half in a bank of sand
     ship = ship.translate([-(x0 + x1) / 2, 0, 0]).rotate([-24, 0, 0]).rotate([0, 5, 0])
-    ship = ship.translate([0, y_ship + 2, sit - s.F * 0.9])
-    sand = Manifold.sphere(1, 64).scale([length / 2 - 2, 20, 7]).translate([0, y_ship, PLINTH_H - 1])
+    ship = ship.translate([0, y_ship + 1, sit - s.F * grow * 0.9])
+    sand = Manifold.sphere(1, 64).scale([length / 2 - 2, 15, 7]).translate([0, y_ship, PLINTH_H - 1])
     ship = ship.trim_by_plane([0, 0, 1], PLINTH_H)
     return base + sand.trim_by_plane([0, 0, 1], PLINTH_H - 1) + ship
 
