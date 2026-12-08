@@ -73,6 +73,7 @@ test-steady: $(ROM) $(STEADY)
 test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_switch.py
+	$(PY) tests/test_menu.py
 	$(PY) tests/test_dive.py
 	WRECK=1 $(PY) tests/test_dive.py
 	WRECK=2 $(PY) tests/test_dive.py

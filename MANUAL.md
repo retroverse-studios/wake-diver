@@ -126,6 +126,13 @@ Dulcie May or the last, with no name. Push it left or right to choose
 the level, or press SELECT to step through all three. Then tap the button:
 the diver goes over the side as you let it go.
 
+After the last wreck the same list has two settings, **PICTURE** and
+**SOUND**. Keep pushing down past the wreck with no name, or push up from
+the Kittiwake, to reach them. Left, right, SELECT or the button changes the
+one you are on: the picture between SHIMMER and STEADY, the sound between ON
+and OFF. The cartridge keeps them from dive to dive until it is switched
+off. Push up or down again to go back to the wrecks.
+
 Hold the button down instead, and Calder's chart appears. It shows where
 each of her six wrecks lies, the one you have chosen blinking, with its
 name, its depth and its sea underneath. The wrecks in this cartridge are
@@ -148,14 +155,17 @@ at once. We kept the shimmer by choice: it looks like light coming down
 through moving water, and a wreck seen through it feels like one you are
 swimming in.
 
-If you would sooner have a steady picture, set the **right difficulty
-switch** to A. The cartridge then draws every column on every frame, in
+If you would sooner have a steady picture, set PICTURE to STEADY in the
+title's list. The cartridge then draws every column on every frame, in
 fine lines with a dark line under each, like an old terminal. It is dimmer
-and it does not shimmer. B, where the switch starts, is the shimmer. You
-can move the switch at any time, and nothing else about the game changes.
+and it does not shimmer. Nothing else about the game changes.
 
-In Stella, F7 sets the right difficulty switch to A and F8 to B. On the web
-page, use the Shimmer button or the P key. For the shimmer, Stella's
+The **right difficulty switch** does the same from the console, at any
+time, even in the middle of a dive: moving it turns the picture over, from
+the shimmer to steady or back.
+
+In Stella, F7 and F8 move the right difficulty switch. On the web
+page, use the Picture button or the P key. For the shimmer, Stella's
 phosphor blending (Cmd+P, or Alt+P) softens it, and it needs a 60 Hz screen:
 if you see upright black bars, the blending is off or the screen is running
 at 30 Hz. The steady picture needs neither.
@@ -587,8 +597,8 @@ switched off.
 | Turns the Evensong's current flows, then slackens | 6, then 4 | 7, then 3 | 8, then 2 |
 | Quiet turns before the Dulcie May's sea lions settle | 4 | 6 | 8 |
 
-The left difficulty switch is the Plenty's current. The right one chooses
-the picture: B the shimmer, A steady.
+The left difficulty switch is the Plenty's current. Moving the right one
+turns the picture over, from the shimmer to steady or back.
 
 ---
 

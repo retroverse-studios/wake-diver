@@ -668,7 +668,8 @@ Words   stx dbank
 ; LineUnit: a third of the title's two lines, into the picture on screen.
 ; barpart counts the pieces: 1 to 3 the bottom line, the level, or on the way
 ; down "fire skips"; then at the title 4 to 6 the line above it, the wreck, or
-; on the way down 4 takes "press fire" out of the sky.
+; on the way down 4 takes "press fire" out of the sky. Lines (src/life.inc)
+; says which messages the title's two are.
         SUBROUTINE
 LineUnit
         lda barpart
@@ -678,10 +679,7 @@ LineUnit
         lda desc
         cmp #TITLE
         bne .which
-        lda skill
-        clc
-        adc #M_EASY
-        tay
+        ldy line                ; the level, or what the picture or the sound is set to
 .which  lda #0
         sta aval
         lda barpart
@@ -696,14 +694,7 @@ LineUnit
         beq .name
         jsr SkyOff
         jmp .done
-.name   lda wreck               ; the wreck's name, in the order of WRECKS
-        lsr
-        lsr
-        lsr
-        lsr
-        clc
-        adc #M_W_KITTIWAKE
-        tay
+.name   ldy line+1              ; the wreck's name, or the picture or the sound
         lda #8
         sta aval
         lda barpart

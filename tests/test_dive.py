@@ -1135,7 +1135,8 @@ def main():
     # up and down choose the wreck: the title is drawn again for it, and kept
     # on screen meanwhile
     shown, before = [], len(rig.wrong)
-    for k in "DU":
+    last = WRECK == len(V.WRECKS) - 1   # after the last wreck the list has the picture and the sound
+    for k in "UD" if last else "DU":
         for _ in range(3):
             rig.frame(stick=k)
         n = 0
@@ -1148,7 +1149,7 @@ def main():
         rig.frame()
         shown.append(rig.z("wreck") // 16)
         rig.title_check(f"the title after {k}", shown[-1])
-    results.append((shown == [(WRECK + 1) % len(V.WRECKS), WRECK] and len(rig.wrong) == before,
+    results.append((shown == [WRECK - 1 if last else WRECK + 1, WRECK] and len(rig.wrong) == before,
                     f"up and down at the title choose the wreck, and the title names it: {shown}"))
 
     # the stick and SELECT set the level, and only that

@@ -77,8 +77,8 @@ DiveRestart
         ldx #1                  ; to sow. A stays 0 for what follows
         stx sown
     ENDIF
-        sta AUDV0
-        sta AUDV1
+        sta vol
+        sta vol+1
         ldx #FRESHEND-FRESH-1
 .z      sta FRESH,x
         dex

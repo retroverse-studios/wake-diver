@@ -213,17 +213,21 @@ InitAny ldx wreck
         stx curslice
         stx $3F
         jmp $F000
-; The right difficulty switch chooses the picture: B the shimmer, A steady.
+; The right difficulty switch chooses the picture: B the shimmer, A steady,
+; or the other way about once the title's list has turned it over (opts).
 ; It is read in the second spell only, after the picture, so the frame's
 ; kernel and the place the kit put the players for it always agree.
 WorkAny tax
         beq .go
     IFNCONST FORCE_STEADY       ; a test build keeps flicker 0: steady whatever the switch says
-        ldx #0
-        bit SWCHB               ; bit 7: the right difficulty switch at A
-        bmi .set
-        inx
-.set    stx flicker
+        lda SWCHB               ; bit 7: the right difficulty switch at A, the steady picture
+        asl
+        lda #0
+        adc opts                ; bit 0: the title's list turned it over
+        and #1
+        eor #1
+        sta flicker
+        txa                     ; which spell of work, for the rules
     ENDIF
 .go     ldx wreck
         stx curslice

@@ -23,6 +23,14 @@ LifeInit
 ; Once a frame.
         SUBROUTINE
 Frame1  jsr Sound
+        ldx #1                  ; each channel as loud as Sound made it, or silent
+.vol    lda vol,x
+        bit opts
+        bpl .on
+        lda #0
+.on     sta AUDV0,x
+        dex
+        bpl .vol
         ; falls into Colours
 
 ; ---------------------------------------------------------------- colour
@@ -32,6 +40,8 @@ Colours lda stung
         dec stung
 .s      lda desc                ; the title and the way down, once the picture is up
         beq .dive
+        jsr Lines
+        lda desc
         cmp #$FF
         beq .dive
         ldx #9
@@ -59,7 +69,10 @@ Colours lda stung
 .blink  sta zc+8
         ldx skill
         lda LevelCol,x
-        sta zc+9
+        ldx item
+        beq .lcol
+        lda #SET_COL            ; on the picture or the sound
+.lcol  sta zc+9
 .down   lda barpart             ; the lines part written: not shown yet
         beq .done
         lda #0
@@ -157,7 +170,7 @@ Sound   lsr rnd
         cmp #1
         bne .breathe
         lda #0
-        sta AUDV0
+        sta vol
         beq .events
 .breathe
         dec btime
@@ -189,7 +202,7 @@ Sound   lsr rnd
         cmp #2
         beq .out2
         lda #0
-        sta AUDV0
+        sta vol
         beq .events
 .in     lda #8                  ; drawing in: a thin hiss
         sta AUDC0
@@ -201,7 +214,7 @@ Sound   lsr rnd
         cmp #4
         bcc .iv
         lda #3
-.iv     sta AUDV0
+.iv     sta vol
         jmp .events
 .out2   lda frame               ; breathing out: a low noise that bubbles
         and #3
@@ -220,7 +233,7 @@ Sound   lsr rnd
         cmp #12
         bcs .full
         ldx #1
-.full   stx AUDV0
+.full   stx vol
 .events lda stime
         beq .near
         dec stime
@@ -248,7 +261,7 @@ Sound   lsr rnd
         cmp SfxV-1,x
         bcc .v
         lda SfxV-1,x
-.v      sta AUDV1
+.v      sta vol+1
         rts
 .near   ldx #0                  ; no sound of anything on the way down
         lda desc
@@ -319,7 +332,7 @@ Sound   lsr rnd
         sec
         sbc t3
         tax
-.quiet  stx AUDV1
+.quiet  stx vol+1
         rts
 
 ; Sing: the Evensong's sound. While the current flows, her song, a slow tune
@@ -345,7 +358,7 @@ Sing    bit tide
         lsr
         lsr
         eor #7                  ; 7 as the note starts, down to 4
-        sta AUDV1
+        sta vol+1
         sec
         rts
 .lull   lda #$7F
@@ -800,7 +813,10 @@ Title   lda chart
         beq .stick
         cmp #HOLD
         bcs .out                ; a hold, or a press from before
-        lda #1                  ; over the side
+        lda item
+        beq .dive
+        jmp Turn                ; on the picture or the sound: fire changes it
+.dive   lda #1                  ; over the side
         sta desc
         sta barpart             ; "fire skips" takes the level's place
         lda #SFX_SPLASH
@@ -855,28 +871,113 @@ Blink   lda frame
         jmp WkRmw
 .out    rts
 
-; Choose: at the title the stick, left and right, sets the level, and SELECT
-; goes round them.
+; Lines: which messages the title's two lines are, for LineUnit (src/paint.inc).
+; On a wreck, its name over the level. On the picture or the sound, that over
+; what it is set to. Run every frame the title or the descent is up or being
+; drawn, so it is right before a line is written.
         SUBROUTINE
-Choose  lda joyNew
-        and #$30                ; up or down: the next wreck or the one before, round
-        beq .level
-        ldx #16
-        and #$20                ; down
-        bne .next
-        ldx #(WRECKS - 1) * 16
-.next   txa
+Lines   lda wreck               ; the wreck's name, in the order of WRECKS
+        lsr
+        lsr
+        lsr
+        lsr
         clc
-        adc wreck
-        cmp #WRECKS * 16
-        bcc .in
-        sbc #WRECKS * 16
-.in     sta chosen
+        adc #M_W_KITTIWAKE
+        sta line+1
+        lda skill
+        adc #M_EASY             ; the carry is clear
+        sta line
+        ldx item
+        beq .out
+        txa
+        adc #M_PICTURE - 1
+        sta line+1
+        ldy #M_SHIMMER
+        dex
+        bne .sound
+        lda opts
+        and #2
+        bne .put
+        iny                     ; M_STEADY
+        bne .put                ; always
+.sound  ldy #M_ON
+        bit opts
+        bpl .put
+        iny                     ; M_OFF
+.put    sty line
+.out    rts
+        IF M_STEADY != M_SHIMMER + 1 || M_OFF != M_ON + 1 || M_SOUND != M_PICTURE + 1
+            ECHO "the settings' messages must be in pairs"
+            ERR
+        ENDIF
+
+; Choose: at the title the stick, up and down, goes round a list: the wrecks,
+; then the picture and the sound. Left and right set the level on a wreck, and
+; SELECT goes round the levels; on the picture or the sound they change it.
+        SUBROUTINE
+Choose  lda #0                  ; has the picture changed, by the switch or from here?
+        ldx flicker
+        beq .steady
+        lda #2
+.steady eor opts
+        and #2
+        beq .asis
+        eor opts
+        sta opts
+        ldx item
+        dex
+        bne .asis
+        inx
+        stx barpart             ; on show: write it again
+.asis   lda joyNew
+        and #$30                ; up or down
+        beq .level
+        tay
+        lda wreck               ; where the list is: 0 to WRECKS - 1 a wreck, then the two
+        lsr
+        lsr
+        lsr
+        lsr
+        ldx item
+        beq .at
+        txa
+        clc
+        adc #WRECKS - 1
+.at     tax
+        tya
+        and #$20                ; down: the next
+        bne .next
+        dex
+        bpl .to
+        ldx #WRECKS + 1
+        bne .to                 ; always
+.next   inx
+        cpx #WRECKS + 2
+        bcc .to
+        ldx #0
+.to     cpx #WRECKS
+        bcc .wreck
+        txa
+        sbc #WRECKS - 1
+        sta item
+        bne .changed            ; always
+.wreck  lda #0
+        sta item
+        txa
+        asl
+        asl
+        asl
+        asl
+        cmp wreck
+        beq .changed            ; back on the wreck that is up
+        sta chosen
         lda #SWITCH
         sta desc
         lda #SFX_TURN
         jmp Play
-.level  lda btnNew
+.level  ldx item
+        bne .set
+        lda btnNew
         and #$02                ; SELECT
         bne .round
         bit joyNew              ; bit 7 right, 6 left
@@ -901,12 +1002,31 @@ Choose  lda joyNew
         sta barpart             ; write the new one
         lda #SFX_TURN
         jmp Play
+.set    lda joyNew
+        and #$C0
+        bne Turn
+        lda btnNew
+        and #$02
+        bne Turn
 .out    rts
+; Turn: the setting the list is on, to its other value.
+Turn    ldx item
+        lda opts
+        eor TurnBit-1,x
+        sta opts
+        dex
+        beq .heard              ; the picture: Choose writes it once it has changed
+        lda #1
+        sta barpart
+.heard  lda #SFX_TURN
+        jmp Play
+TurnBit .byte $01,$80
 
 ; the descent: the name, the flag, the boat and the surface, four bands of
 ; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
 Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
 LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
+SET_COL = $0C
 ; Calder's chart: its name, the land in the map's colour, the wreck and its sea
 ChartZc .byte $0E,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,$1E,$0A
         include "charttab.inc"

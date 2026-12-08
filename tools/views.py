@@ -1435,6 +1435,14 @@ MESSAGES = [
     # the title's upper line: the wreck, in the order of WRECKS. { and } are
     # arrows, up and down
     *((f"M_W_{w['name'].upper()}", "{ " + w["title"] + " }") for w in WRECKS),
+    # after the wrecks in the title's list: the picture and the sound, and
+    # under each what it is set to
+    ("M_PICTURE", "{ PICTURE }"),
+    ("M_SOUND", "{ SOUND }"),
+    ("M_SHIMMER", "< SHIMMER >"),
+    ("M_STEADY", "< STEADY >"),
+    ("M_ON", "< ON >"),
+    ("M_OFF", "< OFF >"),
 ]
 
 
