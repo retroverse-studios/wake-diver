@@ -70,9 +70,10 @@ Colours lda stung
         ldx skill
         lda LevelCol,x
         ldx item
+        dex
         beq .lcol
-        lda #SET_COL            ; on the picture or the sound
-.lcol  sta zc+9
+        lda #SET_COL            ; not on the level
+.lcol   sta zc+9
 .down   lda barpart             ; the lines part written: not shown yet
         beq .done
         lda #0
@@ -783,7 +784,7 @@ Lowering
         rts
 
 ; Title: a tap of fire sends the diver down as it is let go. Held, it shows
-; Calder's chart until it is let go. The stick chooses the wreck and the level.
+; Calder's chart until it is let go. The stick works the menu (Choose).
         SUBROUTINE
 Title   lda chart
         bne .chart
@@ -813,10 +814,7 @@ Title   lda chart
         beq .stick
         cmp #HOLD
         bcs .out                ; a hold, or a press from before
-        lda item
-        beq .dive
-        jmp Turn                ; on the picture or the sound: fire changes it
-.dive   lda #1                  ; over the side
+        lda #1                  ; over the side
         sta desc
         sta barpart             ; "fire skips" takes the level's place
         lda #SFX_SPLASH
@@ -871,28 +869,29 @@ Blink   lda frame
         jmp WkRmw
 .out    rts
 
-; Lines: which messages the title's two lines are, for LineUnit (src/paint.inc).
-; On a wreck, its name over the level. On the picture or the sound, that over
-; what it is set to. Run every frame the title or the descent is up or being
-; drawn, so it is right before a line is written.
+; Lines: which messages the title's two lines are, for LineUnit (src/paint.inc):
+; the menu's, by item, over what that is set to. Run every frame the title or
+; the descent is up or being drawn, so it is right before a line is written.
         SUBROUTINE
-Lines   lda wreck               ; the wreck's name, in the order of WRECKS
-        lsr
-        lsr
-        lsr
-        lsr
+Lines   lda item
         clc
-        adc #M_W_KITTIWAKE
+        adc #M_WRECK
         sta line+1
+        ldx item
+        bne .notw
+        lda wreck               ; the wreck's name, in the order of WRECKS
+        lsr
+        lsr
+        lsr
+        lsr
+        adc #M_W_KITTIWAKE      ; the carry is clear
+        bne .puta               ; always
+.notw   dex
+        bne .set
         lda skill
         adc #M_EASY             ; the carry is clear
-        sta line
-        ldx item
-        beq .out
-        txa
-        adc #M_PICTURE - 1
-        sta line+1
-        ldy #M_SHIMMER
+        bne .puta               ; always
+.set    ldy #M_SHIMMER
         dex
         bne .sound
         lda opts
@@ -904,16 +903,21 @@ Lines   lda wreck               ; the wreck's name, in the order of WRECKS
         bit opts
         bpl .put
         iny                     ; M_OFF
-.put    sty line
-.out    rts
-        IF M_STEADY != M_SHIMMER + 1 || M_OFF != M_ON + 1 || M_SOUND != M_PICTURE + 1
+.put    tya
+.puta   sta line
+        rts
+        IF M_STEADY != M_SHIMMER + 1 || M_OFF != M_ON + 1
             ECHO "the settings' messages must be in pairs"
             ERR
         ENDIF
+        IF M_LEVEL != M_WRECK + 1 || M_PICTURE != M_WRECK + 2 || M_SOUND != M_WRECK + 3
+            ECHO "the menu's messages must be in the order of item"
+            ERR
+        ENDIF
 
-; Choose: at the title the stick, up and down, goes round a list: the wrecks,
-; then the picture and the sound. Left and right set the level on a wreck, and
-; SELECT goes round the levels; on the picture or the sound they change it.
+; Choose: the title's menu. Up and down go round its four: the wreck, the
+; level, the picture, the sound. Left and right change the one it is on.
+; SELECT goes to the level and round the three.
         SUBROUTINE
 Choose  lda #0                  ; has the picture changed, by the switch or from here?
         ldx flicker
@@ -925,64 +929,42 @@ Choose  lda #0                  ; has the picture changed, by the switch or from
         eor opts
         sta opts
         ldx item
-        dex
+        cpx #2
         bne .asis
-        inx
+        dex
         stx barpart             ; on show: write it again
 .asis   lda joyNew
         and #$30                ; up or down
         beq .level
-        tay
-        lda wreck               ; where the list is: 0 to WRECKS - 1 a wreck, then the two
-        lsr
-        lsr
-        lsr
-        lsr
         ldx item
-        beq .at
-        txa
-        clc
-        adc #WRECKS - 1
-.at     tax
-        tya
         and #$20                ; down: the next
         bne .next
         dex
         bpl .to
-        ldx #WRECKS + 1
+        ldx #3
         bne .to                 ; always
 .next   inx
-        cpx #WRECKS + 2
+        cpx #4
         bcc .to
         ldx #0
-.to     cpx #WRECKS
-        bcc .wreck
-        txa
-        sbc #WRECKS - 1
-        sta item
-        bne .changed            ; always
-.wreck  lda #0
-        sta item
-        txa
-        asl
-        asl
-        asl
-        asl
-        cmp wreck
-        beq .changed            ; back on the wreck that is up
-        sta chosen
-        lda #SWITCH
-        sta desc
-        lda #SFX_TURN
-        jmp Play
-.level  ldx item
-        bne .set
-        lda btnNew
+.to     stx item
+        txa                     ; for its flags: the compare left them as it liked
+        bpl .changed            ; always
+.level  lda btnNew
         and #$02                ; SELECT
-        bne .round
-        bit joyNew              ; bit 7 right, 6 left
+        beq .stick
+        lda #1
+        sta item
+        bne .round              ; always
+.stick  lda joyNew              ; bit 7 right, 6 left
+        and #$C0
+        beq .out
+        ldx item
+        beq .wreck
+        dex
+        bne Turn
+        bit joyNew
         bmi .harder
-        bvc .out
         lda skill
         beq .out
         dec skill
@@ -1002,19 +984,28 @@ Choose  lda #0                  ; has the picture changed, by the switch or from
         sta barpart             ; write the new one
         lda #SFX_TURN
         jmp Play
-.set    lda joyNew
-        and #$C0
-        bne Turn
-        lda btnNew
-        and #$02
-        bne Turn
+.wreck  ldx #16                 ; right: the next wreck. Left: the one before, round
+        bit joyNew
+        bmi .other
+        ldx #(WRECKS - 1) * 16
+.other  txa
+        clc
+        adc wreck
+        cmp #WRECKS * 16
+        bcc .in
+        sbc #WRECKS * 16
+.in     sta chosen
+        lda #SWITCH
+        sta desc
+        lda #SFX_TURN
+        jmp Play
 .out    rts
-; Turn: the setting the list is on, to its other value.
+; Turn: the picture or the sound, to its other value.
 Turn    ldx item
         lda opts
-        eor TurnBit-1,x
+        eor TurnBit-2,x
         sta opts
-        dex
+        cpx #2
         beq .heard              ; the picture: Choose writes it once it has changed
         lda #1
         sta barpart

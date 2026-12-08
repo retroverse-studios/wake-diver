@@ -27,7 +27,8 @@ CHECK = Path.home() / ".claude/skills/atari-2600/scripts/check.mjs"
 # name: (presses, the first of the two frames to look at)
 SCENES = {
     "the title": ([], 300),
-    "the title, another wreck": (["down@300"], 420),
+    "the title, another wreck": (["right@300"], 420),
+    "the title, the menu on the level": (["down@300"], 420),
     "Calder's chart": (["fire@300-520"], 500),
     "the descent": (["fire@300"], 400),
     "inside the wreck": (["fire@300", "fire@340"], 560),

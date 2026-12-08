@@ -214,7 +214,7 @@ InitAny ldx wreck
         stx $3F
         jmp $F000
 ; The right difficulty switch chooses the picture: B the shimmer, A steady,
-; or the other way about once the title's list has turned it over (opts).
+; or the other way about once the title's menu has turned it over (opts).
 ; It is read in the second spell only, after the picture, so the frame's
 ; kernel and the place the kit put the players for it always agree.
 WorkAny tax
@@ -223,7 +223,7 @@ WorkAny tax
         lda SWCHB               ; bit 7: the right difficulty switch at A, the steady picture
         asl
         lda #0
-        adc opts                ; bit 0: the title's list turned it over
+        adc opts                ; bit 0: the title's menu turned it over
         and #1
         eor #1
         sta flicker

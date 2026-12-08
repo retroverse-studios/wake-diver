@@ -63,6 +63,7 @@ AIR_TIME = V.air_time(V.DEPTHS[0] if V.DEPTHS else None)   # frames for each 1 o
                                 # by level: less, deeper. Where the depth is chosen each dive, the model has it
 AIR_LOW = 64
 LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's bottom line
+SET_COL = 0x0C                  # and when the menu is not on the level
 
 
 class Dive:
@@ -614,6 +615,7 @@ class Rig:
         self.tick = 0
         self.dives = []
         self.skill = NORMAL
+        self.item = 0               # where the title's menu is: the wreck, the level, the picture, the sound
         self.bw = False             # the Colour/B&W switch: in B&W a dark wreck's lamp is out
         self.current = False        # the left difficulty switch at A: the Plenty's current runs
         self.hidden = 0             # frames the bottom line has been black
@@ -722,11 +724,12 @@ class Rig:
         return frames
 
     def words(self, what, title):
-        """The title blinks "press fire" over the level, in the level's colour.
+        """The title blinks the menu's line over what it is set to, which is in
+        the level's colour when that is the level.
         The descent shows "fire skips" under a black line. The bottom line is
         black while it is written, and no longer."""
         upper, lower = self.z("zc", 8), self.z("zc", 9)
-        want = LEVEL_COL[self.skill] if title else SKIPS_COL
+        want = (LEVEL_COL[self.skill] if self.item == 1 else SET_COL) if title else SKIPS_COL
         self.hidden = 0 if lower else self.hidden + 1
         if not (upper in (0x0E, 0x06) if title else upper == 0) or lower not in (want, 0) or self.hidden > 4:
             self.wrong.append((what, "the lines of words", upper, lower, [self.hidden]))
@@ -738,7 +741,7 @@ class Rig:
         legs = 1 if self.z("frame") & 32 else 0
         got = self.lab.picture(bank=self.z("front")) ^ drifting(self.lab)
         self.words(what, title=True)
-        want = V.descent_dots(0, legs, self.skill, wreck)
+        want = V.descent_dots(0, legs, self.skill, wreck, self.item)
         if got != want or self.z("skill") != self.skill:
             self.wrong.append((what, "the title", len(got - want), len(want - got), sorted(got ^ want)[:6]))
         self.drops += 1
@@ -761,7 +764,7 @@ class Rig:
         while self.z("desc") != TITLE or self.z("barpart") or self.z("wreck") != RULES:
             if self.z("desc") == TITLE and not self.z("barpart") and self.z("wreck") != RULES:
                 for _ in range(3):
-                    self.frame(stick="D")   # the other wreck
+                    self.frame(stick="R")   # the next wreck: the menu starts on WRECK
             self.frame()
             n += 1
             if n > 300:
@@ -780,6 +783,12 @@ class Rig:
 
     def choose(self, level):
         """At the title, push the stick until the level is this one."""
+        while self.item != 1:           # down the menu to LEVEL
+            for _ in range(3):
+                self.frame(stick="D")
+            for _ in range(9):
+                self.frame()
+            self.item = (self.item + 1) % 4
         while self.skill != level:
             step = 1 if level > self.skill else -1
             for _ in range(3):
@@ -834,7 +843,7 @@ class Rig:
             d = self.z("desc")
             if 0 < d < V.DESC_END and (fire_after is None or n <= fire_after):
                 got = self.lab.picture(bank=self.z("front")) ^ drifting(self.lab)
-                want = V.descent_dots(d, wreck=WRECK)
+                want = V.descent_dots(d, wreck=WRECK, item=self.item)
                 if self.z("barpart"):       # "fire skips" part written, "press fire" not yet gone: leave them
                     got = {dot for dot in got if dot[1] < 72 and not (11 <= dot[1] <= 15 and dot[0] >= 48)}
                     want = {dot for dot in want if dot[1] < 72 and not (11 <= dot[1] <= 15 and dot[0] >= 48)}
@@ -1130,13 +1139,12 @@ def main():
         still &= rig.z("desc") == TITLE and rig.z("air") == AIR_FULL and rig.z("pos") == START
     results.append((still and legs == {0, 1} and rig.blinks == {0x0E, 0x06},
                     "the title waits for fire, with the cartridge's RAM scrambled, the diver's legs kick and "
-                    "the wreck's name blinks"))
+                    "the menu's line blinks"))
 
-    # up and down choose the wreck: the title is drawn again for it, and kept
-    # on screen meanwhile
+    # on WRECK, right and left choose the wreck: the title is drawn again for
+    # it, and kept on screen meanwhile
     shown, before = [], len(rig.wrong)
-    last = WRECK == len(V.WRECKS) - 1   # after the last wreck the list has the picture and the sound
-    for k in "UD" if last else "DU":
+    for k in "RL":
         for _ in range(3):
             rig.frame(stick=k)
         n = 0
@@ -1149,11 +1157,16 @@ def main():
         rig.frame()
         shown.append(rig.z("wreck") // 16)
         rig.title_check(f"the title after {k}", shown[-1])
-    results.append((shown == [WRECK - 1 if last else WRECK + 1, WRECK] and len(rig.wrong) == before,
-                    f"up and down at the title choose the wreck, and the title names it: {shown}"))
+    results.append((shown == [(WRECK + 1) % len(V.WRECKS), WRECK] and len(rig.wrong) == before,
+                    f"right and left at the title choose the wreck, and the title names it: {shown}"))
 
-    # the stick and SELECT set the level, and only that
+    # down the menu to LEVEL: there the stick and SELECT set the level, and only that
     chosen, before = True, len(rig.wrong)
+    for _ in range(3):
+        rig.frame(stick="D")
+    for _ in range(9):
+        rig.frame()
+    rig.item = 1
     for how, level in ((dict(stick="R"), HARD), (dict(stick="R"), HARD), (dict(stick="L"), NORMAL),
                        (dict(stick="L"), EASY), (dict(stick="L"), EASY), (dict(select=True), NORMAL),
                        (dict(select=True), HARD), (dict(select=True), EASY),
@@ -1171,7 +1184,7 @@ def main():
     rig.title_check("the level after a RESET")
     rig.choose(NORMAL)
     results.append((chosen and len(rig.wrong) == before,
-                    "at the title the stick and SELECT set the level, shown under \"press fire\", and RESET keeps it"))
+                    "at the title, on LEVEL, the stick and SELECT set the level, shown under it, and RESET keeps it"))
 
     # fire starts down: all of it, and the walk, with the stick pushed at it
     n, steps = rig.watch_descent("the first descent", stick="R")

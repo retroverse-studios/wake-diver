@@ -666,9 +666,9 @@ Words   stx dbank
         rts
 
 ; LineUnit: a third of the title's two lines, into the picture on screen.
-; barpart counts the pieces: 1 to 3 the bottom line, the level, or on the way
-; down "fire skips"; then at the title 4 to 6 the line above it, the wreck, or
-; on the way down 4 takes "press fire" out of the sky. Lines (src/life.inc)
+; barpart counts the pieces: 1 to 3 the bottom line, what the menu is set to,
+; or on the way down "fire skips"; then at the title 4 to 6 the line above it,
+; the menu, or on the way down 4 takes "press fire" out of the sky. Lines (src/life.inc)
 ; says which messages the title's two are.
         SUBROUTINE
 LineUnit

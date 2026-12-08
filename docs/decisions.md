@@ -172,14 +172,14 @@ Michael asked for ladders between decks, and how a player would know which way t
 **Levels**
 
 - Easy, Normal and Hard. A sting or a bite costs 24, 40 or 60 air. The harpoon holds 3, 3 or 2 spears. The shark sees 3, 6 or 6 squares. Time takes 1 air every 150, 150 or 100 frames.
-- The stick and Select change the level. It starts at Normal and lasts until the console is switched off.
+- The title's menu and Select change the level (below, "The picture"). It starts at Normal and lasts until the console is switched off.
 - The left difficulty switch is the Plenty's current (decision 25). The right one chooses the picture (below, "The picture").
 
 **The picture**
 
 - The shimmer is kept on purpose. Each frame draws half the picture's columns, and Michael chose on 2026-12-08 to keep that as the look of light through moving water, on the title too. The manual says so ("The shimmer").
 - The right difficulty switch gives a steady picture instead: B, where it starts, is the shimmer, and A draws every column on every frame in scanlines. Added the same day, so a player who finds the shimmer tiring has a choice. It can be moved at any time and changes nothing else.
-- The title's list has the settings too, since 2026-12-08: after the six wrecks, up and down reach PICTURE (SHIMMER or STEADY) and SOUND (ON or OFF), and left, right, SELECT or fire changes the one shown. Michael asked for it because a console switch is hard to find, and he wants the game to feel modern with Atari pictures. A list of four rows was the first plan; it would have covered the wreck in the title's picture, so the two settings joined the list the stick already goes round. The right difficulty switch still works: moving it turns the picture over from whatever the list set. The settings last until the power goes off, through RESET and every dive. With the sound off the game still runs its sound, so chance falls as it would, and sends 0 to both channels.
+- The title has a menu of four, one at a time, since 2026-12-08: WRECK, LEVEL, PICTURE (SHIMMER or STEADY) and SOUND (ON or OFF). Up and down go round them, named on the upper line; left and right change the one shown, on the lower line. Fire dives from any of them, and SELECT goes to LEVEL and round the three. Michael asked for settings in the game because a console switch is hard to find, and he wants it to feel modern with Atari pictures; the one-row menu is his design. Two others were tried or weighed the same day: four rows at once, which would cover the wreck in the title's picture, and PICTURE and SOUND added after the six wrecks in the old list, which he found was not a menu. The cost is that the wreck's name and the level are no longer on screen together. The right difficulty switch still works: moving it turns the picture over from whatever the menu set. All four last until the power goes off, through RESET and every dive. With the sound off the game still runs its sound, so chance falls as it would, and sends 0 to both channels.
 - It is one cartridge, not two. The lab kit copied in is now 67e36e9, which can leave out the multiply, the dots, the help pages and the shaded squares. This game calls none of them, and leaving them out freed the fixed slice for a second kernel.
 
 **Jellyfish**

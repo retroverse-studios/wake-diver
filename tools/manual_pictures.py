@@ -38,8 +38,8 @@ CHECK = os.environ.get("CHECK_MJS", os.path.expanduser("~/.claude/skills/atari-2
 ROM = os.path.join(ROOT, "build", "wake-diver.bin")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "manual", "pictures")
 
-FIRE = (150, 180, 300, 400, 500, 600)[T.WRECK]   # fire sends the diver down, after down at 100, 200... chose the wreck
-CHOOSE = [f"down@{100 * (n + 1)}" for n in range(T.WRECK)]
+FIRE = (150, 180, 300, 400, 500, 600)[T.WRECK]   # fire sends the diver down, after right at 100, 200... chose the wreck
+CHOOSE = [f"right@{100 * (n + 1)}" for n in range(T.WRECK)]
 WEED = 0            # the Plenty's weed as the dive starts (sown())
 WIRED = None        # the last wreck's wiring and depth as the dive starts (watched())
 START = FIRE + 340  # the first frame in the wreck: a tap of fire dives as it is let go, 10 frames on

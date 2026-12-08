@@ -1,15 +1,16 @@
-"""Check the title's list: the six wrecks, then the picture and the sound.
+"""Check the title's menu: the wreck, the level, the picture and the sound.
 
     python3 tests/test_menu.py [rom sym]
 
 In the lab kit's cycle-exact 6507, at the title, up and down go round the
-list. On a wreck, left and right set the level. On PICTURE they, SELECT and a
-tap of fire change the shimmer for the steady picture and back; on SOUND, the
-sound on and off. The two lines under the picture must say where the list is
-and what it is set to, dot for dot. The right difficulty switch still turns
-the picture over, from whatever the list set. With the sound off nothing but
-0 may reach either channel's loudness, at the title or in a dive, and the
-dive must go just as it does with the sound on. Every frame must be 262 lines.
+menu's four, named on the upper line. Left and right change the one it is on,
+shown on the lower line: the wreck, round the six; the level, easy to hard;
+the picture, the shimmer or steady; the sound, on or off. SELECT goes to the
+level and round the three. Both lines must be right dot for dot. The right
+difficulty switch still turns the picture over, from whatever the menu set.
+Fire dives from any of the four. With the sound off nothing but 0 may reach
+either channel's loudness, at the title or in a dive, and the dive must go
+just as it does with the sound on. Every frame must be 262 lines.
 """
 import os
 import sys
@@ -76,110 +77,120 @@ def main():
     lab = rig.lab
     z = lab.z
     rig.go(120)
-    r.append((z("desc") == TITLE and rig.shows("M_W_KITTIWAKE", "M_NORMAL") and z("item") == 0,
-              "the title comes up on the Kittiwake at normal"))
+    r.append((z("desc") == TITLE and rig.shows("M_WRECK", "M_W_KITTIWAKE") and z("item") == 0
+              and z("zc", 9) == SET_COL,
+              "the title comes up with the menu on WRECK, and under it the Kittiwake"))
 
-    # down goes round the whole list and back to where it began
+    # right goes round the six wrecks, and left back
     seen = []
-    for _ in range(len(WRECKS) + 2):
-        rig.tap(stick="D")
-        seen.append((z("wreck") // 16, z("item")))
-    want = [(w, 0) for w in range(1, len(WRECKS))] + [(len(WRECKS) - 1, 1), (len(WRECKS) - 1, 2), (0, 0)]
-    r.append((seen == want and rig.shows("M_W_KITTIWAKE", "M_NORMAL"),
-              f"down goes through the {len(WRECKS)} wrecks, the picture, the sound and round to the first: {seen}"))
+    for k in "R" * len(WRECKS) + "L":
+        rig.tap(stick=k)
+        seen.append(z("wreck") // 16)
+    r.append((seen == [*range(1, len(WRECKS)), 0, len(WRECKS) - 1] and z("item") == 0
+              and rig.shows("M_WRECK", WRECKS[-1]),
+              f"on WRECK, right goes round the {len(WRECKS)} wrecks and left goes back: {seen}"))
+    rig.tap(stick="R")
 
-    # up from the first wreck: the sound
-    rig.tap(stick="U")
-    r.append((z("item") == 2 and z("wreck") == 0 and rig.shows("M_SOUND", "M_ON") and z("zc", 9) == SET_COL,
-              "up from the first wreck is SOUND, and under it ON"))
+    # down: the level
+    rig.tap(stick="D")
+    at = z("item") == 1 and rig.shows("M_LEVEL", "M_NORMAL") and z("zc", 9) == LEVEL_COL[1]
+    seen = []
+    for k in "RRLLL":
+        rig.tap(stick=k)
+        seen.append(z("skill"))
+    r.append((at and seen == [2, 2, 1, 0, 0] and rig.shows("M_LEVEL", "M_EASY") and z("wreck") == 0
+              and z("zc", 9) == LEVEL_COL[0],
+              f"down is LEVEL, in the level's colour; right and left set it and stop at the ends: {seen}"))
+
+    # down again: the picture
+    rig.tap(stick="D")
+    at = z("item") == 2 and rig.shows("M_PICTURE", "M_SHIMMER") and z("flicker") == 1 and z("zc", 9) == SET_COL
+    rig.tap(stick="R")
+    steady = z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
+    rig.right_a = True              # the switch turns over what the menu set
+    rig.tap()
+    both = z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
+    rig.right_a = False
+    rig.tap()
+    back = z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
+    rig.tap(stick="L")
+    shim = z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
+    rig.tap(stick="L")
+    r.append((at and steady and both and back and shim and z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
+              and z("skill") == 0,
+              "down is PICTURE: right and left change SHIMMER to STEADY and back, and so does the right"
+              " difficulty switch, the line always saying what is drawn"))
+
+    # down again: the sound
+    rig.tap(stick="D")
+    at = z("item") == 3 and rig.shows("M_SOUND", "M_ON")
     before = rig.loud
     rig.tap(stick="R")
-    off = z("opts") & 0x80 and rig.shows("M_SOUND", "M_OFF")
+    off = bool(z("opts") & 0x80) and rig.shows("M_SOUND", "M_OFF")
     quiet, since = rig.loud, rig.frames
     rig.go(300)
     rig.tap(stick="U")
     rig.tap(stick="D")
-    r.append((bool(off) and rig.loud == quiet and before > 0,
-              f"right turns it OFF, and nothing is heard for {rig.frames - since} frames more, the list still moving"
-              f" ({before} frames had sound before)"))
+    r.append((at and off and rig.loud == quiet and before > 0,
+              f"down is SOUND: right turns it OFF, and nothing is heard for {rig.frames - since} frames more,"
+              f" the menu still moving ({before} frames had sound before)"))
     rig.tap(stick="L")
     on = not z("opts") & 0x80 and rig.shows("M_SOUND", "M_ON")
     rig.go(400)
-    heard = rig.loud > quiet
+    r.append((on and rig.loud > quiet, "left turns it ON, and it is heard again"))
+
+    # round to the wreck, and SELECT
+    rig.tap(stick="D")
+    round_ = z("item") == 0 and rig.shows("M_WRECK", "M_W_KITTIWAKE")
+    rig.tap(stick="U")
+    up = z("item") == 3 and rig.shows("M_SOUND", "M_ON")
     rig.tap(select=True)
-    sel = z("opts") & 0x80 and rig.shows("M_SOUND", "M_OFF")
-    rig.tap(fire=True)
-    r.append((on and heard and bool(sel) and not z("opts") & 0x80 and rig.shows("M_SOUND", "M_ON")
-              and z("desc") == TITLE,
-              "left turns it ON and it is heard again; SELECT and a tap of fire change it too, and fire does not dive"))
-
-    # the picture
-    rig.tap(stick="U")
-    r.append((z("item") == 1 and rig.shows("M_PICTURE", "M_SHIMMER") and z("flicker") == 1,
-              "up again is PICTURE, and under it SHIMMER"))
-    rig.tap(stick="R")
-    steady = z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
-    rig.right_a = True              # the switch turns over what the list set
-    rig.tap()
-    both = z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
-    rig.tap(fire=True)
-    fired = z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY") and z("desc") == TITLE
-    rig.right_a = False
-    rig.tap()
-    back = z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
-    rig.tap(stick="L")
-    r.append((steady and both and fired and back and z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY"),
-              "right, left and fire change it to STEADY and back, and so does the right difficulty switch,"
-              " the line always saying what is drawn"))
-
-    # back on a wreck, the stick sets the level again and fire dives
-    rig.tap(stick="U")
-    r.append((z("item") == 0 and z("wreck") == 16 * (len(WRECKS) - 1) and rig.shows(WRECKS[-1], "M_NORMAL")
-              and z("zc", 9) == LEVEL_COL[1],
-              "up from PICTURE is the last wreck, with the level under it"))
-    rig.tap(stick="D")
-    rig.tap(stick="D")
-    rig.tap(stick="D")
-    rig.tap(stick="R")
-    r.append((z("item") == 0 and z("wreck") == 0 and z("skill") == 2 and rig.shows("M_W_KITTIWAKE", "M_HARD")
-              and z("opts") & 0x81 == 0x01,
-              "down three times is the Kittiwake again, right sets the level to hard, and the picture stays steady"))
-    rig.tap(stick="L")
+    sel = z("item") == 1 and z("skill") == 1 and rig.shows("M_LEVEL", "M_NORMAL")
+    rig.tap(select=True)
+    rig.tap(select=True)
+    r.append((round_ and up and sel and z("skill") == 0 and rig.shows("M_LEVEL", "M_EASY"),
+              "down from SOUND is WRECK again and up goes back; SELECT goes to LEVEL and round the three"))
 
     # RESET keeps what was set
     rig.go(3, reset=True)
     rig.go(120)
-    r.append((z("desc") == TITLE and z("flicker") == 0 and z("opts") & 0x81 == 0x01,
-              "RESET keeps the picture as it was set"))
+    r.append((z("desc") == TITLE and z("flicker") == 0 and z("opts") & 0x81 == 0x01 and z("skill") == 0,
+              "RESET keeps the picture and the level as they were set"))
 
-    # a dive with the sound off against one with it on: the same but for the sound
-    def dive(mute):
+    # fire dives from any of the four, and the dive with the sound off is the
+    # dive with it on but for the sound
+    def dive(downs, mute):
         d = Rig()
         d.go(120)
         if mute:
-            d.tap(stick="U")
-            d.tap(stick="R")
-            d.tap(stick="D")
+            for k in "UR" + "D" * (downs + 1):      # to SOUND, off, and round to where this dive starts
+                d.tap(stick=k)
+            title[0] = d.frames
         else:
-            d.go(d_frames[0] - d.frames)        # the same frames at the title
-        d_frames[0] = d.frames
+            d.go(title[0] - d.frames)               # as long at the title
         mark = d.loud
         d.go(3, fire=True); d.go(40); d.go(3, fire=True); d.go(200)
         for k in "URUULU":
             d.go(3, stick=k); d.go(60)
         return d, d.loud - mark
 
-    d_frames = [0]
-    muted, loud_m = dive(True)
-    plain, loud_p = dive(False)
-    same = all(muted.lab.picture(bank=b) == plain.lab.picture(bank=b) for b in range(4))
-    r.append((loud_m == 0 and loud_p > 0 and plain.lab.z("desc") == 0,
-              f"a dive with the sound off is silent ({loud_p} frames have sound with it on)"))
-    r.append((same and all(muted.lab.z(k) == plain.lab.z(k) for k in ("pos", "facing", "air", "rnd", "msg")),
-              "and goes as it does with the sound on: the same pictures, place, air and chance"))
-    for other in (muted.lab, plain.lab):
-        lab.bad_frames += other.bad_frames
-        lab.n += other.n
+    title = [0]
+    dived = []
+    for downs in range(4):
+        muted, loud_m = dive(downs, True)
+        dived.append(muted.lab.z("item") == downs and muted.lab.z("desc") == 0 and loud_m == 0)
+        if downs == 0:
+            plain, loud_p = dive(0, False)
+            same = all(muted.lab.picture(bank=b) == plain.lab.picture(bank=b) for b in range(4))
+            same &= all(muted.lab.z(k) == plain.lab.z(k) for k in ("pos", "facing", "air", "rnd", "msg"))
+            lab.bad_frames += plain.lab.bad_frames
+            lab.n += plain.lab.n
+        lab.bad_frames += muted.lab.bad_frames
+        lab.n += muted.lab.n
+    r.append((all(dived), f"fire dives from each of the four, and with the sound off the dive is silent: {dived}"))
+    r.append((same and loud_p > 0 and plain.lab.z("desc") == 0,
+              f"a dive with the sound off goes as it does with it on ({loud_p} frames of sound): the same pictures,"
+              " place, air and chance"))
     lab.finish(r)
     report(r)
 

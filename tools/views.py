@@ -1432,11 +1432,13 @@ MESSAGES = [
     ("M_NORMAL", "< NORMAL >"),
     ("M_HARD", "< HARD  "),
     ("M_SKIPS", "FIRE SKIPS"),
-    # the title's upper line: the wreck, in the order of WRECKS. { and } are
-    # arrows, up and down
-    *((f"M_W_{w['name'].upper()}", "{ " + w["title"] + " }") for w in WRECKS),
-    # after the wrecks in the title's list: the picture and the sound, and
-    # under each what it is set to
+    # the wrecks, in the order of WRECKS: the title's lower line while its
+    # menu is on WRECK
+    *((f"M_W_{w['name'].upper()}", "< " + w["title"] + " >") for w in WRECKS),
+    # the title's upper line: its menu, in the order of the variable item.
+    # { and } are arrows, up and down. Then what the last two are set to
+    ("M_WRECK", "{ WRECK }"),
+    ("M_LEVEL", "{ LEVEL }"),
     ("M_PICTURE", "{ PICTURE }"),
     ("M_SOUND", "{ SOUND }"),
     ("M_SHIMMER", "< SHIMMER >"),
@@ -1806,11 +1808,14 @@ def walk_dots(pace):
     return out
 
 
-def descent_dots(step, legs=None, skill=1, wreck=0):
+def descent_dots(step, legs=None, skill=1, wreck=0, item=0, lower=None):
     """The picture at a step of the descent, 0 to DESC_END. Step 0 is the title,
     where the legs (0 or 1) kick on their own time, "press fire" is in the sky
-    and the bottom line is the level, 0 to 2. The line above it names the
-    wreck, None for neither line."""
+    and the two lines are the menu: the upper says which of its four it is on
+    (item: the wreck, the level, the picture, the sound) and the lower what
+    that is set to, the wreck's name, the level 0 to 2, or for the last two
+    the message `lower`. On the way down the lower is "fire skips", and the
+    upper, still there, is drawn in black. wreck None: neither line."""
     p = min(step >> 1, TRAVEL)
     frame = (1 if step & 4 else 0) if legs is None else legs
     out = sea_scene() | (press_dots() if step == 0 else set())
@@ -1823,8 +1828,12 @@ def descent_dots(step, legs=None, skill=1, wreck=0):
         out |= walk_dots(min((step - WALK_FROM) // 2, WALK_PACES - 1))
     if wreck is None:
         return out
-    line = NAMES.index("M_SKIPS" if step else SKILLS[skill])
-    return out | message_dots(line) | message_dots(NAMES.index("M_W_" + WRECKS[wreck]["name"].upper()), 65)
+    if step:
+        line = "M_SKIPS"
+    else:
+        line = lower or ("M_W_" + WRECKS[wreck]["name"].upper(), SKILLS[skill])[item]
+    upper = ("M_WRECK", "M_LEVEL", "M_PICTURE", "M_SOUND")[item]
+    return out | message_dots(NAMES.index(line)) | message_dots(NAMES.index(upper), 65)
 
 
 # ------------------------------------------------------------------ the chart

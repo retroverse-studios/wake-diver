@@ -115,23 +115,26 @@ to it, and her boat came back without her.
 Insert the cartridge with the power off, then switch the console on. Use
 the left joystick.
 
-<img src="manual/pictures/title.png" width="448" alt="The title: WAKE DIVER and PRESS FIRE over a boat on the surface, a diver at the water line, a wreck on the sea bed, then KITTIWAKE between arrows up and down, over NORMAL">
+<img src="manual/pictures/title.png" width="448" alt="The title: WAKE DIVER and PRESS FIRE over a boat on the surface, a diver at the water line, a wreck on the sea bed, then WRECK between arrows up and down, over KITTIWAKE between arrows left and right">
 
 *The title. Your boat, your diver at the surface, and the wreck on the sand
 below.*
 
-Under the picture are the wreck and the level. Push the stick up or down to
-choose the wreck: the Kittiwake, the Wick, the Plenty, the Evensong, the
-Dulcie May or the last, with no name. Push it left or right to choose
-the level, or press SELECT to step through all three. Then tap the button:
-the diver goes over the side as you let it go.
+Under the picture is a menu of four things, one at a time. Its name is on
+the upper line, between arrows up and down, and what it is set to is on the
+lower line, between arrows left and right. Push the stick up or down to go
+from one to the next, and left or right to change the one you are on.
 
-After the last wreck the same list has two settings, **PICTURE** and
-**SOUND**. Keep pushing down past the wreck with no name, or push up from
-the Kittiwake, to reach them. Left, right, SELECT or the button changes the
-one you are on: the picture between SHIMMER and STEADY, the sound between ON
-and OFF. The cartridge keeps them from dive to dive until it is switched
-off. Push up or down again to go back to the wrecks.
+- **WRECK**: the Kittiwake, the Wick, the Plenty, the Evensong, the Dulcie
+  May or the last, with no name.
+- **LEVEL**: easy, normal or hard. SELECT goes here too, and steps through
+  all three.
+- **PICTURE**: SHIMMER or STEADY. See "The shimmer", below.
+- **SOUND**: ON or OFF.
+
+Then tap the button, wherever the menu is: the diver goes over the side as
+you let it go. The cartridge keeps all four from dive to dive until it is
+switched off.
 
 Hold the button down instead, and Calder's chart appears. It shows where
 each of her six wrecks lies, the one you have chosen blinking, with its
@@ -156,7 +159,7 @@ through moving water, and a wreck seen through it feels like one you are
 swimming in.
 
 If you would sooner have a steady picture, set PICTURE to STEADY in the
-title's list. The cartridge then draws every column on every frame, in
+title's menu. The cartridge then draws every column on every frame, in
 fine lines with a dark line under each, like an old terminal. It is dimmer
 and it does not shimmer. Nothing else about the game changes.
 

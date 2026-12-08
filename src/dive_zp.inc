@@ -71,10 +71,10 @@ lamp    ds 1                    ; the Colour/B&W switch as last seen: 8 the lamp
 t1      ds 1
 t2      ds 1
 t3      = pDH                   ; a byte of the kit's multiply, which this cartridge leaves out
-; and more of them, for what the title's list sets. A new dive keeps opts.
+; and more of them, for what the title's menu sets. A new dive keeps opts.
 opts    = pSL                   ; bit 0: the picture is the other of what the right difficulty switch says.
                                 ; Bit 1: the picture as the title last saw it, set the shimmer. Bit 7: no sound
-item    = pSL+1                 ; the title's list: 0 on a wreck, 1 on the picture, 2 on the sound
+item    = pSL+1                 ; the title's menu: 0 on the wreck, 1 the level, 2 the picture, 3 the sound
 line    = pDL                   ; 2: the messages of the title's lower line and its upper, from Lines (src/life.inc)
 vol     = pSH                   ; 2: the loudness of each channel, which Frame1 (src/life.inc) sends on or not
 ; The Plenty has no shark and no jellyfish: its weed lives in their places.
