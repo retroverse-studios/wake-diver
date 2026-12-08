@@ -55,12 +55,12 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | --- | --- |
 | The descent and the walk | 5.1 seconds from pressing fire to the first view |
 | A turn, from push to new picture | 11 to 14 frames, up to about a quarter of a second. The old view stays up until then. A climb shows for 51 frames more |
-| Looking round, at its longest | Of the 52 timer ticks its spell has, 46 may be used: the Kittiwake 41.6, over 15,432 placings; the Wick 39.2, lamp on and off, over 29,736; the Plenty 41.7; the Evensong 42.3; the Dulcie May 42.0; the last wreck 43.3, over 21,936 |
+| Looking round, at its longest | Of the 52 timer ticks its spell has, 46 may be used: the Kittiwake 41.6, over 15,432 placings; the Wick 39.2, lamp on and off, over 29,736; the Plenty 41.7, over 4,992; the Evensong 42.3, over 34,872; the Dulcie May 42.0, over 10,584; the last wreck 43.3, over 21,936 |
 | Opening the map | After fire has been down for a third of a second |
 | Frame length | 262 lines on every frame the test ran |
-| Pictures against the Python model | Counted for the first two wrecks only. Kittiwake: 2,074 of the title and the descent, 3,334 views, 104 maps and 1,950 frames of climbs. Wick: 2,072, 3,654 views with the lamp on and off, 106 maps and 2,200 frames of climbs. All dot for dot |
-| Winning unhurt | Counted for the first two wrecks only. Kittiwake: a solver does it in 115 pushes on Easy and 119 on Normal and Hard, with 122 to 126 of 255 air to spare. Wick: 119 pushes, 124 to spare, at every level. The harpoon is not needed in either. On Hard the air also goes faster with time, so a slow player feels it |
-| The lamp | With it out, the Wick's hunter never once saw the diver over 500 pushes spent going after it |
+| Pictures against the Python model | All dot for dot, on 2026-12-08. Title and descent, views, maps, frames of climbs: Kittiwake 2,068, 3,334, 104, 1,950. Wick 2,068, 3,660 with the lamp on and off, 106, 2,000. Plenty 2,066, 2,111, 83, 1,650. Evensong 2,067, 4,475, 89, 3,100. Dulcie May 2,066, 2,734, 73, 1,500. Last wreck 2,067, 3,543, 70, 1,300 |
+| Winning unhurt | A solver's pushes on Easy, Normal and Hard, and the air it has to spare of 255. Kittiwake: 115, 119, 119, with 126, 122, 122. Wick: 119 at every level, with 124. Plenty: 80, 80, 95, with 158, 158, 133. Evensong: 75, 78, 78, with 157, 151, 148. Dulcie May: 75 at every level, with 166. Last wreck: 60, 58, 54, with 177, 184, 185, and 96 pushes with 126 to spare for the fullest ending on Normal. What lies aboard is not needed, except the Plenty's knife on Hard. On Hard the air also goes faster with time, so a slow player feels it |
+| The lamp | With it out, the hunter never once saw the diver over 500 pushes spent going after it, in the Wick, the Evensong and the last wreck |
 | Climbing | The cutaway and the diver at each of 35 places on the ladder match the model, down and up |
 | Space left | The cartridge is 256K. 270 bytes in the Kittiwake's rules slice, 271 in the Wick's, 60 in the Plenty's, 100 in the Evensong's, 36 in the Dulcie May's and 62 in the last wreck's, 1,911 in her doorways' slice, 33 in the drawing's, 218 in colour and sound's, 9 in the fixed slice. Slices 11 to 13, 25, 31, 35 to 47, 51 to 63, 67 to 79 and 84 to 126 are empty |
 
