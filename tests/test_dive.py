@@ -1303,6 +1303,25 @@ def main():
         if q.random() < 0.04 and not rig.model.state:
             rig.chart(f"after swim push {n}", linger=q.randrange(50))
 
+    # swim at a sea lion on purpose: the random swim does not always meet one
+    if V.HERD:
+        rig.restart()
+        for n in range(120):
+            m = rig.model
+            if m.state or m.counts["bumped a sea lion"]:
+                break
+            lions = [z for z, what in m.blockers().items() if what != V.K_WEED]
+            far = distances(m.pos, m.grown())
+            lion, by = min(((z, z - s) for z in lions for s in V.STEP if z - s in far),
+                           key=lambda zb: far[zb[1]])
+            if m.pos == by:
+                turn = (V.STEP.index(lion - by) - m.facing) % 4
+                k = "U" if turn == 0 else "R" if turn == 1 else "L"
+            else:
+                k = route(m, by)
+            rig.redraws.append(rig.push(k))
+            rig.check(f"at a sea lion, push {n} {k}")
+
     # weed: in still water it stays as it grew, but for what is cut. In the
     # current it grows and withers, never onto you
     if V.WEED:
