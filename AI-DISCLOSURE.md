@@ -1,0 +1,52 @@
+# How Wake Diver was made, and where AI was used
+
+*Wake Diver* was made by one person, Michael Borck, with the help of generative AI models. This page says where they were used, what is his, and how the work is checked. We would rather tell you than have you find out.
+
+## In short
+
+The game idea, the setting and every design decision are Michael Borck's. The code, the sound, the test tools and much of the writing were developed with the help of generative AI models, working under his direction. He reviews, edits and approves all of it. The paintings were made with a generative image model run on his own machine, from descriptions he approved.
+
+## What the AI models did
+
+| Part | How it was made |
+| --- | --- |
+| The cartridge: the 6507 assembly in `src/` | Written with AI help, to rules Michael set, and tested as below |
+| The sound | Written with AI help, and checked by Michael by ear |
+| The test tools in `tests/` and `tools/` | Written with AI help |
+| The Atari Lab Kit in `kit/`, which the game is built on | A RetroVerse Studios project of its own, made the same way |
+| The paintings: the box, the wrecks, the poster | Made with a generative image model run on Michael's own machine, from descriptions he approved. `art/README.md` has the model and the prompts. All lettering was set afterwards |
+| The in-game pictures: the views, the title, the maps | Drawn by programs in `tools/`, written with AI help. No image model was used for them |
+| The manual, the web page and the documents in this repository | Drafted with AI help from Michael's ideas and decisions, then edited by him |
+| The box, the labels, the chart and the 3D-printable ships | Laid out by programs written with AI help |
+
+## What is Michael's
+
+- The idea: a first-person game of diving on wrecks, on the Atari 2600, with a fine picture in one colour.
+- The setting: Calder, her chart and the six wrecks.
+- The decisions. `BRIEF.md` and `docs/decisions.md` record what was chosen, when and why. The AI models proposed and built; he chose, played each build and sent back what was wrong. One example: the title's one-row menu is his design, picked over two others that were built first.
+- The last word. Nothing is published until he has reviewed it.
+
+## What was not done with AI
+
+- No extra processor is in the cartridge. The console's own 6507 does every sum and draws every dot.
+- No code, text, maps or artwork was taken from any other game. `PRIOR-ART.md` names the games that came before and what was learned from them.
+- The chart's coastlines are from Natural Earth, in the public domain, and the browser player is 6502.ts by Christian Speckner. Neither is AI work.
+
+## How the work is checked
+
+AI models make mistakes, so nothing here is taken on trust.
+
+- A cycle-exact 6507 plays every wreck beside a separate model of the rules and compares every picture, dot for dot. It does this for all six wrecks.
+- A solver shows that every wreck can be won on every level.
+- Every frame is checked to be exactly 262 TV lines, which is what a real television needs to hold the picture still.
+- Michael plays the builds, in the Stella emulator and in the browser.
+
+Not yet done: a test on a real Atari 2600 and a real television.
+
+## Which models
+
+More than one generative AI model was used: language models for the code and the writing, and a separate image model for the paintings. So this page uses the general term and does not name one maker as the author. The history is open: commits made with AI help carry a `Co-Authored-By` line that names the model that helped, and the image model and its prompts are in `art/README.md`.
+
+## If this matters to you
+
+Some people in the Atari 2600 community would rather not play, or host, work made with AI help. That is a fair choice, and this page is here so you can make it knowing the facts. Questions and corrections are welcome as issues on the repository.

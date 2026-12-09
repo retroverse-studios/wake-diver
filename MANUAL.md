@@ -665,9 +665,9 @@ air too.
 
 ## How this was made
 
-The game idea and the setting are Michael Borck's. The code, the sound and
-the test tools were developed with the help of generative AI models,
-working under his direction. He reviews, edits and approves all of it. The
+The game idea and the setting are Michael Borck's. The code, the sound,
+the test tools and much of the writing were developed with the help of
+generative AI models, working under his direction. He reviews, edits and approves all of it. The
 paintings were made with a generative image model run on his own machine,
 from descriptions he approved.
 
