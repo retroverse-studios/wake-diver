@@ -4,7 +4,7 @@
 
 ## In short
 
-The game idea, the setting and every design decision are Michael Borck's. The code, the sound, the test tools and much of the writing were developed with the help of generative AI models, working under his direction. He reviews, edits and approves all of it. The paintings were made with a generative image model run on his own machine, from descriptions he approved.
+The game idea, the setting and every design decision are Michael Borck's. The code, the sound, the test tools and much of the writing were developed with the help of generative AI models, working under his direction. He reviews, edits and approves all of it. He checks the work by playing it and does not review the code line by line; the automated checks do that job. The paintings were made with a generative image model run on his own machine, from descriptions he approved.
 
 ## What the AI models did
 
@@ -36,12 +36,12 @@ The game idea, the setting and every design decision are Michael Borck's. The co
 
 AI models make mistakes, so nothing here is taken on trust.
 
+- He has played Wake Diver in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, at each stage as it was built. He also has an UnoCart and a Wi-Fi cartridge, and will test on those next.
 - A cycle-exact 6507 plays every wreck beside a separate model of the rules and compares every picture, dot for dot. It does this for all six wrecks.
 - A solver shows that every wreck can be won on every level.
 - Every frame is checked to be exactly 262 TV lines, which is what a real television needs to hold the picture still.
-- Michael plays the builds, in the Stella emulator and in the browser.
 
-Not yet done: a test on a real Atari 2600 and a real television.
+Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/wake-diver/issues) or send a pull request.
 
 ## Which models
 
