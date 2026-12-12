@@ -217,7 +217,8 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 1. How long is a sitting? There are six wrecks (decision 22). A solver takes about 120 pushes for the Kittiwake, and no player has been timed.
 2. Do any other creatures from `setting-ideas.md` come in? So far the jellyfish, the eel, the shark, the Wick's hunter and the sea lions have.
-3. Calder's words: the story, the wrecks' notes and the three endings are a first draft for Michael to rewrite.
+3. Calder's words: the story, the wrecks' notes and the three endings are a first draft that Michael may still rewrite. They went out as they stood in version 1.0.
 4. How does the shimmer look on a television? The picture draws half its columns a frame, and on 2026-12-08 Michael chose to keep that as the look of light through water, on the title too (`MANUAL.md`, "The shimmer"). It has only been judged in Stella with phosphor blending on. On a real set, or in Stella with blending off on a 60 Hz screen, 30 Hz flicker is harsher and may tire a player over a long sitting. To try before release. The right difficulty switch at A gives a steady scanline picture, so the question is which of the two the switch should start on, and nobody has seen either on a television.
+5. Version 1.0 was released on 2026-12-12. Michael chose to release with a little play testing of his own and none by others: it is open source, with no customers waiting, and what play shows can be fixed in a later version.
 
 Settled since this list was first written: the setting is Earth's oceans (decision 11), and the lamp rule went in with the Wick (decisions 15 and 17).

@@ -1,16 +1,15 @@
 # WAKE DIVER
 ### Instructions · RetroVerse Studios · For the Atari 2600
 
-*Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for the
-play test cartridge, which holds all six wrecks on the chart.*
+*Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for
+version 1.0 of the cartridge, which holds all six wrecks on the chart.*
 
 ---
 
-<!-- DRAFT, 2026-12-01. The story, the chart and the wrecks' notes are a
-first draft for the author to rewrite, as Deep Six's were. The Kittiwake, the
-Wick, the Plenty, the Evensong, the Dulcie May and the last wreck are all in
-the cartridge. The words Calder left, on her slate and at the three
-endings, are a draft too. The rules sections describe the cartridge as built and tested. -->
+<!-- Released as version 1.0 on 2026-12-12. The story, the wrecks' notes and
+the words Calder left were written on 2026-12-01 and went out as they stood;
+the author may still rewrite them. The rules sections describe the cartridge
+as built and tested. -->
 
 <img src="art/box-front.png" width="400" alt="The box: WAKE DIVER over a painting of a diver with a lamp in the flooded corridor of a sunken ship">
 
