@@ -14,7 +14,7 @@ A first-person salvage game for the Atari 2600. You are a wake-diver, boarding d
 | --- | --- |
 | `MANUAL.md` | The player's manual |
 | `BRIEF.md` | What was settled first, what is open, and why |
-| `AI-DISCLOSURE.md` | Where generative AI was used, what is the author's, and how the work is checked |
+| `AI-USE.md` | Where generative AI was used, what is the author's, and how the work is checked |
 | `PRIOR-ART.md` | The games that came before: which shaped this one, which are kin, and which were found after |
 | `docs/decisions.md` | Later choices. Newer than the brief |
 | `docs/look-test.md` | How the cartridge is put together, and what its tests measured |
@@ -33,7 +33,7 @@ A first-person salvage game for the Atari 2600. You are a wake-diver, boarding d
 
 ## How this was made
 
-The game idea, the setting and every design decision are Michael Borck's. The code, the sound, the test tools and much of the writing were developed with the help of generative AI models, working under his direction. He reviews, edits and approves all of it. The paintings were made with a generative image model run on his own machine, from descriptions he approved. [`AI-DISCLOSURE.md`](AI-DISCLOSURE.md) has the whole account: what the models did, what is his, and how every build is checked.
+The game idea, the setting and every design decision are Michael Borck's. The code, the sound, the test tools and much of the writing were developed with the help of generative AI models, working under his direction. He reviews, edits and approves all of it. The paintings were made with a generative image model run on his own machine, from descriptions he approved. [`AI-USE.md`](AI-USE.md) has the whole account: what the models did, what is his, and how every build is checked.
 
 ## Licence
 
