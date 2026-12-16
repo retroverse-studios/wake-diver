@@ -25,8 +25,9 @@ lettering:
   note: {font: patrick-hand, size: 12, fill: "#f3ead0"}      # the pencil note on her chart
   printed: {font: comic-neue, size: 6.5, fill: "#ffffff"}    # the line to the player
 
-# The pictures. limn makes them. The words and the negative are those of the paintings in
-# ../art/README.md. Panelwright adds all lettering itself.
-words: "1981 vintage video game box art, epic airbrushed painting, rich saturated gouache and airbrush, 1980s pulp adventure illustration, no text"
-negative: "text, letters, numbers, words, typography, logo, watermark, signature, frame, border, photo, 3d render, anime, cartoon, blurry"
+# The pictures. limn makes them. The words come from the paintings in ../art/README.md, less
+# "1980s pulp adventure illustration" and "epic": with a woman in the scene, those turned
+# Calder into a pin-up. Panelwright adds all lettering itself.
+words: "1981 vintage video game box art painting, airbrushed gouache, rich saturated colours, visible brush texture, grounded and serious, no text"
+negative: "pin-up, glamour, make-up, lipstick, cleavage, bare skin, skin-tight, latex, sexy, text, letters, numbers, words, typography, logo, watermark, signature, frame, border, photo, 3d render, anime, cartoon, blurry"
 candidates: 4

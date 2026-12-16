@@ -1,10 +1,11 @@
 # Ruth Calder. The words are from docs/comics/calder-character-sheet.md, which has the rest,
-# and is the checklist for accepting or rejecting a picture.
+# and is the checklist for accepting or rejecting a picture. The suit is described as thick,
+# loose and closed to the neck because image models otherwise dress a woman diver as a pin-up.
 looks:
   boat-25:
-    description: a lean woman of 25, long face, strong jaw, heavy straight dark eyebrows, short thick dark brown hair cut at the jaw, sunburnt nose and cheekbones, a patched plain black wetsuit with the hood pushed back, a man's wristwatch with a canvas strap on her right wrist
+    description: a working commercial diver, a lean woman of 25 with a long youthful face, strong jaw, heavy straight dark eyebrows, smooth lightly tanned skin a little pink across the nose, calm and sure of herself with half a smile, thick dark brown hair in a short bob that ends at the jaw, wearing a thick loose old black neoprene work suit closed up to the neck with paler rubber patches on the knees and one elbow, black rubber boots, a man's wristwatch with a canvas strap on her right wrist
     seed: 1931
     notes: No scar until page 5, so it is left out here. The sheet's own line for the image model has it.
   diving:
-    description: a lean woman scuba diver in a patched plain black wetsuit and black hood, old oval single-pane diving mask, one chipped red steel air tank on a webbing harness with a square brass chest buckle, a yellow rag tied to her left shoulder strap, a white writing slate strapped to her right forearm, a squat brass hand lamp with a wire guard in her left hand
+    description: a working commercial scuba diver, a lean woman in a thick loose old black neoprene work suit and black hood that cover her from head to foot, paler rubber patches on the knees and one elbow, an old oval single-pane diving mask and a plain rubber mouthpiece, a single red steel air tank with chipped paint standing upright in the middle of her back, held by a plain webbing harness with a square brass buckle on the chest, a yellow rag tied to her left shoulder strap, a white writing slate strapped to her right forearm, a squat brass hand lamp with a wire guard in her left hand
     seed: 1931

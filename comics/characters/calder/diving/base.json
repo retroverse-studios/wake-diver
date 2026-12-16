@@ -1,0 +1,15 @@
+{
+  "prompt": "1981 vintage video game box art painting, airbrushed gouache, rich saturated colours, visible brush texture, grounded and serious, no text. A working commercial scuba diver, a lean woman in a thick loose old black neoprene work suit and black hood that cover her from head to foot, paler rubber patches on the knees and one elbow, an old oval single-pane diving mask and a plain rubber mouthpiece, a single red steel air tank with chipped paint standing upright in the middle of her back, held by a plain webbing harness with a square brass buckle on the chest, a yellow rag tied to her left shoulder strap, a white writing slate strapped to her right forearm, a squat brass hand lamp with a wire guard in her left hand. Full figure, standing, seen straight from the front. One character alone on a plain pale background, nothing else in the picture.",
+  "negative": "pin-up, glamour, make-up, lipstick, cleavage, bare skin, skin-tight, latex, sexy, text, letters, numbers, words, typography, logo, watermark, signature, frame, border, photo, 3d render, anime, cartoon, blurry",
+  "provider": "swarmui",
+  "model": "flux-2-klein-4b",
+  "size": [
+    832,
+    1248
+  ],
+  "seed": 1950,
+  "settings": {},
+  "refs": [],
+  "limn": "0.5.1",
+  "picture_sha256": "a799483042a5111d58a9b23e0c3c60755b71cd625d33acd48f9f8cdc82417a07"
+}

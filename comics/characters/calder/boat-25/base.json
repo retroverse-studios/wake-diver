@@ -1,0 +1,15 @@
+{
+  "prompt": "1981 vintage video game box art painting, airbrushed gouache, rich saturated colours, visible brush texture, grounded and serious, no text. A working commercial diver, a lean woman of 25 with a long youthful face, strong jaw, heavy straight dark eyebrows, smooth lightly tanned skin a little pink across the nose, calm and sure of herself with half a smile, thick dark brown hair in a short bob that ends at the jaw, wearing a thick loose old black neoprene work suit closed up to the neck with paler rubber patches on the knees and one elbow, black rubber boots, a man's wristwatch with a canvas strap on her right wrist. Full figure, standing, seen straight from the front. One character alone on a plain pale background, nothing else in the picture.",
+  "negative": "pin-up, glamour, make-up, lipstick, cleavage, bare skin, skin-tight, latex, sexy, text, letters, numbers, words, typography, logo, watermark, signature, frame, border, photo, 3d render, anime, cartoon, blurry",
+  "provider": "swarmui",
+  "model": "flux-2-klein-4b",
+  "size": [
+    832,
+    1248
+  ],
+  "seed": 1952,
+  "settings": {},
+  "refs": [],
+  "limn": "0.5.1",
+  "picture_sha256": "17c53c2937587b53709881f792d95397a98204c7c84b35eb50819ad33954f96d"
+}
