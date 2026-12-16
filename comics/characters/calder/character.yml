@@ -1,0 +1,10 @@
+# Ruth Calder. The words are from docs/comics/calder-character-sheet.md, which has the rest,
+# and is the checklist for accepting or rejecting a picture.
+looks:
+  boat-25:
+    description: a lean woman of 25, long face, strong jaw, heavy straight dark eyebrows, short thick dark brown hair cut at the jaw, sunburnt nose and cheekbones, a patched plain black wetsuit with the hood pushed back, a man's wristwatch with a canvas strap on her right wrist
+    seed: 1931
+    notes: No scar until page 5, so it is left out here. The sheet's own line for the image model has it.
+  diving:
+    description: a lean woman scuba diver in a patched plain black wetsuit and black hood, old oval single-pane diving mask, one chipped red steel air tank on a webbing harness with a square brass chest buckle, a yellow rag tied to her left shoulder strap, a white writing slate strapped to her right forearm, a squat brass hand lamp with a wire guard in her left hand
+    seed: 1931

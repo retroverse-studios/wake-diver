@@ -24,3 +24,9 @@ lettering:
   letter: {font: comic-neue, size: 7.5, fill: "#ffffff"}     # the company's typed letter
   note: {font: patrick-hand, size: 12, fill: "#f3ead0"}      # the pencil note on her chart
   printed: {font: comic-neue, size: 6.5, fill: "#ffffff"}    # the line to the player
+
+# The pictures. limn makes them. The words and the negative are those of the paintings in
+# ../art/README.md. Panelwright adds all lettering itself.
+words: "1981 vintage video game box art, epic airbrushed painting, rich saturated gouache and airbrush, 1980s pulp adventure illustration, no text"
+negative: "text, letters, numbers, words, typography, logo, watermark, signature, frame, border, photo, 3d render, anime, cartoon, blurry"
+candidates: 4

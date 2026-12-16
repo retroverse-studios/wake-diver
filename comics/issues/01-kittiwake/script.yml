@@ -1,8 +1,10 @@
 # Wake Diver No. 1, for Panelwright. Made from docs/comics/01-kittiwake.md, a first draft.
-# The words are that draft's, unchanged. The scenes are its descriptions, shortened.
+# The captions are that draft's, unchanged. The scenes are rewritten for an image model, which
+# sees one scene at a time: each says where we are, the light and what is in view.
 # Calder's looks, from docs/comics/calder-character-sheet.md:
 #   boat-25    bare-faced, about 25. No scar yet: she gets it on page 5
 #   diving     full kit and mask
+# Check the scar in `dead-end` and `at-the-ladder`: it is new there, on her left eyebrow.
 title: The Easy One
 
 pages:
@@ -10,82 +12,103 @@ pages:
   - rows:
       - height: 5
         panels:
-          - scene: wide. A flat, bright Coral Sea at dawn. One small boat at anchor, a line going over the side. Far off, a low green coast
+          - name: coral-sea
+            scene: wide view of a flat bright tropical sea at dawn, pink and gold sky. One small wooden work boat at anchor, white hull gone cream, small wheelhouse at the stern, an anchor line going over the side. Far off, a low green coast
             captions: ["The Coral Sea. My first job that anyone paid for."]
       - height: 6
         panels:
           - width: 3
             characters: [{name: calder, look: boat-25, view: 3q}]
-            scene: on deck, young and sunburnt, checking the valve of a single tank. A new harpoon gun on the bench beside her, the price tag still tied to it
+            name: valve
+            scene: on the deck of a small wooden boat at sea in clear morning light, the young diver bends over a single chipped red steel air tank, one hand turning its brass valve. On the bench beside her lies a new harpoon gun with a small paper price tag on a string
             captions: ["A mining company had lost a pay chest in a squall, with the steamer round it. The Kittiwake. Thirty metres, white sand, warm water."]
           - width: 2
-            scene: close on a folded letter held under her thumb, the company's crest at the top
+            name: letter
+            scene: close view of a folded sheet of cream writing paper held down by a sunburnt thumb on a weathered boat bench in bright morning sun, a small embossed crest at the top of the sheet, the rest of the paper blank
             captions:
               - {style: letter, at: middle, text: "...a simple recovery, well within the means of a diver of modest experience."}
       - height: 5
         panels:
           - width: 3
             characters: [{name: calder, look: boat-25, view: face}]
-            scene: looking over the side, mask pushed up on her forehead, half a smile
+            name: over-the-side
+            scene: close on the young diver leaning over the side of a small wooden boat, an oval diving mask pushed up on her forehead, looking down at bright water with half a smile, low morning sun on her face
             captions: ["They called it the easy one. I believed them."]
           - width: 2
-            scene: small. Her hand takes the harpoon gun off the bench. The tag flutters
+            name: takes-harpoon
+            scene: close view of a woman's big sunburnt hand in a black rubber cuff lifting a new harpoon gun off a wooden boat bench, a small paper price tag fluttering from it on a string, bright sea behind
             captions: [{at: bottom, text: "I took the harpoon anyway. It had cost me a month's rent."}]
 
   # Page 2. Going in
   - layout: tall-left
     panels:
       - characters: [{name: calder, look: diving}]
-        scene: going down the line, small, bubbles rising past her. Below, the Kittiwake upright on white sand, red coral round her, exactly as on the game's title screen
+        name: down-the-line
+        scene: tall view looking down through clear turquoise tropical water. A small diver goes down a thin anchor line with silver bubbles rising past. Far below, a small black coastal steamer with a red stripe along her hull and one tall funnel sits upright on white sand, red coral round her, long shafts of sunlight
         captions: ["She was sitting up straight, like a ship waiting to be told she had sunk."]
       - characters: [{name: calder, look: diving}]
-        scene: she lets go of the line and walks across the sand toward a dark door in the hull
+        name: to-the-door
+        scene: on the white sea bed, the diver walks away from us toward a dark open doorway in the black riveted steel hull of a sunken steamer, red coral on either side, clear turquoise water, shafts of sunlight
       - characters: [{name: calder, look: diving}]
-        scene: from inside the ship, looking out. Her shape in the doorway, the bright sea behind her
+        name: doorway
+        scene: from inside a dark flooded ship looking out, the black outline of a diver stands in an open steel doorway, brilliant turquoise sea and white sand behind, light spilling along the plank deck toward us
         captions: ["The old hands call it sitting a wake. You go in quietly. You are a guest."]
-      - scene: her view down the first corridor, drawn as the game draws it. Straight walls, an opening on the right, bands of blue light
+      - name: first-corridor
+        scene: a diver's own view straight down a narrow ship's corridor deep underwater, straight rusted steel walls with round portholes, plank deck, pale blue light slanting in from above, perfect one-point perspective, an open side passage on the right, bands of blue light across the deck, the far end lost in deep blue
         captions: [{at: bottom-left, text: "I counted my steps. I have counted them ever since."}]
 
   # Page 3. The jellyfish
   - rows:
       - height: 4
         panels:
-          - scene: the corridor narrows to a shaft. In it hangs a pale jellyfish, the width of the passage, its trails nearly touching the deck
+          - name: jelly-tenant
+            scene: a narrow ship's corridor deep underwater, straight rusted steel walls with round portholes, plank deck, pale blue light slanting in from above. In the middle distance hangs one large pale glowing jellyfish, as wide as the corridor, its long trailing threads almost touching the deck
             captions: ["The main deck had one tenant."]
           - characters: [{name: calder, look: diving, view: 3q}]
-            scene: lowering the harpoon gun. Her other hand is up, palm out, the way you would stop a child
+            name: palm-out
+            scene: a narrow ship's corridor deep underwater, straight rusted steel walls with round portholes, plank deck, pale blue light slanting in from above. The diver stands side on, harpoon gun lowered in one hand, the other hand held up with the palm out as if to stop a child. The glow of a pale jellyfish lights the edge of the picture
             captions: ["A spear goes through a jellyfish like a finger through smoke. I knew that much."]
       - height: 4
         panels:
           # Three alike, so the reader sees the jellyfish keep time. Page 5 does the same with the eel.
           - rows:
               - panels:
-                  - scene: the jellyfish in the way
-                  - scene: the same view. The jellyfish half drifted aside
-                  - scene: the same view. The way clear
+                  - name: jelly-1
+                    scene: straight down the middle of a narrow ship's corridor deep underwater, straight rusted steel walls with round portholes, plank deck, pale blue light slanting in from above. One large pale glowing jellyfish hangs in the exact centre and blocks the whole passage, its long threads almost touching the deck
+                  - name: jelly-2
+                    scene: the same view straight down the same blue ship's corridor deep underwater. The large pale glowing jellyfish has drifted to the right, half hidden in a side opening, and half of the passage is open
+                    refs: [jelly-1]
+                  - name: jelly-3
+                    scene: the same view straight down the same blue ship's corridor deep underwater, the passage now clear and open all the way to its deep blue far end, only the last pale threads of a jellyfish trailing from a side opening on the right
+                    refs: [jelly-1]
             captions:
               - {at: bottom, text: "So I waited. It drifted off on its own business, and came back, and drifted off. It kept time better than my watch."}
       - height: 3
         panels:
           - characters: [{name: calder, look: diving, view: profile}]
-            scene: slipping past, her shoulder inches from the trailing threads
+            name: slips-past
+            scene: a narrow ship's corridor deep underwater, straight rusted steel walls with round portholes, plank deck, pale blue light slanting in from above. The diver edges sideways along the wall, back pressed to the steel, one shoulder inches from the long glowing threads of a huge pale jellyfish that fills the other side of the picture
             captions: ["Wait for it. That was the first thing she taught me."]
 
   # Page 4. Down to the hold
   - rows:
       - height: 3
         panels:
-          - scene: the far end of the main deck. A dark square opening in the deck, the two rails of a ladder standing up out of it
+          - name: ladder-top
+            scene: the far end of a narrow ship's corridor deep underwater, straight rusted steel walls with round portholes, plank deck, pale blue light slanting in from above. A dark square hatch is open in the deck, and the two steel rails of a ladder stand up out of it
             captions: ["The chest was in the hold. The only way down was at the far end."]
       - height: 4
         panels:
           - characters: [{name: calder, look: diving}]
-            scene: a cutaway of the whole ship from the side, both decks, as the game shows the climb. Calder is a small figure halfway down the ladder, blue above and green below
+            name: cutaway
+            scene: a cutaway side view of a whole small sunken steamer on the sea bed, her hull sliced open like a model to show two decks of small rooms and corridors, the upper deck lit pale blue, the lower deck murky green. A tiny diver is halfway down a ladder between them
       - height: 4
         panels:
-          - scene: the hold. The blue is gone, everything is a murky green, and the light from above stops at the foot of the ladder
+          - name: green-hold
+            scene: the foot of a steel ladder in the hold of a sunken ship deep underwater, a pale blue shaft of light from the hatch above stopping at the lowest rung, everything beyond it murky green and thick with silt
             captions: ["Below, the water was green and thick, and it did not want me there."]
-          - scene: a corridor in the hold. Low in the wall on one side, a round black hole. Nothing in it
+          - name: the-hole
+            scene: a low ship's corridor deep underwater, straight rusted steel walls, plank deck, dim murky green water thick with drifting silt. Low in the wall on the left is one round hole as wide as a bucket, its edge rusted and jagged, solid black inside
             captions: [{at: bottom-right, text: "I saw the hole. I thought, a hole."}]
 
   # Page 5. The eel
@@ -93,24 +116,32 @@ pages:
       - height: 3
         panels:
           - characters: [{name: calder, look: diving, view: profile}]
-            scene: stepping level with the hole. Inside it, two pale eyes have appeared
+            name: eyes-appear
+            scene: a low ship's corridor deep underwater, straight rusted steel walls, plank deck, dim murky green water thick with drifting silt. Wide low view. The diver steps side on past a round jagged hole low in the wall, and inside the black hole are two pale round eyes
       - height: 5
         panels:
           # Silent. The bubbles do the work.
           - characters: [{name: calder, look: diving}]
-            scene: the eel is out, jaws wide, across the whole corridor. Calder is thrown back against the far wall, a burst of bubbles tearing out of her mouthpiece
+            name: eel-strikes
+            scene: a low ship's corridor deep underwater, straight rusted steel walls, plank deck, dim murky green water thick with drifting silt. A giant moray eel bursts from a round hole low in the left wall and fills the corridor, jaws wide, long needle teeth. The diver is thrown back against the far wall, arms flung out, a great burst of silver bubbles tearing from the mouthpiece
       - height: 4
         panels:
           - characters: [{name: calder, look: diving, view: front}]
-            scene: sitting against the blank end of a side passage, one hand on her ribs, mask knocked crooked, a thread of blood rising from her left eyebrow. The air gauge on her wrist has dropped a long way
+            name: dead-end
+            scene: the blank steel end of a side passage in a sunken ship, dim murky green water. The diver sits slumped against the wall, one hand pressed to her ribs, mask knocked crooked, a thin thread of blood drifting up from her left eyebrow, a round air gauge on her wrist
             captions: ["A dead end. I sat in it and shook, and watched a third of my air go up to the surface without me."]
       - height: 4
         panels:
           - rows:
               - panels:
-                  - scene: from her dead end, looking back at the hole. Empty
-                  - scene: the same view. Eyes in the hole
-                  - scene: the same view. The eel out and snapping at nothing
+                  - name: eel-1
+                    scene: looking down a short dark passage in a sunken ship, dim murky green water, rusted steel walls. At the far end, low in the opposite wall, one round jagged hole, solid black inside, everything still
+                  - name: eel-2
+                    scene: the same view down the same dark green passage in a sunken ship. Inside the round black hole in the far wall, two pale round eyes are looking out
+                    refs: [eel-1]
+                  - name: eel-3
+                    scene: the same view down the same dark green passage in a sunken ship. A giant moray eel lunges out of the round hole in the far wall, jaws snapping shut on open water, a swirl of silt round it
+                    refs: [eel-1]
             captions:
               - {at: bottom, text: "Then I watched it. Quiet. Eyes. Out. Quiet. Eyes. Out. It was the jellyfish all over again, with teeth."}
 
@@ -119,39 +150,48 @@ pages:
       - height: 4
         panels:
           - characters: [{name: calder, look: diving, view: 3q}]
-            scene: at the mouth of the dead end, counting on her fingers. The hole is empty
+            name: counting
+            scene: a low ship's corridor deep underwater, straight rusted steel walls, plank deck, dim murky green water thick with drifting silt. The diver leans round a corner, masked face close to us, one hand raised, counting on two fingers, looking toward a round black hole low in the wall ahead
             captions: ["I went on quiet."]
           - characters: [{name: calder, look: diving}]
-            scene: she is past it. Behind her the eyes show in the hole, too late
+            name: past-the-hole
+            scene: a low ship's corridor deep underwater, straight rusted steel walls, plank deck, dim murky green water thick with drifting silt. The diver strides toward us, already clear, and behind in the dark two pale round eyes glow in a round hole low in the wall
       - height: 5
         panels:
-          - scene: the hold opens into a wider space. On the deck, against the far wall, the pay chest. Iron bands, a company crest matching the letter's
+          - name: pay-chest
+            scene: the wide open hold of a sunken ship deep underwater, murky green, steel ribs rising into the dark like a cathedral. On the deck against the far wall, caught in one faint shaft of light, sits a heavy old wooden pay chest with iron bands and an embossed crest
             captions: ["And there it was, where the letter said. For one breath it really was the easy one."]
       - height: 4
         panels:
           - characters: [{name: calder, look: diving, view: face}]
-            scene: close on her mask. Reflected in the glass, straight down the long passage behind the chest, a grey shape turns to face her
+            name: mask-reflection
+            scene: extreme close view of a diver's face behind an old oval single-pane diving mask, heavy straight eyebrows, wide eyes, murky green water. Reflected in the glass is a long green passage with the small grey shape of a shark turning at its far end
             captions: [{at: bottom-right, text: "Nobody had written to the company about the shark."}]
 
   # Page 7. The shark
   - rows:
       - height: 4
         panels:
-          - scene: a plan view of the hold from above, like the game's map. Calder and the shark at two ends of one straight passage, a dotted line between them
+          - name: plan-view
+            scene: a plan of a ship's hold seen from straight above, like an old pencil and ink chart on cream paper, simple walls making corridors and square rooms. A small diver at one end of a long straight passage and a small shark at the other, a dotted line between them
             captions: ["It kept the hold the way a dog keeps a yard. Round and round its own water. It only came when I stood where it could look straight at me."]
       - height: 4
         panels:
-          - scene: the shark coming down the passage, filling it
+          - name: shark-comes
+            scene: a low ship's corridor deep underwater, straight rusted steel walls, plank deck, dim murky green water thick with drifting silt. A great grey shark comes straight at us down the middle of the passage and fills it wall to wall, small black eyes, mouth just open
           - characters: [{name: calder, look: diving}]
-            scene: throwing herself sideways round a corner. The chest stays in the open. The shark goes by the opening like a train past a platform
+            name: round-the-corner
+            scene: a corner where two ship's corridors meet deep underwater, murky green. In the foreground the diver throws herself sideways behind the steel wall. Beyond the corner a huge grey shark rushes by like a train, and an iron banded chest stands in the open passage
             captions: [{at: bottom, text: "One step round a corner and I was gone, as far as it knew."}]
       - height: 4
         panels:
           - width: 3
             characters: [{name: calder, look: diving}]
-            scene: she reaches for the harpoon gun at her belt. The clip hangs empty
+            name: empty-clip
+            scene: close view of a diver's waist in murky green water, black rubber suit and webbing belt, one hand reaching for a brass clip that hangs open and bare
           - width: 2
-            scene: small, a memory in a paler ink. The dead end by the eel's hole. The harpoon gun on the deck where she sat, the price tag drifting on its string
+            name: memory
+            scene: a faded pale sepia picture like an old photograph. The blank end of a passage in a sunken ship, and on the plank deck lies a new harpoon gun, a small paper price tag drifting from it on a string
             captions: [{at: bottom, text: "A month's rent. I had put it down to hold my ribs."}]
 
   # Page 8. The note
@@ -159,22 +199,27 @@ pages:
       - height: 4
         panels:
           - characters: [{name: calder, look: diving}]
-            scene: from her corner she looks back at the chest, a few steps away in the shark's water. The gauge on her wrist is nearly at its stop. Beyond the chest the grey shape is turning
+            name: looks-back
+            scene: seen over the diver's shoulder from behind a steel corner, a low ship's corridor deep underwater, straight rusted steel walls, plank deck, dim murky green water thick with drifting silt. A few steps away an iron banded wooden chest stands on the deck, and in the gloom beyond it the grey shape of a shark is turning. A round air gauge on her wrist
             captions: ["A chest of coin weighs what it weighs. With that in my arms every step would cost me two, and I did not have them."]
           - characters: [{name: calder, look: diving}]
-            scene: climbing the ladder out of the green into the blue, empty-handed, not looking down
+            name: climbs-out
+            scene: looking up a steel ladder through a square hatch inside a sunken ship, murky green water below and clear pale blue above. The diver climbs toward the light, seen from below, both hands on the rungs, face turned up
             captions: ["So I left it. The pay, the harpoon, and whatever I had thought I was that morning."]
       - height: 4
         panels:
           - width: 3
             characters: [{name: calder, look: boat-25, view: 3q}]
-            scene: the surface, late afternoon. She hangs on the boat's ladder, mask off, a fresh cut through her left eyebrow, laughing or crying, it is hard to say. The company's letter is a wet lump on the deck
+            name: at-the-ladder
+            scene: late afternoon at sea, golden light. The young diver hangs by both arms from the short wooden ladder on the side of a small boat, in the water to her waist, bare faced, wet hair, a fresh small cut through her left eyebrow, laughing or crying. A wet crumpled letter lies on the deck above
             captions: ["I never went back. I told myself I would. Later I had the fare, and the nerve, and I still never did."]
           - width: 2
-            scene: night, the cabin, a lamp. A fresh sheet of chart paper pinned to the table, empty but for the coastline and one small mark. Her hand, with a pencil, writing beside the mark
+            name: cabin
+            scene: night in the small wooden wheelhouse of a boat, one warm oil lamp. A sheet of cream chart paper is pinned to a table, blank but for one faint pencil coastline and one small pencil mark. A woman's big hand with a pencil rests beside the mark
       - height: 5
         panels:
-          - scene: the chart paper, filling the frame. The note is lettered by Panelwright, so the picture needs only paper
+          - name: the-note
+            scene: a sheet of blank antique cream chart paper filling the whole picture, seen flat from above in warm lamp light, soft brown stains and gentle creases, one faint pencil coastline along the left edge
             captions:
               - {style: note, at: middle, text: "Pay chest still aboard, down in the hold. Jellyfish on the main deck, wait for it. Ladder down at the far end. Eel in a hole in the deck below, go when the hole is quiet. Shark keeps the hold. Someone left a harpoon aboard. Take it."}
               - {style: printed, at: bottom, text: "The Kittiwake is the first wreck in your cartridge. Finish what she started."}
