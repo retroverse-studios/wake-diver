@@ -26,6 +26,10 @@ The game idea, the setting and every design decision are Michael Borck's. The co
 - The decisions. `BRIEF.md` and `docs/decisions.md` record what was chosen, when and why. The AI models proposed and built; he chose, played each build and sent back what was wrong. One example: the title's one-row menu is his design, picked over two others that were built first.
 - The last word. Nothing is published until he has reviewed it.
 
+## The song
+
+*Going Down at First Light*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the manual, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://github.com/retroverse-studios/third-voice/blob/main/MAKING-OF.md) is told in the Third Voice project, which keeps a song for each game.
+
 ## What was not done with AI
 
 - No extra processor is in the cartridge. The console's own 6507 does every sum and draws every dot.
