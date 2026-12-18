@@ -42,6 +42,7 @@ PAGE = """<!doctype html>
   </nav>
 </div></header>
 <main class="manual">
+<a class="pdf" href="manual.pdf" download>Download the manual (PDF)</a>
 {body}
 </main>
 <footer><div class="wrap">

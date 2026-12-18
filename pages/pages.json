@@ -1,0 +1,16 @@
+{
+  "repo": "https://github.com/retroverse-studios/wake-diver",
+  "pages": [
+    {
+      "from": "AI-USE.md",
+      "to": "ai-use.html"
+    },
+    {
+      "from": "PRIOR-ART.md",
+      "to": "prior-art.html"
+    }
+  ],
+  "print": [
+    "manual.html"
+  ]
+}

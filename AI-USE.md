@@ -34,7 +34,7 @@ The game idea, the setting and every design decision are Michael Borck's. The co
 
 - No extra processor is in the cartridge. The console's own 6507 does every sum and draws every dot.
 - No code, text, maps or artwork was taken from any other game. `PRIOR-ART.md` names the games that came before and what was learned from them.
-- The chart's coastlines are from Natural Earth, in the public domain, and the browser player is 6502.ts by Christian Speckner. Neither is AI work.
+- The chart's coastlines are from Natural Earth, in the public domain, and the browser player is 6502.ts by Christian Speckner. The site's document pages are read from markdown by [pandoc](https://pandoc.org/) and the manual's PDF is printed by Chrome. None of these is AI work.
 
 ## How the work is checked
 

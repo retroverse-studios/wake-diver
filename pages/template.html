@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{plainTitle}} · Wake Diver</title>
+<meta name="description" content="{{description}}">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-{{name}}">
+<header class="bar solid"><div class="wrap">
+  <a class="brand" href="./">Wake Diver</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="./#chart">The chart</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#download">Download</a>
+  </nav>
+</div></header>
+<main class="manual doc">
+<h1>{{title}}</h1>
+{{pdf}}
+{{toc}}
+{{content}}
+</main>
+<footer><div class="wrap">
+  <p>This page is made from <code>{{from}}</code> in the <a href="{{repo}}">repository</a>. Story, text and paintings © Michael Borck, CC BY-NC-SA 4.0. Code under the MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a></p>
+</div></footer>
+</body>
+</html>
