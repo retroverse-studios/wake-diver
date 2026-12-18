@@ -28,7 +28,7 @@ The game idea, the setting and every design decision are Michael Borck's. The co
 
 ## The song
 
-*Going Down at First Light*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the manual, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://github.com/retroverse-studios/third-voice/blob/main/MAKING-OF.md) is told in the Third Voice project, which keeps a song for each game.
+*Going Down at First Light*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the manual, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
 
 ## What was not done with AI
 
