@@ -8,7 +8,8 @@
     {
       "from": "PRIOR-ART.md",
       "to": "prior-art.html"
-    }
+    },
+    { "from": "LYRICS.md", "to": "lyrics.html" }
   ],
   "print": [
     "manual.html"
