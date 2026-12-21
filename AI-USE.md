@@ -30,6 +30,10 @@ The game idea, the setting and every design decision are Michael Borck's. The co
 
 *Going Down at First Light*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the manual, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
 
+## The trailer
+
+The trailer at the top of the game's page was made with [Trailerwright](https://github.com/retroverse-studios/trailerwright). The gameplay in it is recorded from the cartridge, played by a program. Generative AI models wrote the narration and made the paintings, the music and the voice. Michael Borck chose the style, watched the first versions of the studio's trailers and asked for changes. [How the trailers are made](https://trailerwright.retroverse.studio/making-trailers.html).
+
 ## What was not done with AI
 
 - No extra processor is in the cartridge. The console's own 6507 does every sum and draws every dot.
