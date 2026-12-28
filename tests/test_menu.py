@@ -85,7 +85,7 @@ def main():
     seen = []
     for k in "R" * len(WRECKS) + "L":
         rig.tap(stick=k)
-        seen.append(z("wreck") // 16)
+        seen.append(z("wreck") // 4)
     r.append((seen == [*range(1, len(WRECKS)), 0, len(WRECKS) - 1] and z("item") == 0
               and rig.shows("M_WRECK", WRECKS[-1]),
               f"on WRECK, right goes round the {len(WRECKS)} wrecks and left goes back: {seen}"))

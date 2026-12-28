@@ -164,10 +164,7 @@ CutUnit txa
         sbc #U_CUT
         tax
         lda #SL_CUT
-        sta dslice
-        lda back
-        sta dbank
-        jmp Whole
+        jmp Alone
 
         SUBROUTINE
 CBarUnit
@@ -291,15 +288,13 @@ BaseUnit
         txa
         ora #MAP_BANK
         sta dbank
-        lda wreck               ; this wreck's: 2 for each wreck, and the deck
-        lsr
-        lsr
-        lsr
-        stx t2
-        ora t2
-        tax
-        lda MapSlice,x
-        sta dslice
+        txa                     ; the hold's is the second picture in the slice
+        asl
+        asl
+        sta iptr+1
+        ldx wreck               ; the slice after this wreck's rules
+        inx
+        stx dslice
         ldx t1
         jmp Whole
 ; ChartUnit: Calder's chart, with this wreck chosen, into the back picture as
@@ -313,18 +308,24 @@ ChartUnit
         bne .more
         lda #$FF                ; the last: then nothing, not a look round
         sta unit
-.more   lda wreck               ; the wreck's rules' slice, 16 a wreck: the chart's slice
+.more   lda wreck               ; two charts to a slice: bit 2 of the wreck says which
+        and #WRECK_STEP
+        sta iptr+1
+        lda wreck
         lsr
         lsr
         lsr
-        lsr
+        clc
         adc #SL_CHART
         bne .chart              ; always
 DropUnit
         lda #SL_DROP
+Alone   ldy #0                  ; the only picture in its slice, or the first
+        sty iptr+1
 .chart  sta dslice
         lda back
         sta dbank
+; iptr+1: 0, or SECOND for the second picture in the slice.
 Whole   cpx #24
         bcs .low
         txa
@@ -337,6 +338,9 @@ Whole   cpx #24
         sta t1                  ; half * 32
         txa                     ; rows 0-63 of column n lie as strip n does
         jsr StripAddr
+        lda sptr+1
+        ora iptr+1
+        sta sptr+1
         lda t1
         clc
         adc #16
@@ -357,6 +361,7 @@ Whole   cpx #24
         asl
         sta sptr
         lda #$F3
+        ora iptr+1
         sta sptr+1
         ldx t2
         lda #0
@@ -729,11 +734,15 @@ SkyOff  lda #0
         bne .col
         rts
 
+        IF WRECK_STEP != 4 || SECOND != 4
+            ECHO "BaseUnit, ChartUnit and src/life.inc shift by a wreck's four slices"
+            ERR
+        ENDIF
         IF M_NORMAL != M_EASY + NORMAL || M_HARD != M_EASY + HARD
             ECHO "the levels' messages must be in the order of the levels"
             ERR
         ENDIF
-        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / 16 || M_W_PLENTY != M_W_KITTIWAKE + SL_PLENTY / 16 || M_W_EVENSONG != M_W_KITTIWAKE + SL_EVENSONG / 16 || M_W_DULCIE != M_W_KITTIWAKE + SL_DULCIE / 16 || M_W_NONAME != M_W_KITTIWAKE + SL_NONAME / 16
+        IF M_W_WICK != M_W_KITTIWAKE + SL_WICK / WRECK_STEP || M_W_PLENTY != M_W_KITTIWAKE + SL_PLENTY / WRECK_STEP || M_W_EVENSONG != M_W_KITTIWAKE + SL_EVENSONG / WRECK_STEP || M_W_DULCIE != M_W_KITTIWAKE + SL_DULCIE / WRECK_STEP || M_W_NONAME != M_W_KITTIWAKE + SL_NONAME / WRECK_STEP
             ECHO "the wrecks' names must be in the order of their slices"
             ERR
         ENDIF
@@ -940,7 +949,6 @@ MapRows lda #80
 
 ; ---------------------------------------------------------------- tables
 PtBit   .byte 1, 2, 4, 8
-MapSlice .byte SL_MAP, SL_MAP2, SL_WMAP, SL_WMAP2, SL_PMAP, SL_PMAP2, SL_EMAP, SL_EMAP2, SL_DMAP, SL_DMAP2, SL_XMAP, SL_XMAP2
 LeftBits .byte $00,$80,$C0,$E0,$F0,$F8,$FC,$FE,$FF
 BarFrom .byte 2, 4, 6, 8
 BarTo   .byte 4, 6, 8, 10

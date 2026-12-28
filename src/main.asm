@@ -15,36 +15,26 @@
 
         processor 6502
 
-SLICES          = 128           ; 256K. Each slice is 2K; the last is the kit's fixed slice
-SL_MENU         = 0             ; room 0: the Kittiwake's controls and rules
-SL_SQUARES      = 1             ; the kit's multiply tables. Nothing multiplies; the kit needs the slice
-SL_DATA         = 2             ; the kit's help pages. None; the kit needs the labels
-SL_VIEWS        = 3             ; 3 and 4: the view's strips
-SL_OVER         = 5             ; 5 and 6: the creatures, the chest, the harpoon, the ladder
-SL_MAP          = 7             ; the map before anything is swum
-SL_PAINT        = 8             ; code: drawing
-SL_LIFE         = 9             ; code: colour, sound, silt and bubbles
-SL_DROP         = 10            ; the descent's picture, and the diver on the line
-SL_HUD          = 26            ; 26 to 30: the words. Slices 11 to 13 are empty
-SL_CUT          = 14            ; the ship cut open, and the diver on the ladder
-SL_MAP2         = 15            ; the Kittiwake's hold's map before anything is swum
-SL_WICK         = 16            ; the Wick's controls and rules
-SL_WMAP         = 17            ; the Wick's maps, its main deck's
-SL_WMAP2        = 18            ; and its hold's
-SL_CHART        = 19            ; Calder's chart with each wreck chosen, a slice each: 19 to 24
-SL_PLENTY       = 32            ; the Plenty's controls and rules. A wreck's rules are 16 slices apart
-SL_PMAP         = 33            ; the Plenty's maps, its main deck's
-SL_PMAP2        = 34            ; and its hold's
-SL_EVENSONG     = 48            ; the Evensong's controls and rules
-SL_EMAP         = 49            ; the Evensong's maps, its main deck's
-SL_EMAP2        = 50            ; and its hold's
-SL_DULCIE       = 64            ; the Dulcie May's controls and rules
-SL_DMAP         = 65            ; the Dulcie May's maps, her main deck's
-SL_DMAP2        = 66            ; and her hold's
-SL_NONAME       = 80            ; the last wreck's controls and rules
-SL_XMAP         = 81            ; her maps, her main deck's
-SL_XMAP2        = 82            ; and her hold's
-SL_XDOORS       = 83            ; and her doorways (src/doors.inc)
+SLICES          = 32            ; 64K. Each slice is 2K; the last is the kit's fixed slice
+WRECK_STEP      = 4             ; a wreck's rules are this many slices apart, and its two maps are in
+                                ; the slice after its rules. The code shifts by it, so it stays 4
+SL_MENU         = 0             ; room 0: the Kittiwake's controls and rules. Its maps are in 1
+SL_VIEWS        = 2             ; 2 and 3: the view's strips
+SL_WICK         = 4             ; the Wick's controls and rules
+SL_OVER         = 6             ; 6 and 7: the creatures, the chest, the harpoon, the ladder
+SL_PLENTY       = 8             ; the Plenty's controls and rules
+SL_PAINT        = 10            ; code: drawing
+SL_LIFE         = 11            ; code: colour, sound, silt and bubbles
+SL_EVENSONG     = 12            ; the Evensong's controls and rules
+SL_DROP         = 14            ; the descent's picture, and the diver on the line
+SL_CUT          = 15            ; the ship cut open, and the diver on the ladder
+SL_DULCIE       = 16            ; the Dulcie May's controls and rules
+SL_NONAME       = 20            ; the last wreck's controls and rules
+SL_XDOORS       = 22            ; and her doorways (src/doors.inc)
+SL_HUD          = 23            ; 23 to 27: the words
+SL_CHART        = 28            ; 28 to 30: Calder's chart with each wreck chosen, two to a slice
+                                ; Slices 18 and 19 are empty
+SECOND          = $04           ; the high byte of how far into its slice a second picture starts
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
@@ -131,154 +121,79 @@ ZPEND
 
         seg code
 
-        org SL_MENU * $800
+; SLICE number: what follows goes in that slice.
+        MAC SLICE
+        org ({1}) * $800
         rorg $F000
+        ENDM
+
+        SLICE SL_MENU
         include "dive_kittiwake.inc"
         ECHO "slice 0, the Kittiwake's rules:", [$F800 - *]d, "bytes free"
+        SLICE SL_MENU + 1
+        incbin "map_kittiwake.bin"
 
-        org SL_SQUARES * $800
-        rorg $F000
-        include "squares.inc"   ; 2K exactly
-
-        org SL_DATA * $800
-        rorg $F000
-HelpLo                          ; the kit's HelpStep reads these. Nothing calls it here
-HelpHi  .byte 0
-
-        org SL_VIEWS * $800
-        rorg $F000
+        SLICE SL_VIEWS
         incbin "views.bin"      ; two slices
 
-        org SL_OVER * $800
-        rorg $F000
+        SLICE SL_WICK
+        include "dive_wick.inc"
+        ECHO "slice 4, the Wick's rules:", [$F800 - *]d, "bytes free"
+        SLICE SL_WICK + 1
+        incbin "map_wick.bin"
+
+        SLICE SL_OVER
         incbin "over.bin"       ; two slices
 
-        org SL_MAP * $800
-        rorg $F000
-        incbin "map_kittiwake_0.bin"
+        SLICE SL_PLENTY
+        include "dive_plenty.inc"
+        ECHO "slice 8, the Plenty's rules:", [$F800 - *]d, "bytes free"
+        SLICE SL_PLENTY + 1
+        incbin "map_plenty.bin"
 
-        org SL_PAINT * $800
-        rorg $F000
+        SLICE SL_PAINT
         include "paint.inc"
-        ECHO "slice 8, the drawing:", [$F800 - *]d, "bytes free"
+        ECHO "slice 10, the drawing:", [$F800 - *]d, "bytes free"
 
-        org SL_LIFE * $800
-        rorg $F000
+        SLICE SL_LIFE
         include "life.inc"
-        ECHO "slice 9, colour and sound:", [$F800 - *]d, "bytes free"
+        ECHO "slice 11, colour and sound:", [$F800 - *]d, "bytes free"
 
-        org SL_DROP * $800
-        rorg $F000
+        SLICE SL_EVENSONG
+        include "dive_evensong.inc"
+        ECHO "slice 12, the Evensong's rules:", [$F800 - *]d, "bytes free"
+        SLICE SL_EVENSONG + 1
+        incbin "map_evensong.bin"
+
+        SLICE SL_DROP
         incbin "drop.bin"
 
-        org (SL_DROP + 1) * $800 ; the words' old slices, 11 to 13
-        rorg $F000
-        ds 3 * $800, $FF
-
-        org SL_CUT * $800
-        rorg $F000
+        SLICE SL_CUT
         incbin "cut.bin"
 
-        org SL_MAP2 * $800
-        rorg $F000
-        incbin "map_kittiwake_1.bin"
+        SLICE SL_DULCIE
+        include "dive_dulcie.inc"
+        ECHO "slice 16, the Dulcie May's rules:", [$F800 - *]d, "bytes free"
+        SLICE SL_DULCIE + 1
+        incbin "map_dulcie.bin"
 
-        org SL_WICK * $800
-        rorg $F000
-        include "dive_wick.inc"
-        ECHO "slice 16, the Wick's rules:", [$F800 - *]d, "bytes free"
+        SLICE SL_DULCIE + 2     ; empty
+        ds (SL_NONAME - SL_DULCIE - 2) * $800, $FF
 
-        org SL_WMAP * $800
-        rorg $F000
-        incbin "map_wick_0.bin"
-        incbin "map_wick_1.bin" ; the next slice
+        SLICE SL_NONAME
+        include "dive_noname.inc"
+        ECHO "slice 20, the last wreck's rules:", [$F800 - *]d, "bytes free"
+        SLICE SL_NONAME + 1
+        incbin "map_noname.bin"
 
-        org SL_CHART * $800
-        rorg $F000
-        incbin "chart_kittiwake.bin"
-        incbin "chart_wick.bin" ; the next slices
-        incbin "chart_plenty.bin"
-        incbin "chart_evensong.bin"
-        incbin "chart_dulcie.bin"
-        incbin "chart_noname.bin"
+        SLICE SL_XDOORS
+        include "doors.inc"
+        ECHO "slice 22, the last wreck's doorways:", [$F800 - *]d, "bytes free"
 
-; The empty slices, up to the words.
-        org (SL_CHART + WRECKS) * $800
-        rorg $F000
-        ds (SL_HUD - SL_CHART - WRECKS) * $800, $FF
-
-        org SL_HUD * $800
-        rorg $F000
+        SLICE SL_HUD
         incbin "hud.bin"        ; five slices
 
-; The empty slices, up to the Plenty's.
-        org (SL_HUD + 5) * $800
-        rorg $F000
-        ds (SL_PLENTY - SL_HUD - 5) * $800, $FF
-
-        org SL_PLENTY * $800
-        rorg $F000
-        include "dive_plenty.inc"
-        ECHO "slice 32, the Plenty's rules:", [$F800 - *]d, "bytes free"
-
-        org SL_PMAP * $800
-        rorg $F000
-        incbin "map_plenty_0.bin"
-        incbin "map_plenty_1.bin" ; the next slice
-
-; The empty slices, up to the Evensong's.
-        org (SL_PMAP2 + 1) * $800
-        rorg $F000
-        ds (SL_EVENSONG - SL_PMAP2 - 1) * $800, $FF
-
-        org SL_EVENSONG * $800
-        rorg $F000
-        include "dive_evensong.inc"
-        ECHO "slice 48, the Evensong's rules:", [$F800 - *]d, "bytes free"
-
-        org SL_EMAP * $800
-        rorg $F000
-        incbin "map_evensong_0.bin"
-        incbin "map_evensong_1.bin" ; the next slice
-
-; The empty slices, up to the Dulcie May's.
-        org (SL_EMAP2 + 1) * $800
-        rorg $F000
-        ds (SL_DULCIE - SL_EMAP2 - 1) * $800, $FF
-
-        org SL_DULCIE * $800
-        rorg $F000
-        include "dive_dulcie.inc"
-        ECHO "slice 64, the Dulcie May's rules:", [$F800 - *]d, "bytes free"
-
-        org SL_DMAP * $800
-        rorg $F000
-        incbin "map_dulcie_0.bin"
-        incbin "map_dulcie_1.bin" ; the next slice
-
-; The empty slices, up to the last wreck's.
-        org (SL_DMAP2 + 1) * $800
-        rorg $F000
-        ds (SL_NONAME - SL_DMAP2 - 1) * $800, $FF
-
-        org SL_NONAME * $800
-        rorg $F000
-        include "dive_noname.inc"
-        ECHO "slice 80, the last wreck's rules:", [$F800 - *]d, "bytes free"
-
-        org SL_XMAP * $800
-        rorg $F000
-        incbin "map_noname_0.bin"
-        incbin "map_noname_1.bin" ; the next slice
-
-        org SL_XDOORS * $800
-        rorg $F000
-        include "doors.inc"
-        ECHO "slice 83, the last wreck's doorways:", [$F800 - *]d, "bytes free"
-
-; The empty slices, up to the fixed one.
-        org (SL_XDOORS + 1) * $800
-        rorg $F000
-        ds (SLICES - SL_XDOORS - 2) * $800, $FF
+        SLICE SL_CHART
+        incbin "charts.bin"     ; three slices
 
         include "kit_fixed.inc"

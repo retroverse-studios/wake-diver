@@ -39,7 +39,7 @@ Needs dasm, Python 3 and Stella. The tests take about twenty minutes for each wr
 
 ## How it is put together
 
-The kit gives a room one 2K slice. The code is in three: controls and rules in the room's own (`src/dive.inc`), drawing in slice 8 (`src/paint.inc`), and colour, sound, silt and bubbles in slice 9 (`src/life.inc`). A 15-byte routine in the fixed slice, `Far`, calls from the first into the others.
+The kit gives a room one 2K slice. The code is in three: controls and rules in the room's own (`src/dive.inc`), drawing in slice 10 (`src/paint.inc`), and colour, sound, silt and bubbles in slice 11 (`src/life.inc`). A 15-byte routine in the fixed slice, `Far`, calls from the first into the others.
 
 A turn is worked out in the blank time before one picture, and what can then be seen in the blank time after it. One spell is too short for both.
 
@@ -67,7 +67,7 @@ The level needs a byte, and the console's memory was full. The flag for "the map
 | Winning unhurt | A solver's pushes on Easy, Normal and Hard, and the air it has to spare of 255. Kittiwake: 115, 119, 119, with 126, 122, 122. Wick: 119 at every level, with 124. Plenty: 80, 80, 95, with 158, 158, 133. Evensong: 75, 78, 78, with 157, 151, 148. Dulcie May: 75 at every level, with 166. Last wreck: 60, 58, 54, with 177, 184, 185, and 96 pushes with 126 to spare for the fullest ending on Normal. What lies aboard is not needed, except the Plenty's knife on Hard. On Hard the air also goes faster with time, so a slow player feels it |
 | The lamp | With it out, the hunter never once saw the diver over 500 pushes spent going after it, in the Wick, the Evensong and the last wreck |
 | Climbing | The cutaway and the diver at each of 35 places on the ladder match the model, down and up |
-| Space left | The cartridge is 256K. 270 bytes in the Kittiwake's rules slice, 271 in the Wick's, 60 in the Plenty's, 100 in the Evensong's, 36 in the Dulcie May's and 62 in the last wreck's, 1,911 in her doorways' slice, 45 in the drawing's, 43 in colour and sound's, 270 in the fixed slice. Slices 11 to 13, 25, 31, 35 to 47, 51 to 63, 67 to 79 and 84 to 126 are empty |
+| Space left | The cartridge is 64K since 2026-12-28; it was 256K, most of it blank. 270 bytes in the Kittiwake's rules slice, 271 in the Wick's, 60 in the Plenty's, 100 in the Evensong's, 36 in the Dulcie May's and 62 in the last wreck's, 1,911 in her doorways' slice, 50 in the drawing's, 47 in colour and sound's, 270 in the fixed slice. Slices 18 and 19 are empty |
 
 The solver knows where everything is. A player will need more air than it does, and nobody has yet found out how much.
 

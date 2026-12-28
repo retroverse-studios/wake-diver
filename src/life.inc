@@ -1,6 +1,14 @@
 ; The life round the dive: colour, sound, silt and bubbles.
 
 CHART_COL = $C8                 ; the map's colour
+; The bar and the words are in colours no view, map or climb uses, so they stand
+; apart from the maze. Those use hues 0 (dark greys only), 4, 8, 9, A, B, C and
+; D (Water, Hold, CutCol, Blood, CHART_COL), which leaves white and hues 1 to 3,
+; 5 to 7, E and F for these and MsgColour. tests/test_colours.py checks it.
+BAR_COL = $1A                   ; the air bar: gold
+BAR_LOW = $3A                   ; air low: orange, and its flash
+BAR_DIM = $34
+WORD_COL = $0E                  ; plain words: white
 DIVER_TOP_ROW = 25              ; a bubble on the way down stops here
 
 ; A new dive's silt and bubbles, and its first colours.
@@ -98,7 +106,7 @@ Colours lda stung
         bit msg                 ; the danger
         bmi .red
         lda wreck               ; each wreck's colours: 8 a wreck
-        lsr
+        asl
         ora #7
         tay
         bit pos
@@ -136,20 +144,20 @@ Colours lda stung
         sta zc,x
         dex
         bpl .red
-.bar    ldx #$C8
+.bar    ldx #BAR_COL
         lda air
         cmp #AIR_LOW
         bcs .air
-        ldx #$46
+        ldx #BAR_LOW            ; low: it flashes
         lda frame
         and #16
         beq .air
-        ldx #$42
+        ldx #BAR_DIM
 .air    stx zc+8
         lda front
         and #MAP_BANK
         beq .said
-        lda #$0A
+        lda #WORD_COL
         bne .words
 .said   lda msg
         and #$7F
@@ -718,13 +726,14 @@ LifeCol clc
 ; calm, glint, moves, jelly, stung, got, bump, back, out, won, wait, hatch, find
 ; shark, fin, bite, hole, eyes, eel, metal, harpoon, hit, ladder down, up,
 ; down into the hold, up to the main deck, jaws, a light, lamp on, lamp out
-MsgColour .byte $0A,$1E,$3A,$46,$46,$1E,$0A,$CA,$46,$1E,$0A,$CA,$0A
-        .byte $46,$3A,$46,$0A,$3A,$46,$1E,$1E,$CA,$9C,$9C,$9C,$9C,$46,$3A,$1E,$0A
-        .byte $1E,$3A,$46,$3A           ; the spare tank, it hunts, air low, half gone
-        .byte $1E,$CA,$CA,$0A           ; the knife, weed in the way, weed ahead, cut
-        .byte $9C                       ; she sings
-        .byte $9C,$CA,$3A,$46,$3A,$46,$46,$CA   ; hush, asleep, up, get clear, comes, woke, barged, settle
-        .byte $0A,$9C,$9C,$9C,$9C               ; Calder came this way, how deep she lies
+; White is plain words, yellow a find, orange a warning and pink danger.
+MsgColour .byte $0E,$1E,$3A,$5A,$5A,$1E,$0E,$0E,$5A,$1E,$0E,$0E,$0E
+        .byte $5A,$3A,$5A,$0E,$3A,$5A,$1E,$1E,$0E,$0E,$0E,$0E,$0E,$5A,$3A,$1E,$0E
+        .byte $1E,$3A,$5A,$3A           ; the spare tank, it hunts, air low, half gone
+        .byte $1E,$0E,$0E,$0E           ; the knife, weed in the way, weed ahead, cut
+        .byte $0E                       ; she sings
+        .byte $0E,$0E,$3A,$5A,$3A,$5A,$5A,$0E   ; hush, asleep, up, get clear, comes, woke, barged, settle
+        .byte $0E,$0E,$0E,$0E,$0E               ; Calder came this way, how deep she lies
         .byte $1E,$1E,$1E,$1E,$1E,$1E,$1E       ; her lamp, slate seen and found, her tank, the endings
         IF * - MsgColour != M_EASY
             ECHO "MsgColour needs a colour for each message before M_EASY"
@@ -851,9 +860,7 @@ Swap    lda front
 Blink   lda frame
         and #15
         bne .out
-        lda wreck               ; 0 or 16: which wreck
-        lsr
-        lsr
+        lda wreck               ; which wreck
         lsr
         lsr
         tay
@@ -880,8 +887,6 @@ Lines   lda item
         ldx item
         bne .notw
         lda wreck               ; the wreck's name, in the order of WRECKS
-        lsr
-        lsr
         lsr
         lsr
         adc #M_W_KITTIWAKE      ; the carry is clear
@@ -984,16 +989,16 @@ Choose  lda #0                  ; has the picture changed, by the switch or from
         sta barpart             ; write the new one
         lda #SFX_TURN
         jmp Play
-.wreck  ldx #16                 ; right: the next wreck. Left: the one before, round
+.wreck  ldx #WRECK_STEP         ; right: the next wreck. Left: the one before, round
         bit joyNew
         bmi .other
-        ldx #(WRECKS - 1) * 16
+        ldx #(WRECKS - 1) * WRECK_STEP
 .other  txa
         clc
         adc wreck
-        cmp #WRECKS * 16
+        cmp #WRECKS * WRECK_STEP
         bcc .in
-        sbc #WRECKS * 16
+        sbc #WRECKS * WRECK_STEP
 .in     sta chosen
         lda #SWITCH
         sta desc
@@ -1022,11 +1027,13 @@ SET_COL = $0C
 ChartZc .byte $0E,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,$1E,$0A
         include "charttab.inc"
 
+; The band of light adds 2 to a row's colour, so none may end in E: it would
+; turn into the darkest of the next hue. tests/test_colours.py checks it.
 Water   .byte $AC,$AA,$9A,$98,$98,$96,$96,$94   ; top to bottom: the Kittiwake
         .byte $98,$96,$96,$94,$94,$94,$94,$94   ; the Wick, colder and darker
-        .byte $AE,$AC,$AA,$A8,$A8,$A6,$A6,$A6   ; the Plenty, in clear Mediterranean water
+        .byte $AC,$AC,$AA,$A8,$A8,$A6,$A6,$A6   ; the Plenty, in clear Mediterranean water
         .byte $9C,$9A,$8A,$88,$88,$86,$86,$84   ; the Evensong, deep blue
-        .byte $AE,$AE,$AC,$AA,$AA,$A8,$A8,$A6   ; the Dulcie May, bright and shallow
+        .byte $AC,$AC,$AC,$AA,$AA,$A8,$A8,$A6   ; the Dulcie May, bright and shallow
         .byte $9A,$98,$96,$94,$94,$92,$92,$92   ; the last wreck, cold
 Hold    .byte $BA,$B8,$B6,$B6,$B4,$B4,$B4,$B4
         .byte $C8,$C6,$C6,$C4,$C4,$C4,$C4,$C4

@@ -208,6 +208,15 @@ Michael asked for ladders between decks, and how a player would know which way t
 - The descent and the walk take about five seconds.
 - The ladder is the hatch.
 
+**Colours of the bar and the words (2026-12-28)**
+
+- Michael asked for the lines under the picture to be in colours the maze never uses. The air bar is gold, and flashes orange when it is low. Plain words are white, a find yellow, a warning orange, and danger pink, since the view itself is red then. The green and blue words of version 1.0 matched the holds and the water. `tests/test_colours.py` checks it.
+- In the Plenty and the Dulcie May the band of light turned the top rows dark green for a moment: it adds 2 to a row's colour, and those rows were already the brightest blue. They start one step darker now.
+
+**The cartridge is 64K (2026-12-28)**
+
+- Michael asked why it was so big. Of the 256K, 87 of the 128 slices were blank, because the wrecks' rules sat 16 slices apart. They are 4 apart now, each wreck's two maps share the slice after its rules, Calder's charts lie two to a slice, and the kit's multiply tables, which nothing used, are gone. The game is the same. The slice numbers in the notes above are the old ones; `src/main.asm` has the list.
+
 **Story (a draft, 2026-12-01)**
 
 - `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake, the Wick and the Plenty were in the cartridge then. The Evensong, the Dulcie May and the unnamed sixth followed. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.

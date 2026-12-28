@@ -13,8 +13,9 @@ Also drawn here: the map screens, one for each deck, as they are before
 anywhere has been swum, the descent from the boat, and the ship cut open with
 the diver on the ladder, for a climb.
 
-Writes views.bin and over.bin (2 slices each), hud.bin (5), map.bin, map2.bin,
-drop.bin and cut.bin (1 slice each), coretab.inc (the maze and the rules' numbers) and
+Writes views.bin and over.bin (2 slices each), hud.bin (5), charts.bin (3, two
+charts to a slice), drop.bin, cut.bin and each wreck's map_NAME.bin, its two
+decks' maps (1 slice each), coretab_NAME.inc (the maze and the rules' numbers) and
 painttab.inc (the drawing's tables). The test imports this module and compares
 the cartridge's pictures with scene(), bar_dots(), message_dots(), the map's
 and the descent's, dot for dot.
@@ -2144,6 +2145,9 @@ def build(out):
             data += pack(dots, c, 64, 79)
         return data
 
+    def pairs(pictures):    # two pictures to a slice, the second from its middle
+        return b"".join(bytes(p) + b"\xff" * (SLICE // 2 - len(p)) for p in pictures)
+
     drop = screen(descent_dots(0, wreck=None))
     diver = len(drop)
     drop += diver_strip(0) + diver_strip(1)
@@ -2163,7 +2167,7 @@ def build(out):
 
     files = [("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 5), ("drop.bin", drop, 1),
              ("cut.bin", cut, 1)]
-    files += [(f"chart_{w['name']}.bin", screen(chart_dots(n)), 1) for n, w in enumerate(WRECKS)]
+    files.append(("charts.bin", pairs([screen(chart_dots(n)) for n in range(len(WRECKS))]), len(WRECKS) // 2))
     with open(os.path.join(out, "charttab.inc"), "w") as f:
         f.write("; Made by tools/views.py. Do not edit. Each wreck's mark on the chart: its\n"
                 "; byte column, its bits, and the kernel's index of its lowest row.\n")
@@ -2173,7 +2177,7 @@ def build(out):
         f.write("ChartLow .byte " + ", ".join(str(79 - r[-1]) for _, _, r in marks) + "\n")
     for n, w in enumerate(WRECKS):
         use(n)
-        files += [(f"map_{w['name']}_{deck}.bin", screen(map_base(deck)), 1) for deck in (0, 1)]
+        files.append((f"map_{w['name']}.bin", pairs([screen(map_base(deck)) for deck in (0, 1)]), 1))
     use(0)
     for name, data, slices in files:
         with open(os.path.join(out, name), "wb") as f:

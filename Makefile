@@ -9,7 +9,7 @@ GEN      := build/gen
 DASM_INC := $(shell dirname $$(dirname $$(readlink -f $$(which dasm))))/machines/atari2600
 PY       := python3
 SRC      := $(wildcard src/*.asm src/*.inc $(KIT)/src/*.inc)
-TABLES   := $(GEN)/font.inc $(GEN)/dither.inc $(GEN)/squares.inc
+TABLES   := $(GEN)/font.inc $(GEN)/dither.inc
 
 all: $(ROM)
 
@@ -19,9 +19,6 @@ $(GEN)/font.inc: $(KIT)/tools/make_font.py
 $(GEN)/dither.inc: $(KIT)/tools/make_dither.py
 	@mkdir -p $(GEN)
 	$(PY) $(KIT)/tools/make_dither.py $@
-$(GEN)/squares.inc: $(KIT)/tools/make_squares.py
-	@mkdir -p $(GEN)
-	$(PY) $(KIT)/tools/make_squares.py $@
 
 # The pictures, the words and the mazes, then each wreck's copy of the rules
 # (the first keeps its labels' names, the others get a suffix).
@@ -43,10 +40,10 @@ $(GEN)/dive_noname.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
 RULES    := $(GEN)/dive_kittiwake.inc $(GEN)/dive_wick.inc $(GEN)/dive_plenty.inc $(GEN)/dive_evensong.inc \
             $(GEN)/dive_dulcie.inc $(GEN)/dive_noname.inc
 
-# The ROM must be exactly 256K: 128 slices of 2K.
+# The ROM must be exactly 64K: 32 slices of 2K.
 $(ROM): $(SRC) $(TABLES) $(GEN)/common.inc $(RULES)
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
-	@size=$$(wc -c < $@); if [ $$size -ne 262144 ]; then echo "FAIL: ROM is $$size bytes, not 262144"; exit 1; fi
+	@size=$$(wc -c < $@); if [ $$size -ne 65536 ]; then echo "FAIL: ROM is $$size bytes, not 65536"; exit 1; fi
 
 # Each frame draws every other column, so Stella needs its phosphor blend.
 # Both ways of asking for it are given. Cmd+P switches it while playing.
@@ -72,6 +69,7 @@ test-steady: $(ROM) $(STEADY)
 
 test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
+	$(PY) tests/test_colours.py
 	$(PY) tests/test_switch.py
 	$(PY) tests/test_menu.py
 	$(PY) tests/test_dive.py

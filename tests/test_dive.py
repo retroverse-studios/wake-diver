@@ -31,7 +31,7 @@ import views as V  # noqa: E402
 
 NAMES = [n for n, _ in V.MESSAGES]
 WRECK = V.WRECK                 # tools/views.py takes it from the environment
-RULES = 16 * WRECK              # the slice of the wreck's rules
+RULES = 4 * WRECK               # the slice of the wreck's rules
 NEWVIEW = "NewView" + ("", "_W", "_P", "_S", "_M", "_Q")[WRECK]
 SHARK_SAID = ("M_JAWS", "M_LURE") if V.DARK else ("M_LION", "M_COMES") if V.HERD else ("M_SHARK", "M_FIN")
 GRID, SEA = V.cells(), V.sea()
@@ -589,8 +589,8 @@ def drifting(lab):
 
 PIECES = ["DropUnit", "Show", "BaseUnit", "CellUnit", "ViewUnit", "ObjUnit", "BarUnit", "WordUnit", "Flip",
           "CutUnit", "CBarUnit", "CWordUnit", "CShow", "ChartUnit"]
-TIMED = {name: 8 for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "LineUnit"]}
-TIMED["Drift"] = TIMED["Lower"] = 9             # name: its slice
+TIMED = {name: "SL_PAINT" for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "LineUnit"]}
+TIMED["Drift"] = TIMED["Lower"] = "SL_LIFE"     # name: its slice, or the build's name for it
 TIMED[NEWVIEW] = RULES
 if WRECK:
     TIMED["SwitchWreck"] = 0    # the title chose this wreck, from the first's rules
@@ -628,7 +628,7 @@ class Rig:
         """Time every piece of work, from its first instruction to its return."""
         m, sym = self.lab.m, self.lab.sym
         step, open_ = m.step, []
-        names = {(sym[n], sl): n for n, sl in TIMED.items()}
+        names = {(sym[n], sym.get(sl, sl)): n for n, sl in TIMED.items()}
 
         def timed():
             if m.e3bank is None and (m.pc, m.e3slice) in names:
@@ -1155,7 +1155,7 @@ def main():
                 raise SystemExit("the title never came back")
         rig.frame()
         rig.frame()
-        shown.append(rig.z("wreck") // 16)
+        shown.append(rig.z("wreck") // 4)
         rig.title_check(f"the title after {k}", shown[-1])
     results.append((shown == [(WRECK + 1) % len(V.WRECKS), WRECK] and len(rig.wrong) == before,
                     f"right and left at the title choose the wreck, and the title names it: {shown}"))
@@ -1496,7 +1496,7 @@ def main():
                     f"(a frame is a sixtieth of a second)" + (f"; slow: {rig.slow[:5]}" if rig.slow else "")))
 
     sym, rom = rig.lab.sym, rig.lab.rom
-    table = 8 * 2048 + sym["UnitTime"] - 0xF000
+    table = sym["SL_PAINT"] * 2048 + sym["UnitTime"] - 0xF000
     asked = {name: rom[table + i] for i, name in enumerate(PIECES)}
     asked.update({"Drift": sym.get("DRIFT_TICKS", 24), "MapBlink": 34, "MarkXor": sym.get("MARK_TICKS", 34),
                   "BarPart": sym.get("BAR_TICKS", 32), "Lower": sym.get("LOWER_TICKS", 24),

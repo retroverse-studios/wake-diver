@@ -114,7 +114,7 @@ def box_back():
             y += 48
         y += 22
     ff = font(30, "Medium")
-    for k, (line, col) in enumerate((("1 PLAYER  ·  JOYSTICK  ·  256K CARTRIDGE, 3E", PAPER),
+    for k, (line, col) in enumerate((("1 PLAYER  ·  JOYSTICK  ·  64K CARTRIDGE, 3E", PAPER),
                                      ("© 2026 MICHAEL BORCK  ·  RETROVERSE STUDIOS  ·  WAKE-DIVER.RETROVERSE.STUDIO", DIM),
                                      ("FOR THE ATARI 2600  ·  NOT MADE OR ENDORSED BY ATARI", DIM))):
         b = d.textlength(line, font=ff)

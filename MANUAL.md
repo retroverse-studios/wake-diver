@@ -228,7 +228,7 @@ You cannot hear anything on the other deck.
 
 ## Your air
 
-The green bar is your air. A full tank is 255.
+The gold bar is your air. A full tank is 255.
 
 - A step costs 1. With the chest aboard it costs 2, because the chest is
   heavy.
@@ -250,7 +250,7 @@ When there is nothing else to say, the words tell you how your air is:
 **Half your air is gone** at half a tank, and **Air low. Hurry.** when it
 runs low.
 
-When the bar runs low it turns red and flashes, and your breathing
+When the bar runs low it turns orange and flashes, and your breathing
 quickens. Listen to it. When the air runs out the dive is over, and the
 words say **No air**. Press the button to go back to the title.
 

@@ -43,7 +43,7 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--focus", type=float, default=0.45)
     ap.add_argument("--trim", type=float, default=0.06)
-    ap.add_argument("--size", default="256K")
+    ap.add_argument("--size", default="64K")
     a = ap.parse_args()
 
     cbold, med = face("Condensed", "Bold"), face("Medium")
