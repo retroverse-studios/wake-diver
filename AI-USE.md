@@ -18,6 +18,7 @@ The game idea, the setting and every design decision are Michael Borck's. The co
 | The in-game pictures: the views, the title, the maps | Drawn by programs in `tools/`, written with AI help. No image model was used for them |
 | The dive log: writing a dive down, its QR code, and the page on how to play | Written with AI help, at Michael's request. The page the code opens is in our [reports](https://github.com/retroverse-studios/reports) repository |
 | The manual, the web page and the documents in this repository | Drafted with AI help from Michael's ideas and decisions, then edited by him |
+| The book *Eight Dives* | Written with AI help, at Michael's request, from dives that programs swam. The programs that swam them, measured them and laid it out are in our [reports](https://github.com/retroverse-studios/reports) repository, where every number in it is read from the results |
 | The box, the labels, the chart and the 3D-printable ships | Laid out by programs written with AI help |
 
 ## What is Michael's

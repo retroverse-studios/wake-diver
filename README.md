@@ -15,6 +15,7 @@ It is one game on one cartridge. The six wrecks were added one at a time, and ea
 | File | What |
 | --- | --- |
 | `MANUAL.md` | The player's manual |
+| `site/eight-dives.html` | *Eight Dives*, a book to learn from: where eight simulated dives were won or lost. It gives the wrecks away. Made by `tools/eightdives.py` in the `reports` repo |
 | `BRIEF.md` | What was settled first, what is open, and why |
 | `AI-USE.md` | Where generative AI was used, what is the author's, and how the work is checked |
 | `PRIOR-ART.md` | The games that came before: which shaped this one, which are kin, and which were found after |
