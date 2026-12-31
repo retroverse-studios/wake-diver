@@ -99,7 +99,7 @@
         <tr><td><kbd>↑</kbd> <kbd>↓</kbd> on the title</td><td>Go round the menu: the wreck, the level, the picture, the sound, how to play, and the log of your last dive</td></tr>
         <tr><td><kbd>L</kbd></td><td>Your lamp, in the Wick: the Colour/B&amp;W switch</td></tr>
         <tr><td><kbd>C</kbd></td><td>The current, in the Plenty: the left difficulty switch</td></tr>
-        <tr><td><kbd>P</kbd></td><td>The picture, shimmering or steady: the right difficulty switch. It is in the title's menu too</td></tr>
+        <tr><td><kbd>P</kbd></td><td>The picture, in scanlines or solid: the right difficulty switch. It is in the title's menu too</td></tr>
         <tr><td><kbd>M</kbd></td><td>Sound off, and on again</td></tr>
       </table>
       <h3>Console</h3>
@@ -108,7 +108,7 @@
         <button class="btn" id="reset" type="button" disabled>RESET</button>
         <button class="btn" id="lamp" type="button" disabled aria-pressed="true">Lamp on</button>
         <button class="btn" id="current" type="button" disabled aria-pressed="false">Still water</button>
-        <button class="btn" id="steady" type="button" disabled aria-pressed="false" title="Shimmer or steady: the right difficulty switch">Picture</button>
+        <button class="btn" id="steady" type="button" disabled aria-pressed="false" title="Scanlines or solid: the right difficulty switch">Picture</button>
         <button class="btn sound" id="sound" type="button">Sound on</button>
       </div>
       <p class="keys">SELECT goes to the level on the title's menu and steps through the three. RESET goes back to it. A gamepad works too, and on a phone the left of the screen is the stick and the right is the button.</p>
@@ -322,14 +322,14 @@
 <section id="download">
   <p class="over">Take it home</p>
   <h2>Download</h2>
-  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is version 1.3, released on 31 December 2026, with all six wrecks.</p>
+  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is version 1.3.1, released on 31 December 2026, with all six wrecks.</p>
   <div class="buttons">
     <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 64 KB · 3E</small></a>
     <a class="btn" href="manual.html">Manual</a>
     <a class="btn" href="eight-dives.html">Eight Dives <small>a book to learn from · spoilers</small></a>
     <a class="btn" href="https://github.com/retroverse-studios/wake-diver">Source <small>MIT</small></a>
   </div>
-  <p class="keys">In Stella, turn on phosphor blending (<kbd>Cmd</kbd>+<kbd>P</kbd> or <kbd>Alt</kbd>+<kbd>P</kbd>) and use a 60 Hz screen. Each frame draws every other column, and the blend lays two together. The shimmer that is left is a choice: it looks like light through moving water. For a steady picture, push down on the title to PICTURE and set it to STEADY, or move the right difficulty switch (<kbd>F7</kbd> in Stella). SOUND is in the same menu.</p>
+  <p class="keys">The picture starts in SCANLINES: steady, with a thin dark line under each row. For one with no dark lines, push down on the title to PICTURE and set it to SOLID, or move the right difficulty switch (<kbd>F7</kbd> in Stella). SOLID draws every other column on each frame, so it shimmers. In Stella, phosphor blending (<kbd>Cmd</kbd>+<kbd>P</kbd> or <kbd>Alt</kbd>+<kbd>P</kbd>) and a 60 Hz screen soften that. SOUND is in the same menu.</p>
 </section>
 
 <section id="make">
@@ -473,7 +473,7 @@ Now her boat's on the water and drifting alone</p></details>
 <!-- /third-voice:song -->
 
 <section id="log">
-  <p class="over">Version 1.3</p>
+  <p class="over">Version 1.3.1</p>
   <h2>How she was built</h2>
   <ol class="log">
     <li class="done"><b>Done</b>One wreck, the Kittiwake: a maze, a jellyfish, an eel, a shark, a harpoon, the pay chest and a map.</li>
@@ -486,10 +486,11 @@ Now her boat's on the water and drifting alone</p></details>
     <li class="done"><b>Done</b>The fourth wreck, the Evensong: a current that makes her sing over every sound, lulls when you can hear again, a shark on her main deck and the Wick's hunter in her dark hold.</li>
     <li class="done"><b>Done</b>The fifth wreck, the Dulcie May: sea lions asleep that wake at a sound and barge you round, kelp and a knife to cut it, and an eel before the chest.</li>
     <li class="done"><b>Done</b>The last mark, on no list: doorways that lead somewhere else, wired afresh every dive, a depth nobody knows, and Calder's trail, with three endings.</li>
-    <li class="done"><b>Done</b>The title's menu: the wreck, the level, a steady picture or the shimmer, and the sound on or off.</li>
+    <li class="done"><b>Done</b>The title's menu: the wreck, the level, the picture in scanlines or solid, and the sound on or off.</li>
     <li class="done"><b>Released</b>Version 1.0, on 12 December 2026.</li>
     <li class="done"><b>Released</b>Version 1.1, on 28 December 2026: the air bar and the words in colours of their own, away from the walls'. A dark green stripe is gone from the Plenty and the Dulcie May. The cartridge is a quarter of the size, 64K, and the wrecks are the same.</li>
     <li class="done"><b>Released</b>Version 1.3, on 31 December 2026: come up without the salvage and keep your map for the next dive. The dives you come back from go in a log, and a QR code opens it on a phone. HOW TO PLAY is on the title, with a QR code to the manual. The wrecks are the same.</li>
+    <li class="done"><b>Released</b>Version 1.3.1, on 31 December 2026: each wreck has a colour of its own on the title, and yellow marks what fire or the stick will do. The picture starts in steady scanlines, and SOLID is in the menu.</li>
     <li class="next"><b>Next</b>A comic for each wreck and two companion books. Tests on an UnoCart and a Wi-Fi cartridge.</li>
   </ol>
 </section>
@@ -722,7 +723,7 @@ Now her boat's on the water and drifting alone</p></details>
   });
 
   // The picture: the right difficulty switch. Moving it turns the picture
-  // over, from the shimmer to steady or back, from whatever the title set.
+  // over, from scanlines to solid or back, from whatever the title set.
   var steadyOn = false;
   function setSteady(on) {
     steadyOn = on;

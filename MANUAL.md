@@ -2,7 +2,7 @@
 ### Instructions · RetroVerse Studios · For the Atari 2600
 
 *Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for
-version 1.3 of the cartridge, which holds all six wrecks on the chart.*
+version 1.3.1 of the cartridge, which holds all six wrecks on the chart.*
 
 ---
 
@@ -128,7 +128,7 @@ from one to the next, and left or right to change the one you are on.
   May or the last, with no name.
 - **LEVEL**: easy, normal or hard. SELECT goes here too, and steps through
   all three.
-- **PICTURE**: SHIMMER or STEADY. See "The shimmer", below.
+- **PICTURE**: SCANLINES or SOLID. See "Scanlines or solid", below.
 - **SOUND**: ON or OFF.
 - **HOW TO PLAY**: tap the button for a page with the controls on it. There,
   push down for a QR code that opens this manual on a phone, and tap the
@@ -152,29 +152,31 @@ in the hull. Press the button again to skip straight to the wreck.
 <img src="manual/pictures/descent.png" width="448" alt="The diver going down the line toward the wreck, with FIRE SKIPS below">
 <img src="manual/pictures/walk.png" width="448" alt="The diver walking across the sea bed toward a doorway in the hull">
 
-### The shimmer
+### Scanlines or solid
 
-The picture shimmers, and it is meant to. The cartridge draws half of the
-picture's columns on one frame and the other half on the next, thirty times
-a second each. That is how it shows finer walls than the console can draw
-at once. We kept the shimmer by choice: it looks like light coming down
-through moving water, and a wreck seen through it feels like one you are
-swimming in.
+The console cannot draw walls this fine all at once, so the cartridge has
+two ways round it, and PICTURE in the title's menu chooses between them.
 
-If you would sooner have a steady picture, set PICTURE to STEADY in the
-title's menu. The cartridge then draws every column on every frame, in
-fine lines with a dark line under each, like an old terminal. It is dimmer
-and it does not shimmer. Nothing else about the game changes.
+- **SCANLINES** is how it starts. Every part of the picture is drawn on
+  every frame, in fine lines with a dark line under each, like an old
+  terminal. It is steady.
+- **SOLID** has no dark lines, and it is brighter. The cartridge draws half
+  of the picture's columns on one frame and the other half on the next,
+  thirty times a second each, so it shimmers. Some people find that like
+  light coming down through moving water, and some find it tiring.
+
+Nothing else about the game changes. The pictures in this manual are in
+SOLID, which prints better.
 
 The **right difficulty switch** does the same from the console, at any
 time, even in the middle of a dive: moving it turns the picture over, from
-the shimmer to steady or back.
+one to the other.
 
 In Stella, F7 and F8 move the right difficulty switch. On the web
-page, use the Picture button or the P key. For the shimmer, Stella's
-phosphor blending (Cmd+P, or Alt+P) softens it, and it needs a 60 Hz screen:
-if you see upright black bars, the blending is off or the screen is running
-at 30 Hz. The steady picture needs neither.
+page, use the Picture button or the P key. For SOLID, Stella's
+phosphor blending (Cmd+P, or Alt+P) softens the shimmer, and it needs a
+60 Hz screen: if you see upright black bars, the blending is off or the
+screen is running at 30 Hz. SCANLINES needs neither.
 
 ---
 
@@ -639,7 +641,7 @@ switched off.
 | Quiet turns before the Dulcie May's sea lions settle | 4 | 6 | 8 |
 
 The left difficulty switch is the Plenty's current. Moving the right one
-turns the picture over, from the shimmer to steady or back.
+turns the picture over, from SCANLINES to SOLID or back.
 
 ---
 

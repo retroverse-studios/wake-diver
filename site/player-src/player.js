@@ -12,7 +12,7 @@
 // does. The cartridge is 3E with RAM, set here rather than guessed. The
 // console's Colour/B&W switch is the diver's lamp in a dark wreck: B&W is off.
 // The left difficulty switch is the Plenty's current: A runs it, B is still.
-// The right one chooses the picture: A draws it steady, in scanlines.
+// The right one chooses the picture: B draws it steady, in scanlines, and A solid.
 //
 // report: where "Open my report" appears when a dive is over (../reports/button).
 // It needs report-button.js on the page and report-worker.js as the worker.
@@ -71,7 +71,8 @@ function mount({ canvas, rom, worker, keys, onState, report }) {
     lamp(on) { panel().color().toggle(!on); },
     // 6502.ts reads a switch that is toggled on as B.
     current(on) { panel().difficultyPlayer1().toggle(!on); },
-    // The right difficulty switch chooses the picture: A is steady, B the shimmer.
+    // The right difficulty switch chooses the picture: B is scanlines, A solid, which
+    // is what steady(true) asks for since version 1.3.1 turned the two round.
     steady(on) { panel().difficultyPlayer2().toggle(!on); },
     // Sound off sets the volume to nothing; the game plays on as before.
     sound(on) { s.setVolume(on ? VOLUME : 0); },

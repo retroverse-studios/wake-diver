@@ -98,8 +98,8 @@ test: $(ROM)
 	WRECK=4 $(PY) tests/test_dive.py
 	WRECK=5 $(PY) tests/test_dive.py
 
-# The manual's pictures, from the cartridge running in 6502.ts.
-manual: $(ROM)
+# The manual's pictures, from the cartridge running in 6502.ts, in SOLID.
+manual: $(ROM) $(SOLID)
 	$(PY) tools/manual_pictures.py
 	WRECK=1 $(PY) tools/manual_pictures.py
 	WRECK=2 $(PY) tools/manual_pictures.py

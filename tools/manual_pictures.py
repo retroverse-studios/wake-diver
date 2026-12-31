@@ -19,7 +19,7 @@ with those pushes on the stick and saves the frames. Each picture is two
 frames laid over each other, as the eye sees the 30 Hz flicker.
 
 Needs node and the atari-2600 skill's check.mjs, which has 6502.ts with it.
-Set CHECK_MJS if it lives somewhere else. Run `make` first.
+Set CHECK_MJS if it lives somewhere else. `make manual` builds the ROM it plays.
 """
 import os
 import subprocess
@@ -35,7 +35,7 @@ sys.dont_write_bytecode = True
 import test_dive as T  # noqa: E402
 
 CHECK = os.environ.get("CHECK_MJS", os.path.expanduser("~/.claude/skills/atari-2600/scripts/check.mjs"))
-ROM = os.path.join(ROOT, "build", "wake-diver.bin")
+ROM = os.path.join(ROOT, "build", "solid-test.bin")     # SOLID: no dark lines, which prints better
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "manual", "pictures")
 
 FIRE = (150, 180, 300, 400, 500, 600)[T.WRECK]   # fire sends the diver down, after right at 100, 200... chose the wreck
