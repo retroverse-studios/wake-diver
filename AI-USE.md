@@ -16,6 +16,7 @@ The game idea, the setting and every design decision are Michael Borck's. The co
 | The Atari Lab Kit in `kit/`, which the game is built on | A RetroVerse Studios project of its own, made the same way |
 | The paintings: the box, the wrecks, the poster | Made with a generative image model run on Michael's own machine, from descriptions he approved. `art/README.md` has the model and the prompts. All lettering was set afterwards |
 | The in-game pictures: the views, the title, the maps | Drawn by programs in `tools/`, written with AI help. No image model was used for them |
+| The dive log: writing a dive down, its QR code, and the page on how to play | Written with AI help, at Michael's request. The page the code opens is in our [reports](https://github.com/retroverse-studios/reports) repository |
 | The manual, the web page and the documents in this repository | Drafted with AI help from Michael's ideas and decisions, then edited by him |
 | The box, the labels, the chart and the 3D-printable ships | Laid out by programs written with AI help |
 
@@ -46,6 +47,7 @@ AI models make mistakes, so nothing here is taken on trust.
 
 - He has played Wake Diver in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, at each stage as it was built. He also has an UnoCart and a Wi-Fi cartridge, and will test on those next.
 - A cycle-exact 6507 plays every wreck beside a separate model of the rules and compares every picture, dot for dot. It does this for all six wrecks.
+- Whole dives are swum in the same 6507, and each dive's log and every square of its QR code are compared with the ones a separate program makes.
 - A solver shows that every wreck can be won on every level.
 - Every frame is checked to be exactly 262 TV lines, which is what a real television needs to hold the picture still.
 

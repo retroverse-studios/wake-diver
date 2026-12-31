@@ -73,10 +73,26 @@ t2      ds 1
 t3      = pDH                   ; a byte of the kit's multiply, which this cartridge leaves out
 ; and more of them, for what the title's menu sets. A new dive keeps opts.
 opts    = pSL                   ; bit 0: the picture is the other of what the right difficulty switch says.
-                                ; Bit 1: the picture as the title last saw it, set the shimmer. Bit 7: no sound
-item    = pSL+1                 ; the title's menu: 0 on the wreck, 1 the level, 2 the picture, 3 the sound
+                                ; Bit 1: the picture as the title last saw it, set the shimmer. Bit 7: no sound.
+                                ; Bit 2: a dive's log is there to show. Bit 3: the title has been up
+item    = pSL+1                 ; the title's menu: 0 on the wreck, 1 the level, 2 the picture, 3 the sound,
+                                ; 4 how to play, ITEM_LOG the last dive's log
 line    = pDL                   ; 2: the messages of the title's lower line and its upper, from Lines (src/life.inc)
 vol     = pSH                   ; 2: the loudness of each channel, which Frame1 (src/life.inc) sends on or not
+; What the rules tell the log of each turn (src/log.inc), and the log's own, in the kit's bytes for
+; words, the cursor and the multiply, which the dive has no use for.
+way     = tcol                  ; 0 to 3 a step taken that way, $FE a tap of fire, $FF nothing;
+                                ; WAY_NONE no dive begun yet, WAY_SHUT the dive over and its log closed
+bitten  = trow                  ; not 0: a shark, the hunter or a sea lion had you
+biteel  = tptr                  ; the eel did
+hitcut  = tptr+1                ; a jellyfish stung you, or your knife cut
+woketank = tlen                 ; you woke the sea lions, or took the spare tank
+band    = cur                   ; the sixteenth of the air the log has got to
+llamp   = r0                    ; the lamp, your way, and your square, before the turn
+lfacing = r1
+lpos    = r2
+lat     = mw                    ; the next byte of the log,
+lacc    = mw+1                  ; and its bits so far, after a 1
 ; The Plenty has no shark and no jellyfish: its weed lives in their places.
 weed    = spos                  ; 2: a bit for each spot weed grows on, 1 grown (WLo, WHi in src/dive.inc)
 sown    = jdir                  ; 1 until the weed grows, as the dive starts

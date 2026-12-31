@@ -37,11 +37,18 @@ $(GEN)/dive_dulcie.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
 	$(PY) tools/wreck_rules.py $(GEN) dulcie _M
 $(GEN)/dive_noname.inc: src/dive.inc tools/wreck_rules.py $(GEN)/common.inc
 	$(PY) tools/wreck_rules.py $(GEN) noname _Q
+$(GEN)/how_pic.inc: tools/how.py tools/qr.py words/how.txt $(KIT)/tools/make_font.py
+	@mkdir -p $(GEN)
+	$(PY) tools/how.py $@
+$(GEN)/qr_tables.inc: tools/send.py tools/qr.py tools/report.py
+	@mkdir -p $(GEN)
+	$(PY) tools/send.py tools/report.py $@
+PAGES    := $(GEN)/how_pic.inc $(GEN)/qr_tables.inc
 RULES    := $(GEN)/dive_kittiwake.inc $(GEN)/dive_wick.inc $(GEN)/dive_plenty.inc $(GEN)/dive_evensong.inc \
             $(GEN)/dive_dulcie.inc $(GEN)/dive_noname.inc
 
 # The ROM must be exactly 64K: 32 slices of 2K.
-$(ROM): $(SRC) $(TABLES) $(GEN)/common.inc $(RULES)
+$(ROM): $(SRC) $(TABLES) $(GEN)/common.inc $(RULES) $(PAGES)
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
 	@size=$$(wc -c < $@); if [ $$size -ne 65536 ]; then echo "FAIL: ROM is $$size bytes, not 65536"; exit 1; fi
 
@@ -72,6 +79,12 @@ test: $(ROM)
 	$(PY) tests/test_colours.py
 	$(PY) tests/test_switch.py
 	$(PY) tests/test_menu.py
+	$(PY) tests/test_log.py
+	WRECK=1 $(PY) tests/test_log.py
+	WRECK=2 $(PY) tests/test_log.py
+	WRECK=3 $(PY) tests/test_log.py
+	WRECK=4 $(PY) tests/test_log.py
+	WRECK=5 $(PY) tests/test_log.py
 	$(PY) tests/test_dive.py
 	WRECK=1 $(PY) tests/test_dive.py
 	WRECK=2 $(PY) tests/test_dive.py

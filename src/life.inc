@@ -740,142 +740,7 @@ MsgColour .byte $0E,$1E,$3A,$5A,$5A,$1E,$0E,$0E,$5A,$1E,$0E,$0E,$0E
             ERR
         ENDIF
 
-; ---------------------------------------------------------------- the title
-; From the rules' Controls, the same for every wreck.
-
-; Lowering: the title waits for fire, and lets the level be chosen. Then the
-; descent, and the walk into the wreck, go a step every fourth frame, with a
-; bubble now and then on the way down. Fire pressed again cuts it short: the
-; view is shown as soon as it is drawn.
-        SUBROUTINE
-Lowering
-        lda desc
-        cmp #TITLE
-        beq Title
-        bit btn
-        bmi .still
-        lda #0                  ; let go: the next press counts once you are down
-        sta fheld
-.still  lda desc
-        cmp #REDRAW
-        bcs .out                ; the title is not up yet, or being drawn again
-        bit btnNew
-        bmi .fire
-        lda desc
-        cmp #DESC_END
-        bcs .out                ; the title; or inside, and the view on its way
-        lda frame
-        and #3
-        bne .out
-        inc desc
-        lda desc
-        cmp #WALK_FROM-8        ; none late: it would cross the walk
-        bcs .out
-        and #15
-        cmp #6
-        bne .out
-        lda pb+1                ; the bubble in the column beside the line
-        cmp #GONE
-        bne .out
-        lda desc
-        lsr
-        cmp #DIVE_TRAVEL
-        bcc .row
-        lda #DIVE_TRAVEL
-.row    clc
-        adc #28                 ; from beside the diver's head
-        sta pb+1
-.out    rts
-.fire   ldx #$FF
-        stx fheld               ; this press does nothing more
-        lda #DESC_END           ; cut it short
-        sta desc
-        rts
-
-; Title: a tap of fire sends the diver down as it is let go. Held, it shows
-; Calder's chart until it is let go. The stick works the menu (Choose).
-        SUBROUTINE
-Title   lda chart
-        bne .chart
-        bit btn
-        bpl .up
-        ldx fheld
-        cpx #HOLD
-        bcs .long               ; held, or $FF: down since before the title
-        inc fheld
-        rts
-.long   inx
-        beq .out                ; from before: nothing until it is let go
-        lda barpart             ; held: the chart, once the title is all drawn and the
-        bne .out                ; first view behind it, which the chart draws over
-        lda unit
-        cmp #U_FLIP
-        bne .out
-        lda #1
-        sta chart
-        lda #U_CHART
-        sta unit
-.out    rts
-.up     ldx fheld               ; up: was it a tap?
-        lda #0
-        sta fheld
-        txa
-        beq .stick
-        cmp #HOLD
-        bcs .out                ; a hold, or a press from before
-        lda #1                  ; over the side
-        sta desc
-        sta barpart             ; "fire skips" takes the level's place
-        lda #SFX_SPLASH
-        jmp Play
-.stick  jmp Choose
-.chart  bit btn
-        bmi .held
-        ldx #0                  ; let go: the title again
-        stx fheld
-        stx chart
-        cmp #2
-        bne .stop
-        jsr Swap
-.stop   lda #U_CELL             ; the first view again, where the chart was drawn
-        sta unit
-        rts
-.held   cmp #2
-        beq Blink
-        lda unit                ; being drawn: shown once it is all there
-        cmp #$FF
-        bne .out
-        lda #2
-        sta chart
-        lda #SFX_TURN
-        jsr Play
-Swap    lda front
-        ldx back
-        sta back
-        stx front
-        rts
-
-; Blink: the chosen wreck's mark on the chart, on and off.
-        SUBROUTINE
-Blink   lda frame
-        and #15
-        bne .out
-        lda wreck               ; which wreck
-        lsr
-        lsr
-        tay
-        lda ChartBits,y
-        sta aval
-        lda #$FF
-        sta amask
-        ldx ChartCol,y
-        lda ChartLow,y
-        jsr LifeCol
-        ldy #2
-        ldx front
-        jmp WkRmw
-.out    rts
-
+; ---------------------------------------------------------------- the title's words
 ; Lines: which messages the title's two lines are, for LineUnit (src/paint.inc):
 ; the menu's, by item, over what that is set to. Run every frame the title or
 ; the descent is up or being drawn, so it is right before a line is written.
@@ -898,8 +763,12 @@ Lines   lda item
         bne .puta               ; always
 .set    ldy #M_SHIMMER
         dex
-        bne .sound
-        lda opts
+        beq .pic
+        dex
+        beq .sound
+        ldy #M_SHOW             ; how to play, or the log
+        bne .put                ; always
+.pic    lda opts
         and #2
         bne .put
         iny                     ; M_STEADY
@@ -915,108 +784,10 @@ Lines   lda item
             ECHO "the settings' messages must be in pairs"
             ERR
         ENDIF
-        IF M_LEVEL != M_WRECK + 1 || M_PICTURE != M_WRECK + 2 || M_SOUND != M_WRECK + 3
+        IF M_LEVEL != M_WRECK + 1 || M_PICTURE != M_WRECK + 2 || M_SOUND != M_WRECK + 3 || M_HOW != M_WRECK + ITEM_HOW || M_LOG != M_WRECK + ITEM_LOG
             ECHO "the menu's messages must be in the order of item"
             ERR
         ENDIF
-
-; Choose: the title's menu. Up and down go round its four: the wreck, the
-; level, the picture, the sound. Left and right change the one it is on.
-; SELECT goes to the level and round the three.
-        SUBROUTINE
-Choose  lda #0                  ; has the picture changed, by the switch or from here?
-        ldx flicker
-        beq .steady
-        lda #2
-.steady eor opts
-        and #2
-        beq .asis
-        eor opts
-        sta opts
-        ldx item
-        cpx #2
-        bne .asis
-        dex
-        stx barpart             ; on show: write it again
-.asis   lda joyNew
-        and #$30                ; up or down
-        beq .level
-        ldx item
-        and #$20                ; down: the next
-        bne .next
-        dex
-        bpl .to
-        ldx #3
-        bne .to                 ; always
-.next   inx
-        cpx #4
-        bcc .to
-        ldx #0
-.to     stx item
-        txa                     ; for its flags: the compare left them as it liked
-        bpl .changed            ; always
-.level  lda btnNew
-        and #$02                ; SELECT
-        beq .stick
-        lda #1
-        sta item
-        bne .round              ; always
-.stick  lda joyNew              ; bit 7 right, 6 left
-        and #$C0
-        beq .out
-        ldx item
-        beq .wreck
-        dex
-        bne Turn
-        bit joyNew
-        bmi .harder
-        lda skill
-        beq .out
-        dec skill
-        bpl .changed            ; always
-.harder lda skill
-        cmp #HARD
-        beq .out
-.up     inc skill
-        bne .changed            ; always
-.round  lda skill
-        cmp #HARD
-        bne .up
-        lda #EASY
-        sta skill
-.changed
-        lda #1
-        sta barpart             ; write the new one
-        lda #SFX_TURN
-        jmp Play
-.wreck  ldx #WRECK_STEP         ; right: the next wreck. Left: the one before, round
-        bit joyNew
-        bmi .other
-        ldx #(WRECKS - 1) * WRECK_STEP
-.other  txa
-        clc
-        adc wreck
-        cmp #WRECKS * WRECK_STEP
-        bcc .in
-        sbc #WRECKS * WRECK_STEP
-.in     sta chosen
-        lda #SWITCH
-        sta desc
-        lda #SFX_TURN
-        jmp Play
-.out    rts
-; Turn: the picture or the sound, to its other value.
-Turn    ldx item
-        lda opts
-        eor TurnBit-2,x
-        sta opts
-        cpx #2
-        beq .heard              ; the picture: Choose writes it once it has changed
-        lda #1
-        sta barpart
-.heard  lda #SFX_TURN
-        jmp Play
-TurnBit .byte $01,$80
 
 ; the descent: the name, the flag, the boat and the surface, four bands of
 ; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
@@ -1025,7 +796,6 @@ LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
 SET_COL = $0C
 ; Calder's chart: its name, the land in the map's colour, the wreck and its sea
 ChartZc .byte $0E,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,$1E,$0A
-        include "charttab.inc"
 
 ; The band of light adds 2 to a row's colour, so none may end in E: it would
 ; turn into the darkest of the next hue. tests/test_colours.py checks it.

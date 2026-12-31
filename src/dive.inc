@@ -192,12 +192,14 @@ Controls
         bne .again
         lda desc
         beq .dive
-        FARCALL SL_LIFE, Lowering       ; the title and the descent, the same for every wreck
+        FARCALL SL_TITLE, Lowering      ; the title and the descent, the same for every wreck
         rts
 .dive   lda state
         beq .play
-        bit btnNew              ; the dive is over: fire starts another
+        bit btnNew              ; the dive is over: fire goes to the title, on its log
         bpl .none
+        lda #ITEM_LOG
+        sta item
 .again  jmp DiveRestart
 .none   rts
 .play
@@ -297,7 +299,8 @@ Controls
 .back   lda facing
         eor #2
         tax
-.go     lda pos
+.go     stx way                 ; for the log (src/log.inc)
+        lda pos
         clc
         adc StepT,x
         tax
@@ -449,6 +452,7 @@ Move
         bne .free
         ldx #0
         stx eel
+        inc biteel
         jsr Hurt
         jmp Look
     IF FLOW
@@ -522,6 +526,7 @@ Move
         bcc .fill
         lda #AIR_FULL
 .fill   sta air
+        inc woketank
         lda #0
         ELSE
         IF KNIFE                ; the Plenty's: a knife, and no spears
@@ -584,7 +589,7 @@ Move
 ; squares straight ahead. The hull and the jellyfish stop it. With the knife,
 ; cut the weed ahead. Otherwise hold still for a turn. Each costs air.
         SUBROUTINE
-Tap
+Tap     dec way                 ; $FE: for the log
     IF WEED
         lda spears
         bmi .wait               ; the knife is still on the deck
@@ -595,6 +600,7 @@ Tap
         tax
         jsr Weedy
         beq .wait
+        inc hitcut
         ldy t2                  ; cut: its spot is open water again
         jsr Flip
         lda #M_CUT
@@ -619,6 +625,7 @@ Tap
         cmp #K_WEED
         bne .wait               ; a sea lion: the knife is not for it
       ENDIF
+        inc hitcut
         ldy t2                  ; cut: the kelp is gone
         lda KelpBit,y
         eor kelp
@@ -745,6 +752,7 @@ Eel     ldx eel
         bne .out
         lda #0
         sta eel
+        inc biteel
         jmp Hurt
 .out    rts
 
@@ -887,6 +895,7 @@ Bite
         ldy #LAIR_A_DIR
     ENDIF
 .there  stx spos
+        inc bitten
         sty sdir
         lda #REST
         sta srest
@@ -914,7 +923,8 @@ HurtA   sta event
 
     IF JELLY
         SUBROUTINE
-Sting   lda #0
+Sting   inc hitcut
+        lda #0
         sta jwait               ; it rests for a turn
         lda #M_STUNG
         bne HurtA
@@ -1146,6 +1156,7 @@ Noise   ldx pos
         beq .out
         lda herd
         bne .up
+        inc woketank
         lda #M_WOKE
         sta event
         lda #0                  ; the one that roams is up

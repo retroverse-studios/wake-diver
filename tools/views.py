@@ -1442,10 +1442,13 @@ MESSAGES = [
     ("M_LEVEL", "{ LEVEL }"),
     ("M_PICTURE", "{ PICTURE }"),
     ("M_SOUND", "{ SOUND }"),
+    ("M_HOW", "{ HOW TO PLAY }"),
+    ("M_LOG", "{ YOUR DIVE LOG }"),
     ("M_SHIMMER", "< SHIMMER >"),
     ("M_STEADY", "< STEADY >"),
     ("M_ON", "< ON >"),
     ("M_OFF", "< OFF >"),
+    ("M_SHOW", "FIRE: SHOW ME"),              # for how to play, and the log
 ]
 
 
@@ -1832,8 +1835,8 @@ def descent_dots(step, legs=None, skill=1, wreck=0, item=0, lower=None):
     if step:
         line = "M_SKIPS"
     else:
-        line = lower or ("M_W_" + WRECKS[wreck]["name"].upper(), SKILLS[skill])[item]
-    upper = ("M_WRECK", "M_LEVEL", "M_PICTURE", "M_SOUND")[item]
+        line = lower or ("M_W_" + WRECKS[wreck]["name"].upper(), SKILLS[skill], None, None, "M_SHOW", "M_SHOW")[item]
+    upper = ("M_WRECK", "M_LEVEL", "M_PICTURE", "M_SOUND", "M_HOW", "M_LOG")[item]
     return out | message_dots(NAMES.index(line)) | message_dots(NAMES.index(upper), 65)
 
 
@@ -2115,25 +2118,26 @@ def build(out):
     over, table = overlays()
 
     # hud.bin, five slices: each message is 12 columns of 8 rows (72 to 79),
-    # bottom first, padded to 128 bytes. Then the bar's label, and its two
-    # right-hand columns for 0 to 3 spears, in the slice the messages end in.
+    # bottom first, padded to 128 bytes. After the overlays go the bar's label,
+    # and its two right-hand columns for 0 to 3 spears.
     hud = []
     for n in range(len(MESSAGES)):
         d = message_dots(n)
         for c in range(12):
             hud += pack(d, c, 72, 79)
         hud += [0xFF] * 32
-    extra = len(hud) // SLICE
-    assert len(hud) + 80 <= (extra + 1) * SLICE <= 5 * SLICE
-    label = len(hud) - extra * SLICE
+    assert len(hud) <= 5 * SLICE
+    extra = len(over) // SLICE
+    assert len(over) + 80 <= (extra + 1) * SLICE <= 2 * SLICE
+    label = len(over) - extra * SLICE
     d = text_dots("AIR", 0, 65)
     for c in range(2):
-        hud += pack(d, c, 64, 71)
-    spears = len(hud) - extra * SLICE
+        over += pack(d, c, 64, 71)
+    spears = len(over) - extra * SLICE
     for n in range(SPEARS + 1):
         d = bar_dots(0, n)
         for c in (10, 11):
-            hud += pack(d, c, 64, 71)
+            over += pack(d, c, 64, 71)
 
     # map.bin and drop.bin: rows 0 to 63 by columns, bottom first, then rows 64
     # to 79. drop.bin goes on with the diver's two strips.
@@ -2179,9 +2183,11 @@ def build(out):
         use(n)
         files.append((f"map_{w['name']}.bin", pairs([screen(map_base(deck)) for deck in (0, 1)]), 1))
     use(0)
+    with open(os.path.join(out, "views_end.inc"), "w") as f:
+        f.write(f"; Made by tools/views.py. Do not edit. Where the views end in their second slice: code follows.\nVIEWS_END = {len(views) - SLICE}\n")
     for name, data, slices in files:
         with open(os.path.join(out, name), "wb") as f:
-            f.write(padded(data, slices, name))
+            f.write(bytes(data) if name == "views.bin" else padded(data, slices, name))
 
     def bits(solid):        # a bit a square, the leftmost of eight in bit 7
         return [sum(0x80 >> i for i in range(8) if solid[at + i]) for at in range(0, len(solid), 8)]

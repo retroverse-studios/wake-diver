@@ -194,6 +194,29 @@ Far     sta curslice
         rts
 .go     jmp (farp)
 
+; RamRd: A is the byte of RAM bank X at (rp),y. RamWr: A to it. Both keep Y, and change X. rp is in
+; the half that reads.
+        SUBROUTINE
+RamRd   stx $3E
+        lda (rp),y
+        ldx curslice
+        stx $3F
+        rts
+RamWr   stx $3E
+        tax
+        lda rp+1
+        ora #$04                ; the half that writes
+        sta rp+1
+        txa
+        sta (rp),y
+        lda rp+1
+        and #$FB
+        sta rp+1
+        txa
+        ldx curslice
+        stx $3F
+        rts
+
 ; Play: start sound effect A.
         SUBROUTINE
 Play    sta sfx
@@ -209,16 +232,34 @@ SfxLen  .byte 9, 5, 14, 32, 30, 18, SPLASH_LEN, 28, 28  ; step, turn, bump, stin
 ; slice starts with jumps to them (src/dive.inc). wreck is 0 at power on: the
 ; Kittiwake. A, the work's spell, passes through.
         SUBROUTINE
-InitAny ldx wreck
+InitAny lda opts
+        and #OPT_SEEN
+        beq .first
+        lda skill               ; back from another room: the level as it was
+        bpl .in                 ; always
+.first  lda #NORMAL
+.in     pha
+        ldx wreck
         stx curslice
         stx $3F
-        jmp $F000
+        jsr $F000
+        pla
+        sta skill
+        lda opts
+        ora #OPT_SEEN
+        sta opts
+        rts
 ; The right difficulty switch chooses the picture: B the shimmer, A steady,
 ; or the other way about once the title's menu has turned it over (opts).
 ; It is read in the second spell only, after the picture, so the frame's
 ; kernel and the place the kit put the players for it always agree.
+; Before the first spell's work, the log takes down the last turn (src/log.inc).
 WorkAny tax
-        beq .go
+        bne .second
+        FARCALL SL_LOG, LogWork
+        lda #0
+        beq .go                 ; always
+.second
     IFNCONST FORCE_STEADY       ; a test build keeps flicker 0: steady whatever the switch says
         lda SWCHB               ; bit 7: the right difficulty switch at A, the steady picture
         asl

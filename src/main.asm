@@ -19,9 +19,11 @@ SLICES          = 32            ; 64K. Each slice is 2K; the last is the kit's f
 WRECK_STEP      = 4             ; a wreck's rules are this many slices apart, and its two maps are in
                                 ; the slice after its rules. The code shifts by it, so it stays 4
 SL_MENU         = 0             ; room 0: the Kittiwake's controls and rules. Its maps are in 1
-SL_VIEWS        = 2             ; 2 and 3: the view's strips
+SL_VIEWS        = 2             ; 2 and 3: the view's strips, and after them in 3:
+SL_TITLE        = 3             ; code: the title's menu, and the way down
+SL_LOG          = 3             ; code: the log of the dive
 SL_WICK         = 4             ; the Wick's controls and rules
-SL_OVER         = 6             ; 6 and 7: the creatures, the chest, the harpoon, the ladder
+SL_OVER         = 6             ; 6 and 7: the creatures, the chest, the harpoon, the ladder, the bar's ends
 SL_PLENTY       = 8             ; the Plenty's controls and rules
 SL_PAINT        = 10            ; code: drawing
 SL_LIFE         = 11            ; code: colour, sound, silt and bubbles
@@ -31,13 +33,23 @@ SL_CUT          = 15            ; the ship cut open, and the diver on the ladder
 SL_DULCIE       = 16            ; the Dulcie May's controls and rules
 SL_NONAME       = 20            ; the last wreck's controls and rules
 SL_XDOORS       = 22            ; and her doorways (src/doors.inc)
+SL_HOW          = 18            ; room 1: how to play, and the manual's QR code
+SL_CODE         = 19            ; room 2: the last dive's log as a QR code,
+SL_MESS         = 22            ; and what makes its message, after the doorways
 SL_HUD          = 23            ; 23 to 27: the words
 SL_CHART        = 28            ; 28 to 30: Calder's chart with each wreck chosen, two to a slice
-                                ; Slices 18 and 19 are empty
 SECOND          = $04           ; the high byte of how far into its slice a second picture starts
 
 MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main deck's map and 3 the
                                 ; hold's: bit 1 of the bank on screen says the map is up
+RAM_LOG         = 4             ; the log of the dive (src/log.inc)
+RAM_QR          = 5             ; and its QR code's message
+ROOM_HOW        = 1
+ROOM_LOG        = 2
+ITEM_HOW        = 4             ; the title's menu: how to play, and the last dive's log
+ITEM_LOG        = 5
+OPT_LOG         = $04           ; bits of opts: there is a log to show,
+OPT_SEEN        = $08           ; and the title has been up since power on
 HOLD            = 20            ; frames of fire that make a hold, not a tap
 AIR_FULL        = 255
 AIR_LOW         = 64
@@ -119,6 +131,9 @@ ZPEND
             ERR
         ENDIF
 
+        include "code_zp.inc"   ; the other rooms', over it
+        include "qr_tables.inc" ; (tools/send.py)
+
         seg code
 
 ; SLICE number: what follows goes in that slice.
@@ -134,7 +149,13 @@ ZPEND
         incbin "map_kittiwake.bin"
 
         SLICE SL_VIEWS
-        incbin "views.bin"      ; two slices
+        incbin "views.bin"      ; a slice, and some of the next
+        include "views_end.inc"
+        org SL_TITLE * $800 + VIEWS_END
+        rorg $F000 + VIEWS_END
+        include "title.inc"
+        include "log.inc"
+        ECHO "slice 3, the title and the log:", [$F800 - *]d, "bytes free"
 
         SLICE SL_WICK
         include "dive_wick.inc"
@@ -177,8 +198,12 @@ ZPEND
         SLICE SL_DULCIE + 1
         incbin "map_dulcie.bin"
 
-        SLICE SL_DULCIE + 2     ; empty
-        ds (SL_NONAME - SL_DULCIE - 2) * $800, $FF
+        SLICE SL_HOW
+        include "how.inc"
+        ECHO "slice 18, how to play:", [$F800 - *]d, "bytes free"
+
+        SLICE SL_CODE
+        include "code.inc"
 
         SLICE SL_NONAME
         include "dive_noname.inc"
@@ -188,7 +213,7 @@ ZPEND
 
         SLICE SL_XDOORS
         include "doors.inc"
-        ECHO "slice 22, the last wreck's doorways:", [$F800 - *]d, "bytes free"
+        include "message.inc"
 
         SLICE SL_HUD
         incbin "hud.bin"        ; five slices

@@ -1,0 +1,12 @@
+# The page behind HOW TO PLAY on the title. A blank line ends a part: its first line is the heading.
+SWIM
+UP AND DOWN SWIM. LEFT
+AND RIGHT TURN YOU.
+
+FIRE
+A TAP WAITS, OR USES A
+TOOL. HOLD: THE MAP.
+
+YOUR DIVE
+FIND THE SALVAGE. BE OUT
+BEFORE YOUR AIR IS GONE.

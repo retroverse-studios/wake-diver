@@ -217,6 +217,13 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 - Michael asked why it was so big. Of the 256K, 87 of the 128 slices were blank, because the wrecks' rules sat 16 slices apart. They are 4 apart now, each wreck's two maps share the slice after its rules, Calder's charts lie two to a slice, and the kit's multiply tables, which nothing used, are gone. The game is the same. The slice numbers in the notes above are the old ones; `src/main.asm` has the list.
 
+**The dive log and how to play (2026-12-31)**
+
+- Michael asked for a dive to be added to a log each time you play, kept in the browser, and for a page on how to play with a QR code to the manual. He liked the page (`../reports/site/wake-diver`) before the cartridge was touched, and asked whether a dive that runs out of air goes in as a learning dive. It does, with a few lines for next time.
+- The log is written a turn at a time into a spare bank of the cartridge's RAM (`src/log.inc`). The rules only say what happened, in five bytes the kit had for words this cartridge does not use. `tools/report.py` has every bit of the format.
+- HOW TO PLAY and YOUR DIVE LOG are the menu's last two. After a dive the button goes to the title with the menu on the log, so it takes one more tap to see the code. RESET goes to the title and leaves the menu alone, for diving again at once.
+- The cartridge is still 64K: the title's code and the log lie in the blank space after the views, and the two new screens have the two slices that were empty.
+
 **Story (a draft, 2026-12-01)**
 
 - `MANUAL.md` and the site tell a story for the game: Ruth Calder, a salvage diver, left a chart of six wrecks and did not come back from the last. The Kittiwake, the Wick and the Plenty were in the cartridge then. The Evensong, the Dulcie May and the unnamed sixth followed. Their rules come from `setting-ideas.md`: the lamp, growing weed, a sound that hides the others, sleepers, corridors that join up wrong.

@@ -581,7 +581,7 @@ BarPart sta t3                  ; the bank
         sta sptr+1
         lda t3
         sta dbank
-        lda #SL_HUD+HUD_EXTRA
+        lda #SL_OVER+HUD_EXTRA
         sta dslice
         ldx #10
         jsr .eight
@@ -608,7 +608,7 @@ BarPart sta t3                  ; the bank
         sta sptr+1
         lda #8
         jsr SetCol
-        lda #SL_HUD+HUD_EXTRA
+        lda #SL_OVER+HUD_EXTRA
         sta dslice
         ldy #7
         jmp WkCopy

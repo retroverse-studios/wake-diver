@@ -119,7 +119,7 @@ the left joystick.
 *The title. Your boat, your diver at the surface, and the wreck on the sand
 below.*
 
-Under the picture is a menu of four things, one at a time. Its name is on
+Under the picture is a menu, one thing at a time. Its name is on
 the upper line, between arrows up and down, and what it is set to is on the
 lower line, between arrows left and right. Push the stick up or down to go
 from one to the next, and left or right to change the one you are on.
@@ -130,10 +130,14 @@ from one to the next, and left or right to change the one you are on.
   all three.
 - **PICTURE**: SHIMMER or STEADY. See "The shimmer", below.
 - **SOUND**: ON or OFF.
+- **HOW TO PLAY**: tap the button for a page with the controls on it. There,
+  push down for a QR code that opens this manual on a phone, and tap the
+  button to go back.
+- **YOUR DIVE LOG**: there once a dive is over. See "Your dive log".
 
-Then tap the button, wherever the menu is: the diver goes over the side as
-you let it go. The cartridge keeps all four from dive to dive until it is
-switched off.
+On any of the first four, tap the button to dive: the diver goes over the
+side as you let it go. The cartridge keeps all four from dive to dive until
+it is switched off.
 
 Hold the button down instead, and Calder's chart appears. It shows where
 each of her six wrecks lies, the one you have chosen blinking, with its
@@ -570,7 +574,27 @@ When you see the hatch, the words say **The hatch is ahead**.
 <img src="manual/pictures/home.png" width="448" alt="A corridor, and ABOARD! PRESS FIRE">
 
 Reach it with the chest and you are aboard. Press the button to go back to
-the title and dive again.
+the title.
+
+---
+
+## Your dive log
+
+The cartridge writes down every turn of a dive as you take it. When the dive
+is over, home or out of air, the button goes to the title with the menu on
+**YOUR DIVE LOG**. Tap it again for a QR code, and point a phone's camera at
+the screen. The dive opens as a page of a diver's log book: the way you went
+drawn on her decks, what happened and when, and what your air went on. You
+can swim it again turn by turn.
+
+Each dive you scan goes into the log by itself, and a dive that ran out of
+air has a few lines on what to try next time. The log is kept in the phone's
+own browser and nowhere else. It can be saved to a file and loaded on
+another device. It draws only the squares you swam, so it gives nothing of
+her away.
+
+To dive again without the log, push down to WRECK, or press RESET instead of
+the button. The last dive's log stays in the menu until the next one starts.
 
 ---
 

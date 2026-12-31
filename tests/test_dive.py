@@ -40,6 +40,7 @@ LADDER_D, LADDER_U = V.ladders()
 SHARKS = V.sharks()             # each shark's lairs, the way it faces in each, and its split
 HOLD, MAP_BANK, AIR_FULL = 20, 2, V.AIR_FULL
 TITLE = 0xFE
+ITEM_LOG = 5                    # the title's menu: the last dive's log
 DEAD, EEL_DEAD, LYING = 0xFF, 0x80, 0xFF
 REST = 3
 EASY, NORMAL, HARD = 0, 1, 2
@@ -598,6 +599,8 @@ LOOK_TICKS = 48                 # the second spell of a frame has 52
 
 
 class Rig:
+    climbs = True                   # compare every frame of a climb
+
     def __init__(self, scramble=None):
         self.lab = Lab(os.path.join(ROOT, "build", "wake-diver.bin"), os.path.join(ROOT, "build", "wake-diver.sym"))
         if scramble is not None:    # a real cartridge's RAM holds anything at power on
@@ -654,7 +657,7 @@ class Rig:
             self.model.tick()
         self.tick = t
         c = self.z("climb")
-        if 0 < c < V.CLIMB:         # the ship cut open, the diver on the ladder: rows 0-63 and the words
+        if self.climbs and 0 < c < V.CLIMB:         # the ship cut open, the diver on the ladder: rows 0-63 and the words
             down = bool(self.z("pos") & 128)
             place = V.climb_place(V.CLIMB - 1 - c, down)
             got = {(x, y) for x, y in self.lab.picture(bank=self.z("front")) if y < 64 or y >= 72}
@@ -761,16 +764,20 @@ class Rig:
         """Wait for the title to be up, its lines written, and this test's
         wreck chosen."""
         n = 0
-        while self.z("desc") != TITLE or self.z("barpart") or self.z("wreck") != RULES:
+        while self.z("desc") != TITLE or self.z("barpart") or self.z("wreck") != RULES or self.z("item") == ITEM_LOG:
             if self.z("desc") == TITLE and not self.z("barpart") and self.z("wreck") != RULES:
                 for _ in range(3):
                     self.frame(stick="R")   # the next wreck: the menu starts on WRECK
+            elif self.z("desc") == TITLE and not self.z("barpart") and self.z("item") == ITEM_LOG:
+                for _ in range(3):
+                    self.frame(stick="D")   # after a dive the menu is on its log: round to WRECK
             self.frame()
             n += 1
             if n > 300:
                 raise SystemExit("no title")
         self.frame()
         self.frame()
+        self.item = self.z("item")
         self.hidden = 0
 
     def lamp(self, on, what):
@@ -788,7 +795,7 @@ class Rig:
                 self.frame(stick="D")
             for _ in range(9):
                 self.frame()
-            self.item = (self.item + 1) % 4
+            self.item = self.z("item")
         while self.skill != level:
             step = 1 if level > self.skill else -1
             for _ in range(3):
