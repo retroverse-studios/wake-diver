@@ -87,6 +87,7 @@
         <span class="keys" id="status">The cartridge runs in a 2600 emulator in your browser.</span>
       </div>
     </div>
+    <div id="ready" aria-live="polite" hidden></div>
     <div class="side">
       <h3>Controls</h3>
       <table class="controls">
@@ -95,7 +96,7 @@
         <tr><td>Tap <kbd>Space</kbd></td><td>Wait a turn, or shoot with the harpoon</td></tr>
         <tr><td>Hold <kbd>Space</kbd></td><td>Your map</td></tr>
         <tr><td><kbd>Space</kbd> on the title</td><td>Tap to go down, again to skip. Hold for Calder's chart</td></tr>
-        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> on the title</td><td>Go round the menu: the wreck, the level, the picture, the sound</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> on the title</td><td>Go round the menu: the wreck, the level, the picture, the sound, how to play, and the log of your last dive</td></tr>
         <tr><td><kbd>L</kbd></td><td>Your lamp, in the Wick: the Colour/B&amp;W switch</td></tr>
         <tr><td><kbd>C</kbd></td><td>The current, in the Plenty: the left difficulty switch</td></tr>
         <tr><td><kbd>P</kbd></td><td>The picture, shimmering or steady: the right difficulty switch. It is in the title's menu too</td></tr>
@@ -114,6 +115,7 @@
       <p class="keys">Turn the sound up. You will hear the jellyfish and the shark before you see them.</p>
     </div>
   </div>
+  <p><b>Every dive goes in the log.</b> When a dive is over, home or out of air, the button goes to YOUR DIVE LOG, and again to a QR code. Point a phone at it for a page of your log book: the way you swam drawn on her decks, what happened, and what your air went on. Here in the browser a button opens it. <a href="https://reports.retroverse.studio/wake-diver/samples.html">See some sample dives</a>.</p>
 </section>
 
 <section id="chart">
@@ -319,7 +321,7 @@
 <section id="download">
   <p class="over">Take it home</p>
   <h2>Download</h2>
-  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is version 1.1, released on 28 December 2026, with all six wrecks.</p>
+  <p>The cartridge file runs in Stella or on a real console through a flash cartridge that supports 3E. This is version 1.2, released on 31 December 2026, with all six wrecks.</p>
   <div class="buttons">
     <a class="btn primary" href="wake-diver.bin" download>Cartridge file <small>wake-diver.bin · 64 KB · 3E</small></a>
     <a class="btn" href="manual.html">Manual</a>
@@ -470,8 +472,8 @@ Now her boat's on the water and drifting alone</p></details>
 <!-- /third-voice:song -->
 
 <section id="log">
-  <p class="over">Version 1.1</p>
-  <h2>The dive log</h2>
+  <p class="over">Version 1.2</p>
+  <h2>How she was built</h2>
   <ol class="log">
     <li class="done"><b>Done</b>One wreck, the Kittiwake: a maze, a jellyfish, an eel, a shark, a harpoon, the pay chest and a map.</li>
     <li class="done"><b>Done</b>The title, the descent down the line and the walk into the hull, and three levels.</li>
@@ -486,6 +488,7 @@ Now her boat's on the water and drifting alone</p></details>
     <li class="done"><b>Done</b>The title's menu: the wreck, the level, a steady picture or the shimmer, and the sound on or off.</li>
     <li class="done"><b>Released</b>Version 1.0, on 12 December 2026.</li>
     <li class="done"><b>Released</b>Version 1.1, on 28 December 2026: the air bar and the words in colours of their own, away from the walls'. A dark green stripe is gone from the Plenty and the Dulcie May. The cartridge is a quarter of the size, 64K, and the wrecks are the same.</li>
+    <li class="done"><b>Released</b>Version 1.2, on 31 December 2026: every dive goes in a log, and a QR code opens it on a phone. HOW TO PLAY is on the title, with a QR code to the manual. The wrecks are the same.</li>
     <li class="next"><b>Next</b>A comic for each wreck and two companion books. Tests on an UnoCart and a Wi-Fi cartridge.</li>
   </ol>
 </section>
@@ -604,6 +607,7 @@ Now her boat's on the water and drifting alone</p></details>
 })();
 </script>
 
+<script src="player/report-button.js"></script>
 <script src="player/player.js"></script>
 <script>
 (function () {
@@ -625,8 +629,9 @@ Now her boat's on the water and drifting alone</p></details>
   var player = window.WakeDiverPlayer.mount({
     canvas: document.getElementById('tv'),
     rom: 'wake-diver.bin',
-    worker: 'player/worker.js',
-    keys: screen
+    worker: 'player/report-worker.js',
+    keys: screen,
+    report: { el: document.getElementById('ready'), className: 'btn primary' }
   });
 
   power.addEventListener('click', function () {

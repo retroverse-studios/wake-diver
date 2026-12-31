@@ -4,7 +4,7 @@
 // by `npm run build`.
 //
 //   WakeDiverPlayer.mount({ canvas, rom: 'wake-diver.bin', worker: 'player/worker.js',
-//                           keys: element, onState: fn })
+//                           keys: element, onState: fn, report: { el, className } })
 //   -> { start(), reset(down), select(down), lamp(on), current(on), steady(on), sound(on), resize(), stop() }
 //
 // Each frame of Wake Diver draws every other column of the picture, so the
@@ -13,6 +13,9 @@
 // console's Colour/B&W switch is the diver's lamp in a dark wreck: B&W is off.
 // The left difficulty switch is the Plenty's current: A runs it, B is still.
 // The right one chooses the picture: A draws it steady, in scanlines.
+//
+// report: where "Open my report" appears when a dive is over (../reports/button).
+// It needs report-button.js on the page and report-worker.js as the worker.
 import * as stelleratorModule from '6502.ts/lib/web/embedded/stellerator/Stellerator';
 
 // The module is CommonJS and bundlers wrap its export in different ways.
@@ -26,7 +29,7 @@ const Stellerator = unwrap(stelleratorModule);
 
 const VOLUME = 0.5;     // Stellerator's own default
 
-function mount({ canvas, rom, worker, keys, onState }) {
+function mount({ canvas, rom, worker, keys, onState, report }) {
   const s = new Stellerator(canvas, worker, {
     keyboardTarget: keys || document,
     fullscreenViaKeyboard: false,
@@ -44,7 +47,7 @@ function mount({ canvas, rom, worker, keys, onState }) {
   });
   const panel = () => s.getControlPanel();
   const say = (state) => onState && onState(state);
-  let bytes = null;
+  let bytes = null, watched = false;
   return {
     async start() {
       say('loading');
@@ -57,6 +60,10 @@ function mount({ canvas, rom, worker, keys, onState }) {
       if (state === 'error') throw s.lastError() || new Error('The emulator could not start the game.');
       say('running');
       s.resize();
+      if (report && window.ReportButton && !watched) {
+        watched = true;
+        window.ReportButton.watch({ stellerator: s, rom: bytes, base: worker.replace(/[^/]*$/, ''), ...report });
+      }
     },
     // The console's switches. RESET and SELECT are buttons: held while down.
     reset(down) { panel().reset().toggle(down); },
