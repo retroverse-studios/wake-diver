@@ -23,6 +23,7 @@ ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from labtest import Lab, report  # noqa: E402
+from test_dive import drifting  # noqa: E402
 import how as H  # noqa: E402
 import qr  # noqa: E402
 import views as V  # noqa: E402
@@ -221,7 +222,9 @@ def main():
         dived.append(muted.lab.z("item") == downs and muted.lab.z("desc") == 0 and loud_m == 0)
         if downs == 0:
             plain, loud_p = dive(0, False)
-            same = all(muted.lab.picture(bank=b) == plain.lab.picture(bank=b) for b in range(4))
+            def still(d, b):            # the picture without its bubbles and silt, which wait for a frame with time to spare
+                return d.lab.picture(bank=b) ^ (drifting(d.lab) if b == d.lab.z("front") else set())
+            same = all(still(muted, b) == still(plain, b) for b in range(4))
             same &= all(muted.lab.z(k) == plain.lab.z(k) for k in ("pos", "facing", "air", "rnd", "msg"))
             lab.bad_frames += plain.lab.bad_frames
             lab.n += plain.lab.n
