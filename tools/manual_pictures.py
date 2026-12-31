@@ -352,6 +352,7 @@ def main():
                        map_after="M_GOT")
     pictures.update(capture(unarmed, {"hole": "M_HOLE", "eyes": "M_EYES", "glint": "M_GLINT",
                                        "shark": "M_SHARK", "down": "M_DOWN", "up": "M_UP"}))
+    pictures.update(capture("UD", {"climb-out": "M_CLIMB"}))
     pictures.update(capture("", {}, fixed={"chart": 150}, chart=(80, 160)))
     os.makedirs(OUT, exist_ok=True)
     for name, im in pictures.items():

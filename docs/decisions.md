@@ -36,7 +36,7 @@ Michael agreed the next two on 2026-12-01.
 
 Michael agreed this on 2026-12-01, after playing the two-deck Kittiwake.
 
-**14, changed 2026-12-31. Up with nothing but the map.** Michael asked whether you could dive, map some, come back, fill the tank and dive again. Now you can: back at the hatch without the salvage the words say FIRE: CLIMB OUT, and a tap of fire takes you up. The squares you swam are on your map the next time you dive that wreck. Run out of air, or press RESET, and that dive's new squares are lost, with those from earlier dives kept. The last wreck's doorways move, so her map always starts blank. The maps last until the cartridge is switched off. Only a dive you come back from can go in the dive log (his choice, the same day: "kinda like in real life"). The code is in `src/kept.inc`. On trial in a test cartridge. The first rule was:
+**14, changed 2026-12-31. Up with nothing but the map.** Michael asked whether you could dive, map some, come back, fill the tank and dive again. Now you can: back at the hatch without the salvage the words say FIRE: CLIMB OUT, and a tap of fire takes you up. The squares you swam are on your map the next time you dive that wreck. Run out of air, or press RESET, and that dive's new squares are lost, with those from earlier dives kept. The last wreck's doorways move, so her map always starts blank. The maps last until the cartridge is switched off. Only a dive you come back from can go in the dive log (his choice, the same day: "kinda like in real life"). The code is in `src/kept.inc`. The first rule was:
 
 **14. No going home empty-handed.** The hatch takes you aboard only with the salvage. Short of air without it, the dive ends when the air does, or RESET starts again.
 
@@ -221,11 +221,11 @@ Michael asked for ladders between decks, and how a player would know which way t
 
 **The dive log and how to play (2026-12-31)**
 
-- Michael asked for a dive to be added to a log each time you play, kept in the browser, and for a page on how to play with a QR code to the manual. He liked the page (`../reports/site/wake-diver`) before the cartridge was touched, and asked whether a dive that runs out of air goes in as a learning dive. It does, with a few lines for next time.
+- Michael asked for a dive to be added to a log each time you play, kept in the browser, and for a page on how to play with a QR code to the manual. He liked the page (`../reports/site/wake-diver`) before the cartridge was touched, and asked whether a dive that runs out of air goes in as a learning dive. It did, with a few lines for next time, until rule 14 changed: now only a dive you come back from is offered.
 - The log is written a turn at a time into a spare bank of the cartridge's RAM (`src/log.inc`). The rules only say what happened, in five bytes the kit had for words this cartridge does not use. `tools/report.py` has every bit of the format.
 - HOW TO PLAY and YOUR DIVE LOG are the menu's last two. After a dive the button goes to the title with the menu on the log, so it takes one more tap to see the code. RESET goes to the title and leaves the menu alone, for diving again at once.
 - The cartridge is still 64K: the title's code and the log lie in the blank space after the views, and the two new screens have the two slices that were empty.
-- It went out as version 1.2 on 2026-12-31, on Michael's word. The web page's player has an "Open my report" button, which makes the same code in a second console (`../reports/button`), so nobody has to point a phone at their own computer.
+- The web page's player has an "Open my report" button, which makes the same code in a second console (`../reports/button`), so nobody has to point a phone at their own computer.
 
 **Story (a draft, 2026-12-01)**
 

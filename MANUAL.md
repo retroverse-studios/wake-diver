@@ -273,6 +273,20 @@ through. Your arrow blinks where you are and points the way you face.
 Your air keeps going while the map is open. Let go of the button to look
 around again.
 
+You do not have to find the salvage on your first dive. Swim out, see some
+of her, and come back to the hatch before your air is low. The words say
+**Fire: climb out**. Tap the button and you are up. The next time you dive
+that wreck your tank is full, and every square you swam is already on the
+map.
+
+<img src="manual/pictures/climb-out.png" width="448" alt="A corridor by the hatch, and FIRE: CLIMB OUT">
+
+If your air runs out, or you press RESET on a dive, the squares that were
+new on that dive are lost. The ones from the dives before are still there.
+Each wreck has a map of its own, and the maps last until you switch the
+console off. The last wreck's map is blank on every dive, because her
+doorways move.
+
 ---
 
 ## The Wick
@@ -580,15 +594,16 @@ the title.
 
 ## Your dive log
 
-The cartridge writes down every turn of a dive as you take it. When the dive
-is over, home or out of air, the button goes to the title with the menu on
-**YOUR DIVE LOG**. Tap it again for a QR code, and point a phone's camera at
+The cartridge writes down every turn of a dive as you take it. When you come
+back from one, with the salvage or without it, the button goes to the title
+with the menu on **YOUR DIVE LOG**. Tap it again for a QR code, and point a phone's camera at
 the screen. The dive opens as a page of a diver's log book: the way you went
 drawn on her decks, what happened and when, and what your air went on. You
 can swim it again turn by turn.
 
-Each dive you scan goes into the log by itself, and a dive that ran out of
-air has a few lines on what to try next time. The log is kept in the phone's
+Each dive you scan goes into the log by itself, and a dive without the
+salvage has a line or two on what to try next time. A dive that runs out of
+air does not go in: nobody came back to write it down. The log is kept in the phone's
 own browser and nowhere else. It can be saved to a file and loaded on
 another device. It draws only the squares you swam, so it gives nothing of
 her away.
@@ -659,6 +674,8 @@ turns the picture over, from the shimmer to steady or back.
   doorway, and you will see where you came out.
 - In the last wreck, the doorways change every dive, and so does the
   depth. Learn the decks, not the way through.
+- Make your first dive on a wreck for the map alone. Come up with it, and go
+  back with a full tank.
 - Before you take the salvage, check your map for the shortest way back to
   the ladder.
 - Listen. Your breathing tells you about your air, and the pulses tell you
