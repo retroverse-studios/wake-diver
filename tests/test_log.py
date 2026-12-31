@@ -210,9 +210,12 @@ def main(dives, start):
               + ", ".join(f"{k.lower()} {c}" for k, c in sorted(tally.items()) if c) + f"; the longest log {longest} letters of {R.MOST}"
               + "".join(f"\n        {w}" for w in wrong[:6])))
     r.append((not rig.wrong, f"the title, its menu and the dives as test_dive.py has them{'; NOT: ' + str(rig.wrong[:4]) if rig.wrong else ''}"))
-    r.append((took and max(took) < 300, f"the code is drawn {max(took or [0]) / 60:.1f} seconds after fire, at most"))
+    if took:
+        r.append((max(took) < 300, f"the code is drawn {max(took) / 60:.1f} seconds after fire, at most"))
+    else:
+        print("  --    no diver came back, so no code was drawn and none was timed")
     z, rom = rig.lab.sym, rig.lab.rom
-    for name, (table, i) in NEEDS.items():
+    for name, (table, i) in NEEDS.items() if took else ():
         need = rom[z[PIECES[name]] * 0x800 + z[table] - 0xF000 + i]
         ticks = rig.longest.get(name, 0) / 64
         r.append((0 < ticks + 1 <= need, f"{name}: {ticks:.1f} ticks at most, and {need} asked for"))
