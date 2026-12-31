@@ -225,6 +225,7 @@ Michael asked for ladders between decks, and how a player would know which way t
 - The log is written a turn at a time into a spare bank of the cartridge's RAM (`src/log.inc`). The rules only say what happened, in five bytes the kit had for words this cartridge does not use. `tools/report.py` has every bit of the format.
 - HOW TO PLAY and YOUR DIVE LOG are the menu's last two. After a dive the button goes to the title with the menu on the log, so it takes one more tap to see the code. RESET goes to the title and leaves the menu alone, for diving again at once.
 - The cartridge is still 64K: the title's code and the log lie in the blank space after the views, and the two new screens have the two slices that were empty.
+- It went out as version 1.2 on 2026-12-31, on Michael's word. The web page's player has an "Open my report" button, which makes the same code in a second console (`../reports/button`), so nobody has to point a phone at their own computer.
 
 **Story (a draft, 2026-12-01)**
 

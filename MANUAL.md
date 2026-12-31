@@ -2,7 +2,7 @@
 ### Instructions · RetroVerse Studios · For the Atari 2600
 
 *Story and text © Michael Borck, CC BY-NC-SA 4.0. This booklet is for
-version 1.0 of the cartridge, which holds all six wrecks on the chart.*
+version 1.2 of the cartridge, which holds all six wrecks on the chart.*
 
 ---
 
