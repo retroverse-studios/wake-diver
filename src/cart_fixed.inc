@@ -241,6 +241,22 @@ ClearKept
         sta $F700,x
         rts
 
+; ScanKept: from square Y on in the page at rp of bank X, up to 64 of them, to the first swum: A is its
+; byte, and Y the square. A is 0 if there is none: Y is then where to go on, 0 past the last.
+        SUBROUTINE
+ScanKept
+        stx $3E
+.next   lda (rp),y
+        bne .found
+        iny
+        tya
+        and #63
+        bne .next
+.found  ldx #SL_LIFE
+        stx $3F
+        tax                     ; for its flags
+        rts
+
 ; CellFar: CellUnit in the drawing's slice, called from the life's, which it brings back.
 CellFar lda #SL_PAINT
         sta curslice

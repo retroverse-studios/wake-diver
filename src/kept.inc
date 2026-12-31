@@ -167,10 +167,18 @@ Kept    lda unit
         bcc .out
         jsr KeptAt
         ldy lat
-        jsr RamRd
-        sta lacc
-        tay
-        beq .step
+        jsr ScanKept
+        bne .found
+        sty lat                 ; none so far: on, or past the last
+        tya
+        bne .next
+        beq .done               ; always
+.found  cpy lat
+        beq .this
+        sty lat                 ; further on: is there still time for it?
+        bne .next               ; always
+.this   sta lacc
+        tax
         bmi .draw
         jsr SafeAt
         jsr RamRd
@@ -202,7 +210,7 @@ Kept    lda unit
         sta walls
 .step   inc lat
         bne .next
-        jsr SafeAt              ; all done: the last dive's are kept or gone
+.done   jsr SafeAt              ; all done: the last dive's are kept or gone
         lda #0
         jsr RamWr
         inc unit
