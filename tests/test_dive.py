@@ -662,8 +662,9 @@ class Rig:
             place = V.climb_place(V.CLIMB - 1 - c, down)
             got = {(x, y) for x, y in self.lab.picture(bank=self.z("front")) if y < 64 or y >= 72}
             want = V.cut_dots(place) | V.message_dots(NAMES.index("M_INTO" if down else "M_ONTO"))
+            gone = V.cut_dots(place) | V.message_dots(NAMES.index("M_OUT"))     # the last breath, on the ladder
             self.cuts += 1
-            if got != want:
+            if got != want and not (self.z("state") == 1 and got == gone):
                 self.wrong.append(("the climb", place, len(got - want), len(want - got), sorted(got ^ want)[:6]))
             self.places.append((down, place))
 
