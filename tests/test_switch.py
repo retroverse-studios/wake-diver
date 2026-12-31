@@ -1,4 +1,4 @@
-"""Check the right difficulty switch: B is the shimmer, A the steady picture.
+"""Check the right difficulty switch: B is the steady picture, A the shimmer.
 
     python3 tests/test_switch.py
 
@@ -47,8 +47,8 @@ def main():
     lab, seen = play(moved)
     for (flick, desc, front), a, where in zip(seen, moved, ("the title", "the title", "the dive", "the dive",
                                                               "after a step and a turn", "after a step and a turn")):
-        r.append((flick == (0 if a else 1), f"{where}, switch at {'A' if a else 'B'}: flicker is {flick},"
-                                              f" {'steady' if a else 'the shimmer'}"))
+        r.append((flick == (1 if a else 0), f"{where}, switch at {'A' if a else 'B'}: flicker is {flick},"
+                                              f" {'the shimmer' if a else 'steady'}"))
     r.append((seen[0][1] == 0xFE and seen[2][1] == 0, f"the pushes reached the title (desc ${seen[0][1]:02X})"
                                                       f" and the dive (desc {seen[2][1]})"))
     still, _ = play([False] * len(moved))

@@ -74,7 +74,7 @@ Colours lda stung
         ldx item
         beq .wcol
         dex
-        bne .lcol               ; how to play, the log and the settings: yellow
+        bne .lcol               ; how to play, the log and the settings: yellow, as PRESS FIRE is
         ldx skill               ; a level or a wreck in a colour of its own
         lda LevelCol,x
         bne .lcol               ; always
@@ -792,9 +792,9 @@ Lines   lda item
             ERR
         ENDIF
 
-; the descent: the name, the flag, the boat and the surface, four bands of
+; the title and the descent: the name, the flag and PRESS FIRE beside it, the boat and the surface, four bands of
 ; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
-Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
+Depths  .byte $0E,ACT_COL,$9E,$9A,$98,$96,$94,$F4,$00,$08
 LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
 WreckCol .byte $9C,$3C,$CC,$6C,$5C,$0A  ; in the order of WRECKS: sea blue, lamplight, weed, violet, pink, grey
 ACT_COL = $1E                   ; what the stick or fire does

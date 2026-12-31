@@ -1,11 +1,11 @@
 """Check the steady picture against the shimmer, dot for dot and colour for colour.
 
-    python3 tests/test_steady.py build/wake-diver.bin build/steady-test.bin
+    python3 tests/test_steady.py build/solid-test.bin build/wake-diver.bin
 
-The right difficulty switch chooses the picture: B draws half the columns a
-frame (the shimmer), A draws all of them on every frame in scanlines. The
-second ROM is the same cartridge built with -DFORCE_STEADY=1, which keeps the
-steady picture whatever the switch says, because the checker cannot move the
+The right difficulty switch chooses the picture: A draws half the columns a
+frame (SOLID, the shimmer), B draws all of them on every frame (SCANLINES). The
+first ROM is the same cartridge built with -DFORCE_SOLID=1, which keeps the
+shimmer whatever the switch says, because the checker cannot move the
 switch. Both are played the same way in the atari-2600 skill's checker.
 
 At each scene two frames running are looked at. A shimmer frame shows the

@@ -112,21 +112,21 @@ def main():
 
     # down again: the picture
     rig.tap(stick="D")
-    at = z("item") == 2 and rig.shows("M_PICTURE", "M_SHIMMER") and z("flicker") == 1 and z("zc", 9) == SET_COL
+    at = z("item") == 2 and rig.shows("M_PICTURE", "M_STEADY") and z("flicker") == 0 and z("zc", 9) == SET_COL
     rig.tap(stick="R")
-    steady = z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
+    solid = z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
     rig.right_a = True              # the switch turns over what the menu set
     rig.tap()
-    both = z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
+    both = z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
     rig.right_a = False
     rig.tap()
-    back = z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
+    back = z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
     rig.tap(stick="L")
-    shim = z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
+    lines = z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
     rig.tap(stick="L")
-    r.append((at and steady and both and back and shim and z("flicker") == 0 and rig.shows("M_PICTURE", "M_STEADY")
+    r.append((at and solid and both and back and lines and z("flicker") == 1 and rig.shows("M_PICTURE", "M_SHIMMER")
               and z("skill") == 0,
-              "down is PICTURE: right and left change SHIMMER to STEADY and back, and so does the right"
+              "down is PICTURE: right and left change SCANLINES to SOLID and back, and so does the right"
               " difficulty switch, the line always saying what is drawn"))
 
     # down again: the sound
@@ -197,7 +197,7 @@ def main():
     # RESET keeps what was set
     rig.go(3, reset=True)
     rig.go(120)
-    r.append((z("desc") == TITLE and z("flicker") == 0 and z("opts") & 0x81 == 0x01 and z("skill") == 0,
+    r.append((z("desc") == TITLE and z("flicker") == 1 and z("opts") & 0x81 == 0x01 and z("skill") == 0,
               "RESET keeps the picture and the level as they were set"))
 
     # fire dives from any of the four, and the dive with the sound off is the

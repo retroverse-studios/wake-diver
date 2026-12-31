@@ -1448,8 +1448,8 @@ MESSAGES = [
     ("M_SOUND", "{ SOUND }"),
     ("M_HOW", "{ HOW TO PLAY }"),
     ("M_LOG", "{ YOUR DIVE LOG }"),
-    ("M_SHIMMER", "< SHIMMER >"),
-    ("M_STEADY", "< STEADY >"),
+    ("M_SHIMMER", "< SOLID >"),
+    ("M_STEADY", "< SCANLINES >"),
     ("M_ON", "< ON >"),
     ("M_OFF", "< OFF >"),
     ("M_SHOW", "FIRE: SHOW ME"),              # for how to play, and the log
@@ -1850,7 +1850,7 @@ def descent_dots(step, legs=None, skill=1, wreck=0, item=0, lower=None):
 # name, with a mark for each of her six wrecks in the order she marked them.
 # A wreck in the cartridge is a square, one still to come a cross. The wreck
 # chosen blinks (src/life.inc), and the lines under the chart name it.
-CHART_TOP = 8
+CHART_TOP = 10                  # the row under the first zone's (ZoneOf, src/cart_fixed.inc)
 CALDER = [("KITTIWAKE", 152, -18), ("WICK", -50, 46), ("PLENTY", 15, 36.5), ("EVENSONG", 62, -24),
           ("DULCIE MAY", -91, -1), ("NO NAME", 128, -57)]      # as on the web page
 

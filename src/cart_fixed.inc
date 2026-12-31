@@ -10,7 +10,8 @@
 ;   Far       call a routine in another slice
 
 ; The zone of each row, by the kernel's index, 79 - row: ten bands of eight
-; rows. Zones 0 to 7 are the view from the top, 8 the air bar, 9 the words.
+; rows, but for the first, which has two of the second's: the title's letters are ten tall.
+; Zones 0 to 7 are the view from the top, 8 the air bar, 9 the words.
         IF >* != >(* + 79)      ; the table must lie in one page
             ALIGN 256, $FF
         ENDIF
@@ -22,8 +23,8 @@ ZoneOf  ds 8, 9
         ds 8, 4
         ds 8, 3
         ds 8, 2
-        ds 8, 1
-        ds 8, 0
+        ds 6, 1
+        ds 10, 0
         IF >ZoneOf != >(ZoneOf + 79)
             ECHO "ZoneOf crosses a page: the kernel's ldx would take a cycle more"
             ERR
@@ -299,8 +300,8 @@ InitAny lda opts
         ora #OPT_SEEN
         sta opts
         rts
-; The right difficulty switch chooses the picture: B the shimmer, A steady,
-; or the other way about once the title's menu has turned it over (opts).
+; The right difficulty switch chooses the picture: B scanlines, which are
+; steady, and A solid, which shimmers, or the other way about once the title's menu has turned it over (opts).
 ; It is read in the second spell only, after the picture, so the frame's
 ; kernel and the place the kit put the players for it always agree.
 ; Before the first spell's work, the log takes down the last turn (src/log.inc).
@@ -311,13 +312,15 @@ WorkAny tax
         lda #0
         beq .go                 ; always
 .second
-    IFNCONST FORCE_STEADY       ; a test build keeps flicker 0: steady whatever the switch says
-        lda SWCHB               ; bit 7: the right difficulty switch at A, the steady picture
+    IFCONST FORCE_SOLID         ; a test build is solid whatever the switch says
+        lda #1
+        sta flicker
+    ELSE
+        lda SWCHB               ; bit 7: the right difficulty switch at A, the solid picture
         asl
         lda #0
         adc opts                ; bit 0: the title's menu turned it over
         and #1
-        eor #1
         sta flicker
     ENDIF
         lda desc

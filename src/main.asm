@@ -123,7 +123,7 @@ KIT_NO_DOTS     = 1
 KIT_NO_HELP     = 1
 ; Both of the kit's pictures, and its variable flicker to choose between them
 ; each frame (kit/KIT.md, "Scanlines, not flicker"). WorkAny sets it from the
-; right difficulty switch: B is the shimmer, A the steady picture.
+; right difficulty switch: B is the steady picture, A the shimmer.
 KIT_DISPLAY_SWITCH = 1
 
         include "kit_defs.inc"
