@@ -5,7 +5,8 @@
 ; The rules leave it word of the last turn: which way you swam or that you tapped fire (way), and what
 ; had you or what you did (bitten, biteel, hitcut, woketank). It does one thing a frame: the turn, then
 ; the air that has gone, then the end of the dive. A turn takes many frames to draw, so it is always
-; done before the next.
+; done before the next. A dive that ends with no air left is written down, but never offered: only the
+; dives you come back from go in the log.
 WAY_NONE = $80
 WAY_SHUT = $81
 LG_FULL  = 111                  ; whole bytes, after which nothing more goes in: tools/report.py's FULL
@@ -304,9 +305,13 @@ LgWr    stx rp
         SUBROUTINE
 LogEnd  lda #WAY_SHUT
         sta way
+        lda state               ; only a dive you came back from goes in the log
+        cmp #1
+        beq .lost
         lda opts
         ora #OPT_LOG
         sta opts
+.lost
         lda #$FF
         ldy #6
         jsr LgForce
@@ -326,7 +331,7 @@ LogEnd  lda #WAY_SHUT
         adc #PK_EDITION * 32
         ldx #<LG_DATA
         jsr LgWr
-        lda state               ; 2: home
+        lda state               ; 2 or 3: home
         lsr                     ; 1 home, 0 not, and carry the other way about
         lsr
         ror

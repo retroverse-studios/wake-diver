@@ -36,6 +36,8 @@ Michael agreed the next two on 2026-12-01.
 
 Michael agreed this on 2026-12-01, after playing the two-deck Kittiwake.
 
+**14, changed 2026-12-31. Up with nothing but the map.** Michael asked whether you could dive, map some, come back, fill the tank and dive again. Now you can: back at the hatch without the salvage the words say FIRE: CLIMB OUT, and a tap of fire takes you up. The squares you swam are on your map the next time you dive that wreck. Run out of air, or press RESET, and that dive's new squares are lost, with those from earlier dives kept. The last wreck's doorways move, so her map always starts blank. The maps last until the cartridge is switched off. Only a dive you come back from can go in the dive log (his choice, the same day: "kinda like in real life"). The code is in `src/kept.inc`. On trial in a test cartridge. The first rule was:
+
 **14. No going home empty-handed.** The hatch takes you aboard only with the salvage. Short of air without it, the dive ends when the air does, or RESET starts again.
 
 Michael chose these on 2026-12-01.

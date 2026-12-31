@@ -274,7 +274,7 @@ PkFix   ldx QI
 
         include "pack.inc"
 
-        ECHO "slice 22, the message:", [$F7F9 - *]d, "bytes free"
+        ECHO "slice 27, the words, the doorways and the message:", [$F7F9 - *]d, "bytes free"
         ds [$F7F9 - *], $FF
 MsHop   sta curslice            ; to slice A: both slices of the code's page have this at one address
         sta $3F

@@ -3,7 +3,8 @@
     python3 tests/test_log.py [dives [first]]       the Kittiwake; WRECK=1 to 5 for the others, as for test_dive.py
 
 Whole dives are swum with the joystick in the lab kit's cycle-exact 6507 beside the rules in Python, at
-each level: some straight for the salvage and home, some at random, some after the creatures. From the
+each level: some straight for the salvage and home, some at random, some after the creatures, and some
+out for a look and back up without the salvage. A dive that runs out of air must offer no log. From the
 model come the letters the log should be. Then fire goes to the title, on YOUR DIVE LOG, and fire again
 shows the QR code: the cartridge's letters must be those, and its squares those of the same code made in
 Python. Fire goes back, and the next dive is swum. Every piece of work's time is checked against what is
@@ -56,14 +57,14 @@ class Rig(T.Rig):
             before = SimpleNamespace(facing=m.facing, air=m.air, pos=m.pos, counts=Counter(m.counts))
             over = m.state
             real(key, *rest)
-            if not over:
+            if not over and m.state != 3:       # climbing out is no turn
                 self.log.push(before, m, key)
         m.push = push
 
     def link(self):
         """The letters this dive should have."""
         m = self.model
-        return R.pack(dict(wreck=T.WRECK, level=m.skill, home=m.state == 2, got=m.got, air=m.air, lamp=self.lamps,
+        return R.pack(dict(wreck=T.WRECK, level=m.skill, home=m.state >= 2, got=m.got, air=m.air, lamp=self.lamps,
                            current=self.current and V.WEED, wiring=m.jdir >> 3 if V.DOORS else 0,
                            depth=m.jwait // 3 if V.DOORS else 0, turns=self.log.turns))
 
@@ -87,6 +88,7 @@ class Rig(T.Rig):
         """From the dive's end: the title, the code, and back. -> what is wrong, and the frames it took."""
         for _ in range(6):
             self.frame()
+        self.keep(self.model)
         self.model = self.log = None
         self.fire()
         n = 0
@@ -126,6 +128,11 @@ def play(rig, q, how):
         if how == "long":                       # to and fro, breathing slowly
             k = "UD"[hold % 2] if m.air > 60 else T.route(m)
             hold += 1
+        elif how == "look":                     # out for a while, then back to the hatch and up
+            hold += 1
+            k = q.choice("UUUULRD") if hold < 22 else "W" if m.pos == T.START else T.route(m, T.START)
+            if hold == 1:
+                k = T.route(m)
         elif armed and T.HARPOON:
             k = T.route(m, T.HARPOON)
         elif how == "hunt" and hasattr(m, "aim") and V.HAS_SHARK and m.aim() and q.random() < .8:
@@ -152,7 +159,7 @@ def main(dives, start):
     r.append((not rig.z("opts") & OPT_LOG, "at power on there is no log to show"))
     for n in range(start, start + dives):
         q = random.Random(100 * T.WRECK + n)
-        how = ("home", "swim", "hunt")[n % 3]
+        how = ("home", "swim", "hunt", "look")[n % 4]
         rig.current = V.WEED and n % 2 == 1
         rig.bw = False
         level = (1, 2, 2, 0, 2, 1, 2, 1, 0)[n % 9]
@@ -166,9 +173,20 @@ def main(dives, start):
         play(rig, q, how)
         rig.settle()
         m, want, kinds = rig.model, rig.link(), Counter(rig.log.turns)
-        seen += Counter({k: kinds[k] for k in kinds}) + Counter({"home" if m.state == 2 else "out of air": 1, "lamp": rig.lamps})
+        seen += Counter({k: kinds[k] for k in kinds}) + Counter({("no air", "home", "up without it")[m.state - 1]: 1, "lamp": rig.lamps})
         longest = max(longest, len(want))
         turns = rig.log.turns
+        if m.state == 1:                        # not one to keep: the title does not offer it
+            rig.keep(m)
+            rig.model = rig.log = None
+            rig.fire()
+            while rig.z("desc") != T.TITLE or rig.z("barpart"):
+                rig.frame()
+            if rig.z("opts") & OPT_LOG or rig.z("item"):
+                wrong.append((n, "a dive with no air left was offered as a log", rig.z("item")))
+            continue
+        if os.environ.get("LINKS"):
+            print("link", want)
         on, (letters, squares), frames = rig.code()
         took.append(frames)
         if on != T.ITEM_LOG:
@@ -192,7 +210,7 @@ def main(dives, start):
               + ", ".join(f"{k.lower()} {c}" for k, c in sorted(tally.items()) if c) + f"; the longest log {longest} letters of {R.MOST}"
               + "".join(f"\n        {w}" for w in wrong[:6])))
     r.append((not rig.wrong, f"the title, its menu and the dives as test_dive.py has them{'; NOT: ' + str(rig.wrong[:4]) if rig.wrong else ''}"))
-    r.append((max(took) < 300, f"the code is drawn {max(took) / 60:.1f} seconds after fire, at most"))
+    r.append((took and max(took) < 300, f"the code is drawn {max(took or [0]) / 60:.1f} seconds after fire, at most"))
     z, rom = rig.lab.sym, rig.lab.rom
     for name, (table, i) in NEEDS.items():
         need = rom[z[PIECES[name]] * 0x800 + z[table] - 0xF000 + i]
@@ -204,4 +222,4 @@ def main(dives, start):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 3, int(sys.argv[2]) if len(sys.argv) > 2 else 0)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 4, int(sys.argv[2]) if len(sys.argv) > 2 else 0)

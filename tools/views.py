@@ -13,7 +13,7 @@ Also drawn here: the map screens, one for each deck, as they are before
 anywhere has been swum, the descent from the boat, and the ship cut open with
 the diver on the ladder, for a climb.
 
-Writes views.bin and over.bin (2 slices each), hud.bin (5), charts.bin (3, two
+Writes views.bin and over.bin (2 slices each), hud.bin (5 and part of the next), charts.bin (3, two
 charts to a slice), drop.bin, cut.bin and each wreck's map_NAME.bin, its two
 decks' maps (1 slice each), coretab_NAME.inc (the maze and the rules' numbers) and
 painttab.inc (the drawing's tables). The test imports this module and compares
@@ -1427,6 +1427,10 @@ MESSAGES = [
     ("M_END0", "ABOARD. NO SIGN OF HER"),
     ("M_END1", "ABOARD. SHE WENT ON."),
     ("M_END2", "SHE MEANT TO GO ON."),
+    # back at the hatch without the salvage, and up: the map of the last wreck is never kept
+    ("M_CLIMB", "FIRE: CLIMB OUT"),
+    ("M_KEPT", "MAP KEPT. PRESS FIRE"),
+    ("M_UPSAFE", "BACK UP. PRESS FIRE"),
     # the title's bottom line: the level, in the order of the levels, and what
     # takes its place on the way down. The spaces keep the word in the middle.
     ("M_EASY", "  EASY >"),
@@ -2117,7 +2121,7 @@ def build(out):
 
     over, table = overlays()
 
-    # hud.bin, five slices: each message is 12 columns of 8 rows (72 to 79),
+    # hud.bin, five slices and the start of the next: each message is 12 columns of 8 rows (72 to 79),
     # bottom first, padded to 128 bytes. After the overlays go the bar's label,
     # and its two right-hand columns for 0 to 3 spears.
     hud = []
@@ -2126,7 +2130,8 @@ def build(out):
         for c in range(12):
             hud += pack(d, c, 72, 79)
         hud += [0xFF] * 32
-    assert len(hud) <= 5 * SLICE
+    assert 5 * SLICE < len(hud) <= 6 * SLICE
+    hud_end = len(hud) - 5 * SLICE
     extra = len(over) // SLICE
     assert len(over) + 80 <= (extra + 1) * SLICE <= 2 * SLICE
     label = len(over) - extra * SLICE
@@ -2169,7 +2174,7 @@ def build(out):
         cut += cut_window(place)
     assert CUT_TOP - 4 >= 0 and CUT_TOP + CUT_TRAVEL - 1 + 11 <= 63
 
-    files = [("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 5), ("drop.bin", drop, 1),
+    files = [("views.bin", views, 2), ("over.bin", over, 2), ("hud.bin", hud, 6), ("drop.bin", drop, 1),
              ("cut.bin", cut, 1)]
     files.append(("charts.bin", pairs([screen(chart_dots(n)) for n in range(len(WRECKS))]), len(WRECKS) // 2))
     with open(os.path.join(out, "charttab.inc"), "w") as f:
@@ -2184,10 +2189,11 @@ def build(out):
         files.append((f"map_{w['name']}.bin", pairs([screen(map_base(deck)) for deck in (0, 1)]), 1))
     use(0)
     with open(os.path.join(out, "views_end.inc"), "w") as f:
-        f.write(f"; Made by tools/views.py. Do not edit. Where the views end in their second slice: code follows.\nVIEWS_END = {len(views) - SLICE}\n")
+        f.write(f"; Made by tools/views.py. Do not edit. Where the views end in their second slice: code follows.\nVIEWS_END = {len(views) - SLICE}\n"
+                f"; And where the words end in their sixth: code follows there too.\nHUD_END = {hud_end}\n")
     for name, data, slices in files:
         with open(os.path.join(out, name), "wb") as f:
-            f.write(bytes(data) if name == "views.bin" else padded(data, slices, name))
+            f.write(bytes(data) if name in ("views.bin", "hud.bin") else padded(data, slices, name))
 
     def bits(solid):        # a bit a square, the leftmost of eight in bit 7
         return [sum(0x80 >> i for i in range(8) if solid[at + i]) for at in range(0, len(solid), 8)]

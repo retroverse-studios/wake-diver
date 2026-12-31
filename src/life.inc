@@ -735,6 +735,7 @@ MsgColour .byte $0E,$1E,$3A,$5A,$5A,$1E,$0E,$0E,$5A,$1E,$0E,$0E,$0E
         .byte $0E,$0E,$3A,$5A,$3A,$5A,$5A,$0E   ; hush, asleep, up, get clear, comes, woke, barged, settle
         .byte $0E,$0E,$0E,$0E,$0E               ; Calder came this way, how deep she lies
         .byte $1E,$1E,$1E,$1E,$1E,$1E,$1E       ; her lamp, slate seen and found, her tank, the endings
+        .byte $0E,$1E,$1E               ; climb out, and up without the salvage
         IF * - MsgColour != M_EASY
             ECHO "MsgColour needs a colour for each message before M_EASY"
             ERR

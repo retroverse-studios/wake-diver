@@ -217,6 +217,40 @@ RamWr   stx $3E
         stx $3F
         rts
 
+; ClearKept: 16 squares of every wreck, up to X, not swum. X is 16 less. Called from the life's slice.
+        SUBROUTINE
+ClearKept
+        ldy #15
+.clear  lda #RAM_KEPT
+        sta $3E
+        lda #0
+        jsr .pages
+        lda #RAM_KEPT + 1
+        sta $3E
+        lda #0
+        jsr .pages
+        dex
+        dey
+        bpl .clear
+        lda #SL_LIFE
+        sta $3F
+        rts
+.pages  sta $F400,x
+        sta $F500,x
+        sta $F600,x
+        sta $F700,x
+        rts
+
+; CellFar: CellUnit in the drawing's slice, called from the life's, which it brings back.
+CellFar lda #SL_PAINT
+        sta curslice
+        sta $3F
+        jsr CellUnit
+        lda #SL_LIFE
+        sta curslice
+        sta $3F
+        rts
+
 ; Play: start sound effect A.
         SUBROUTINE
 Play    sta sfx
@@ -256,6 +290,7 @@ InitAny lda opts
 ; Before the first spell's work, the log takes down the last turn (src/log.inc).
 WorkAny tax
         bne .second
+        FARCALL SL_LIFE, Hatch
         FARCALL SL_LOG, LogWork
         lda #0
         beq .go                 ; always
@@ -268,8 +303,11 @@ WorkAny tax
         and #1
         eor #1
         sta flicker
-        txa                     ; which spell of work, for the rules
     ENDIF
+        lda desc
+        beq .down
+        FARCALL SL_LIFE, Kept
+.down   lda #1                  ; which spell of work, for the rules
 .go     ldx wreck
         stx curslice
         stx $3F

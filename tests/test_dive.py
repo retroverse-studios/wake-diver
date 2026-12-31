@@ -70,9 +70,10 @@ SET_COL = 0x0C                  # and when the menu is not on the level
 class Dive:
     """The rules, as src/dive.inc has them."""
 
-    def __init__(self, skill=NORMAL, lamp=True, current=False, rnd=None):
+    def __init__(self, skill=NORMAL, lamp=True, current=False, rnd=None, kept=()):
         """rnd: the cartridge's random number as the dive starts, which sows
-        the weed. current: the left difficulty switch at A."""
+        the weed. current: the left difficulty switch at A. kept: squares on the
+        map from the dives before."""
         self.skill, self.lamp, self.current = skill, lamp, current
         self.pos, self.facing = START, V.START_DIR
         self.jpos, self.jdir, self.jwait = V.find("J"), V.STEP[V.JELLY_DIR] if V.HAS_JELLY else 0, 0
@@ -90,7 +91,7 @@ class Dive:
         self.state, self.got, self.air, self.event = 0, 0, AIR_FULL, None
         self.weed = 0                   # a bit a spot, 1 grown
         self.counts = Counter()
-        self.swum = set()
+        self.swum, self.left = set(kept), False         # left: you have swum off the hatch's square
         self.look()                     # the first view is drawn before the weed grows
         if V.WEED and rnd is not None:
             for k in range(16):
@@ -436,7 +437,11 @@ class Dive:
             self.state = 2
 
     def push(self, k, rnd=None):
-        self.act(k, rnd)
+        if k == "W" and self.msg == "M_CLIMB" and not self.state:
+            self.state = 3              # up, without the salvage: no turn is taken
+            self.counts["climbed out"] += 1
+        else:
+            self.act(k, rnd)
         self.look()
 
     def where(self):
@@ -452,6 +457,7 @@ class Dive:
 
     def look(self):
         self.swum.add(self.pos)
+        self.left |= self.pos != START
         eel = 0 if self.eel == EEL_DEAD else self.eel
         blocks = self.blockers() if V.KELP else self.grown()
         *view, seen = V.look(self.pos, self.facing, self.where(), eel, self.lamp, blocks)
@@ -462,6 +468,8 @@ class Dive:
             self.msg, self.red = "M_OUT", 1
         elif self.state == 2:
             self.msg = ("M_END0", "M_END1", "M_END1", "M_END2")[self.trail] if V.FINDS else "M_WIN"
+        elif self.state == 3:
+            self.msg = "M_UPSAFE" if V.DOORS else "M_KEPT"
         else:
             self.red = int(((V.HAS_JELLY or V.SHARK2) and jelly == 1) or shark == 1 or (hole == 1 and eel == 2))
             event = self.event
@@ -482,6 +490,8 @@ class Dive:
                 "M_BACK" if self.got else
                 V.START_SAYS if self.pos == START else
                 "M_CALM" if self.air >= 128 else "M_HALF" if self.air >= AIR_LOW else "M_LOW")
+            if self.pos == START and self.left and not self.got and not self.red:
+                self.msg = "M_CLIMB"
 
     def set_lamp(self, on):
         """The Colour/B&W switch: not a turn."""
@@ -588,9 +598,10 @@ def drifting(lab):
     return out
 
 
-PIECES = ["DropUnit", "Show", "BaseUnit", "CellUnit", "ViewUnit", "ObjUnit", "BarUnit", "WordUnit", "Flip",
+PIECES = ["DropUnit", "Show", "BaseUnit", "KeptUnit", "CellUnit", "ViewUnit", "ObjUnit", "BarUnit", "WordUnit", "Flip",
           "CutUnit", "CBarUnit", "CWordUnit", "CShow", "ChartUnit"]
 TIMED = {name: "SL_PAINT" for name in PIECES + ["BarPart", "MapBlink", "MarkXor", "LineUnit"]}
+del TIMED["KeptUnit"]           # never run: Kept, in the life's slice, does its work
 TIMED["Drift"] = TIMED["Lower"] = "SL_LIFE"     # name: its slice, or the build's name for it
 TIMED[NEWVIEW] = RULES
 if WRECK:
@@ -615,6 +626,7 @@ class Rig:
         self.marks = set()
         self.watch()
         self.model = None
+        self.kept = set()           # this wreck's squares, from the dives you came back from
         self.tick = 0
         self.dives = []
         self.skill = NORMAL
@@ -757,9 +769,15 @@ class Rig:
         old, self.model = self.model, None
         if old:
             self.dives.append(old)
+            self.keep(old)
         for _ in range(3):
             self.frame(**how)
         self.title()
+
+    def keep(self, dive):
+        """What a dive leaves on this wreck's map. The last wreck's doorways move, so nothing."""
+        if dive.state >= 2 and not V.DOORS:
+            self.kept = set(dive.swum)
 
     def title(self):
         """Wait for the title to be up, its lines written, and this test's
@@ -824,7 +842,7 @@ class Rig:
 
     def dive(self):
         """The descent is over: the model starts, and the weed grows, this frame."""
-        self.model = Dive(self.skill, not self.bw, self.current, self.z("rnd"))
+        self.model = Dive(self.skill, not self.bw, self.current, self.z("rnd"), self.kept)
         if V.DOORS:
             self.rewired[self.model.jdir >> 3, self.model.depth] += 1
         self.tick = self.z("airtick")

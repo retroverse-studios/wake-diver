@@ -46,7 +46,7 @@ DrawSome
         bcc .found
         iny
         bne .kind
-.found  cpy #5                  ; an overlay's column: is there one?
+.found  cpy #6                  ; an overlay's column: is there one?
         bne .timed
         txa
         sec
@@ -98,17 +98,19 @@ DrawSome
 .out    rts
 
 ; The kinds of piece: where each kind's numbers end, the ticks of 64 cycles
-; one needs (its longest time plus two: tests/test_dive.py measures them),
-; and its routine. The kinds: the descent's picture, show it, the map, a square
+; one needs (its longest time plus two: tests/test_dive.py measures them. The view's
+; has the way out of the work besides: two often follow each other to a spell's end),
+; and its routine. The kinds: the descent's picture, show it, the map, the squares
+; of earlier dives (never time for it: Kept in src/kept.inc does it), a square
 ; on the map, the view, an overlay, the bar, the words, show the view.
-UnitEnd .byte U_SHOW, U_BASE, U_CELL, U_VIEW, U_OBJ, U_BAR, U_WORDS, U_FLIP, U_CUT, U_CBAR, U_CWORDS
+UnitEnd .byte U_SHOW, U_BASE, U_KEPT, U_CELL, U_VIEW, U_OBJ, U_BAR, U_WORDS, U_FLIP, U_CUT, U_CBAR, U_CWORDS
         .byte U_CSHOW, U_END, U_LOOK
-UnitTime .byte 22,    10,     22,     30,     20,    30,    32,      26,     12,    22,    30
+UnitTime .byte 22,    10,     22,    127,     30,     23,    30,    32,      26,     12,    22,    30
         .byte 32,       14,    22
-UnitLo  .byte <(DropUnit-1), <(Show-1), <(BaseUnit-1), <(CellUnit-1), <(ViewUnit-1)
+UnitLo  .byte <(DropUnit-1), <(Show-1), <(BaseUnit-1), 0, <(CellUnit-1), <(ViewUnit-1)
         .byte <(ObjUnit-1), <(BarUnit-1), <(WordUnit-1), <(Flip-1), <(CutUnit-1), <(CBarUnit-1)
         .byte <(CWordUnit-1), <(CShow-1), <(ChartUnit-1)
-UnitHi  .byte >(DropUnit-1), >(Show-1), >(BaseUnit-1), >(CellUnit-1), >(ViewUnit-1)
+UnitHi  .byte >(DropUnit-1), >(Show-1), >(BaseUnit-1), 0, >(CellUnit-1), >(ViewUnit-1)
         .byte >(ObjUnit-1), >(BarUnit-1), >(WordUnit-1), >(Flip-1), >(CutUnit-1), >(CBarUnit-1)
         .byte >(CWordUnit-1), >(CShow-1), >(ChartUnit-1)
 

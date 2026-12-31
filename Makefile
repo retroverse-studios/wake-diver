@@ -79,6 +79,12 @@ test: $(ROM)
 	$(PY) tests/test_colours.py
 	$(PY) tests/test_switch.py
 	$(PY) tests/test_menu.py
+	$(PY) tests/test_kept.py
+	WRECK=1 $(PY) tests/test_kept.py
+	WRECK=2 $(PY) tests/test_kept.py
+	WRECK=3 $(PY) tests/test_kept.py
+	WRECK=4 $(PY) tests/test_kept.py
+	WRECK=5 $(PY) tests/test_kept.py
 	$(PY) tests/test_log.py
 	WRECK=1 $(PY) tests/test_log.py
 	WRECK=2 $(PY) tests/test_log.py

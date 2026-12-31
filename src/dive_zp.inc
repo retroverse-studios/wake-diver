@@ -34,7 +34,7 @@ event   ds 1                    ; the message the last turn earned, $FF none
 walls   ds 1                    ; hull round pos: 1 north, 2 east, 4 south, 8 west
 ; a new dive sets these to 0, from FRESH to FRESHEND
 FRESH
-state   ds 1                    ; 0 diving, 1 out of air, 2 got home
+state   ds 1                    ; 0 diving, 1 out of air, 2 got home, 3 came up without the salvage
 got     ds 1                    ; 1 once the salvage is aboard
 airtick ds 1
 barpart ds 1                    ; 0, or 1 + the next part of the bar to redraw on screen. At the
@@ -74,7 +74,9 @@ t3      = pDH                   ; a byte of the kit's multiply, which this cartr
 ; and more of them, for what the title's menu sets. A new dive keeps opts.
 opts    = pSL                   ; bit 0: the picture is the other of what the right difficulty switch says.
                                 ; Bit 1: the picture as the title last saw it, set the shimmer. Bit 7: no sound.
-                                ; Bit 2: a dive's log is there to show. Bit 3: the title has been up
+                                ; Bit 2: a dive's log is there to show. Bit 3: the title has been up.
+                                ; Bit 4: you have swum off the hatch's square. Bit 5: the kept squares are clean.
+                                ; Bit 6: Hatch has seen to this view
 item    = pSL+1                 ; the title's menu: 0 on the wreck, 1 the level, 2 the picture, 3 the sound,
                                 ; 4 how to play, ITEM_LOG the last dive's log
 line    = pDL                   ; 2: the messages of the title's lower line and its upper, from Lines (src/life.inc)

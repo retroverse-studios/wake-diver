@@ -32,11 +32,11 @@ SL_DROP         = 14            ; the descent's picture, and the diver on the li
 SL_CUT          = 15            ; the ship cut open, and the diver on the ladder
 SL_DULCIE       = 16            ; the Dulcie May's controls and rules
 SL_NONAME       = 20            ; the last wreck's controls and rules
-SL_XDOORS       = 22            ; and her doorways (src/doors.inc)
+SL_XDOORS       = 27            ; and her doorways (src/doors.inc)
 SL_HOW          = 18            ; room 1: how to play, and the manual's QR code
 SL_CODE         = 19            ; room 2: the last dive's log as a QR code,
-SL_MESS         = 22            ; and what makes its message, after the doorways
-SL_HUD          = 23            ; 23 to 27: the words
+SL_MESS         = 27            ; and what makes its message, after the doorways
+SL_HUD          = 22            ; 22 to 27: the words, the last few before the doorways
 SL_CHART        = 28            ; 28 to 30: Calder's chart with each wreck chosen, two to a slice
 SECOND          = $04           ; the high byte of how far into its slice a second picture starts
 
@@ -44,11 +44,15 @@ MAP_BANK        = 2             ; RAM banks 0 and 1 hold the view, 2 the main de
                                 ; hold's: bit 1 of the bank on screen says the map is up
 RAM_LOG         = 4             ; the log of the dive (src/log.inc)
 RAM_QR          = 5             ; and its QR code's message
+RAM_KEPT        = 6             ; 6 and 7: the squares swum in each wreck (src/kept.inc)
 ROOM_HOW        = 1
 ROOM_LOG        = 2
 ITEM_HOW        = 4             ; the title's menu: how to play, and the last dive's log
 ITEM_LOG        = 5
 OPT_LOG         = $04           ; bits of opts: there is a log to show,
+OPT_LEFT        = $10           ; you have swum off the hatch's square this dive,
+OPT_NOTED       = $40           ; Hatch has seen to the view being drawn,
+OPT_CLEAN       = $20           ; the squares swum have been cleared since power on,
 OPT_SEEN        = $08           ; and the title has been up since power on
 HOLD            = 20            ; frames of fire that make a hold, not a tap
 AIR_FULL        = 255
@@ -80,17 +84,19 @@ SPLASH_LEN      = 36
 U_DROP          = 0             ; 30: the descent's picture
 U_SHOW          = 30            ; show it
 U_BASE          = 31            ; 60: the maps as they start, the main deck's and the hold's
-U_CELL          = 91            ; the square just reached, onto the map
-U_VIEW          = 92            ; 24: half a column of the view each
-U_OBJ           = 116           ; 12: three things, four columns each
-U_BAR           = 128           ; the air bar
-U_WORDS         = 133           ; 3: the words
-U_FLIP          = 136           ; show it, once the descent and any climb are over
-U_CUT           = 137           ; 24: a climb: the ship cut open, half a column each
-U_CBAR          = 161           ; 5: its air bar
-U_CWORDS        = 166           ; 3: its words
-U_CSHOW         = 169           ; show it, and draw the view of the deck you climb to
-U_END           = 170           ; the end of the dive's pieces
+U_KEPT          = 91            ; the squares of earlier dives, onto the maps. The drawing stops here until
+                                ; Kept (src/kept.inc) has done them
+U_CELL          = 92            ; the square just reached, onto the map
+U_VIEW          = 93            ; 24: half a column of the view each
+U_OBJ           = 117           ; 12: three things, four columns each
+U_BAR           = 129           ; the air bar
+U_WORDS         = 134           ; 3: the words
+U_FLIP          = 137           ; show it, once the descent and any climb are over
+U_CUT           = 138           ; 24: a climb: the ship cut open, half a column each
+U_CBAR          = 162           ; 5: its air bar
+U_CWORDS        = 167           ; 3: its words
+U_CSHOW         = 170           ; show it, and draw the view of the deck you climb to
+U_END           = 171           ; the end of the dive's pieces
 U_CHART         = U_LOOK - 30   ; 30: Calder's chart, held fire at the title. Its last sets unit to $FF
 U_LOOK          = $FE           ; a turn taken: look round, in the next spell (NewView)
 TITLE           = $FE           ; desc: the title screen, waiting for fire
@@ -178,6 +184,7 @@ ZPEND
 
         SLICE SL_LIFE
         include "life.inc"
+        include "kept.inc"
         ECHO "slice 11, colour and sound:", [$F800 - *]d, "bytes free"
 
         SLICE SL_EVENSONG
@@ -211,12 +218,16 @@ ZPEND
         SLICE SL_NONAME + 1
         incbin "map_noname.bin"
 
-        SLICE SL_XDOORS
+        SLICE SL_HUD
+        incbin "hud.bin"        ; five slices, and the start of the next
+        IF SL_XDOORS != SL_HUD + 5 || SL_MESS != SL_XDOORS
+            ECHO "the doorways and the message come after the words, in their last slice"
+            ERR
+        ENDIF
+        org SL_XDOORS * $800 + HUD_END
+        rorg $F000 + HUD_END
         include "doors.inc"
         include "message.inc"
-
-        SLICE SL_HUD
-        incbin "hud.bin"        ; five slices
 
         SLICE SL_CHART
         incbin "charts.bin"     ; three slices
