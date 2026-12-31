@@ -63,8 +63,9 @@ def lfsr(r):
 AIR_TIME = V.air_time(V.DEPTHS[0] if V.DEPTHS else None)   # frames for each 1 of air that time takes,
                                 # by level: less, deeper. Where the depth is chosen each dive, the model has it
 AIR_LOW = 64
-LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's bottom line
-SET_COL = 0x0C                  # and when the menu is not on the level
+LEVEL_COL, SKIPS_COL = (0xCA, 0x1E, 0x46), 0x08              # the title's bottom line, on the level
+WRECK_COL = (0x9C, 0x3C, 0xCC, 0x6C, 0x5C, 0x0A)             # on the wreck, in the order of WRECKS
+SET_COL = 0x1E                  # and on anything else
 
 
 class Dive:
@@ -742,14 +743,15 @@ class Rig:
         return frames
 
     def words(self, what, title):
-        """The title blinks the menu's line over what it is set to, which is in
-        the level's colour when that is the level.
+        """The title has the menu's line in white over what it is set to: a wreck
+        or a level in a colour of its own, anything else in yellow.
         The descent shows "fire skips" under a black line. The bottom line is
         black while it is written, and no longer."""
         upper, lower = self.z("zc", 8), self.z("zc", 9)
-        want = (LEVEL_COL[self.skill] if self.item == 1 else SET_COL) if title else SKIPS_COL
+        want = ((WRECK_COL[self.z("wreck") // 4], LEVEL_COL[self.skill], SET_COL)[min(self.item, 2)]
+                if title else SKIPS_COL)
         self.hidden = 0 if lower else self.hidden + 1
-        if not (upper in (0x0E, 0x06) if title else upper == 0) or lower not in (want, 0) or self.hidden > 4:
+        if not (upper == 0x0E if title else upper == 0) or lower not in (want, 0) or self.hidden > 4:
             self.wrong.append((what, "the lines of words", upper, lower, [self.hidden]))
         if title:
             self.blinks.add(upper)
@@ -1167,9 +1169,9 @@ def main():
         rig.frame()
         legs.add(rig.title_check(f"the title, frame {n}"))
         still &= rig.z("desc") == TITLE and rig.z("air") == AIR_FULL and rig.z("pos") == START
-    results.append((still and legs == {0, 1} and rig.blinks == {0x0E, 0x06},
+    results.append((still and legs == {0, 1} and rig.blinks == {0x0E},
                     "the title waits for fire, with the cartridge's RAM scrambled, the diver's legs kick and "
-                    "the menu's line blinks"))
+                    "the menu's line is white"))
 
     # on WRECK, right and left choose the wreck: the title is drawn again for
     # it, and kept on screen meanwhile

@@ -33,7 +33,8 @@ ROM, SYM = (sys.argv[1:3] if len(sys.argv) > 2
 NAMES = [n for n, _ in V.MESSAGES]
 TITLE = 0xFE
 AUDV0, AUDV1 = 0x19, 0x1A
-SET_COL = 0x0C
+SET_COL = 0x1E
+WRECK_COL = (0x9C, 0x3C, 0xCC, 0x6C, 0x5C, 0x0A)
 LEVEL_COL = (0xCA, 0x1E, 0x46)
 SKILLS = ("M_EASY", "M_NORMAL", "M_HARD")
 WRECKS = ["M_W_" + w["name"].upper() for w in V.WRECKS]
@@ -84,17 +85,18 @@ def main():
     z = lab.z
     rig.go(120)
     r.append((z("desc") == TITLE and rig.shows("M_WRECK", "M_W_KITTIWAKE") and z("item") == 0
-              and z("zc", 9) == SET_COL,
-              "the title comes up with the menu on WRECK, and under it the Kittiwake"))
+              and z("zc", 8) == 0x0E and z("zc", 9) == WRECK_COL[0],
+              "the title comes up with the menu on WRECK in white, and under it the Kittiwake"))
 
     # right goes round the six wrecks, and left back
-    seen = []
+    seen, cols = [], []
     for k in "R" * len(WRECKS) + "L":
         rig.tap(stick=k)
         seen.append(z("wreck") // 4)
-    r.append((seen == [*range(1, len(WRECKS)), 0, len(WRECKS) - 1] and z("item") == 0
+        cols.append(z("zc", 9))
+    r.append((cols == [WRECK_COL[w] for w in seen] and seen == [*range(1, len(WRECKS)), 0, len(WRECKS) - 1] and z("item") == 0
               and rig.shows("M_WRECK", WRECKS[-1]),
-              f"on WRECK, right goes round the {len(WRECKS)} wrecks and left goes back: {seen}"))
+              f"on WRECK, right goes round the {len(WRECKS)} wrecks and left goes back, each in its colour: {seen}"))
     rig.tap(stick="R")
 
     # down: the level

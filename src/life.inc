@@ -68,19 +68,21 @@ Colours lda stung
         lda desc
         cmp #TITLE
         bne .down
-        lda frame               ; the title: "press fire" blinks, over the level in its colour
-        and #32
-        beq .lit
-        lda #$06
-        bne .blink
-.lit    lda #$0E
-.blink  sta zc+8
-        ldx skill
-        lda LevelCol,x
+        lda #$0E                ; the title: the menu's line white, and under it what it is set to:
+        sta zc+8
+        lda #ACT_COL
         ldx item
+        beq .wcol
         dex
-        beq .lcol
-        lda #SET_COL            ; not on the level
+        bne .lcol               ; how to play, the log and the settings: yellow
+        ldx skill               ; a level or a wreck in a colour of its own
+        lda LevelCol,x
+        bne .lcol               ; always
+.wcol   lda wreck
+        lsr
+        lsr
+        tax
+        lda WreckCol,x
 .lcol   sta zc+9
 .down   lda barpart             ; the lines part written: not shown yet
         beq .done
@@ -794,7 +796,8 @@ Lines   lda item
 ; water, the sea bed, "press fire" (the title's, not here) and "fire skips"
 Depths  .byte $0E,$0C,$9E,$9A,$98,$96,$94,$F4,$00,$08
 LevelCol .byte $CA,$1E,$46              ; easy, normal, hard
-SET_COL = $0C
+WreckCol .byte $9C,$3C,$CC,$6C,$5C,$0A  ; in the order of WRECKS: sea blue, lamplight, weed, violet, pink, grey
+ACT_COL = $1E                   ; what the stick or fire does
 ; Calder's chart: its name, the land in the map's colour, the wreck and its sea
 ChartZc .byte $0E,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,CHART_COL,$1E,$0A
 
