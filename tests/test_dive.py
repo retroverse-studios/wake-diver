@@ -664,6 +664,8 @@ class Rig:
         if lines != 262:
             lab.bad_frames.append((lab.n, lines))
         lab.n += 1
+        if V.DOORS and self.z("jdir") == 0xFF:
+            self.unwired = self.z("rnd")            # the doorways are wired in the frame after the last of these
         t = self.z("airtick")
         if self.model and not self.model.state and t < self.tick:
             self.model.tick()
@@ -842,7 +844,9 @@ class Rig:
 
     def dive(self):
         """The descent is over: the model starts, and the weed grows, this frame."""
-        self.model = Dive(self.skill, not self.bw, self.current, self.z("rnd"), self.kept)
+        # A descent cut short at its very end is over before fire is let go: the doorways are wired already.
+        rnd = self.unwired if V.DOORS and self.z("jdir") != 0xFF else self.z("rnd")
+        self.model = Dive(self.skill, not self.bw, self.current, rnd, self.kept)
         if V.DOORS:
             self.rewired[self.model.jdir >> 3, self.model.depth] += 1
         self.tick = self.z("airtick")
