@@ -57,7 +57,7 @@ kbd { font: 600 13px ui-monospace, Menlo, Consolas, monospace; border: 1px solid
     <tr><td><kbd>P</kbd></td><td>The picture, in scanlines or solid</td></tr>
     <tr><td><kbd>M</kbd></td><td>Sound</td></tr>
   </table>
-  <p>On the title, up and down go round the menu and left and right change it. Space dives. A gamepad works too. On a phone, the left of the screen is the stick and the right is the button.</p>
+  <p>On the title, up and down go round the menu and left and right change it. Space dives. A gamepad works too. On a phone, drag on the right of the screen to move and tap the lower left for the button.</p>
   <button class="primary" id="help-close" type="button">Back to the game</button>
 </div>
 <div id="ready" aria-live="polite" hidden></div>
@@ -81,7 +81,7 @@ kbd { font: 600 13px ui-monospace, Menlo, Consolas, monospace; border: 1px solid
     canvas: $('tv'), rom: 'wake-diver.bin', worker: 'player/report-worker.js', keys: screen,
     report: { el: $('ready'), className: 'btn primary' }
   });
-  if (matchMedia('(pointer: coarse)').matches) status.textContent = 'The left of the screen is the stick. The right is the button.';
+  if (matchMedia('(pointer: coarse)').matches) status.textContent = 'Drag on the right of the screen to move. Tap the lower left for the button.';
   power.addEventListener('click', function () {
     power.disabled = true;
     status.textContent = 'Loading...';
