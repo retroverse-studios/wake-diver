@@ -191,7 +191,7 @@ You see the wreck through your mask, one square at a time.
 | Stick up | Swim one square forward |
 | Stick down | Swim one square back |
 | Stick left, right | Turn a quarter turn |
-| Tap the button | Wait one turn. With the harpoon and a target ahead, shoot |
+| Tap the button | Wait one turn. With the harpoon and a target ahead, shoot. Back at the hatch, climb out |
 | Hold the button | Your map, until you let go |
 | RESET | Back to the title |
 
