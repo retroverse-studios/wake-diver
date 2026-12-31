@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wake Diver</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #03101a; color: #e6f0f1; overflow: hidden;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { display: flex; flex-direction: column; }
+.stage { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+.screen { position: relative; background: #000; aspect-ratio: 4 / 3; width: min(100cqw, 133.333cqh); outline: none; overflow: hidden; touch-action: none; }
+.screen canvas { width: 100%; height: 100%; display: block; }
+.cover, .help { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; text-align: center; padding: 16px; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; opacity: .5; }
+.cover > :not(img) { position: relative; text-shadow: 0 1px 6px #000; }
+.cover p { margin: 0; }
+[hidden] { display: none !important; }
+button, a.btn { font: 600 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .04em; min-height: 38px; padding: 0 12px;
+  display: inline-flex; align-items: center; color: #e6f0f1; background: #0b2331; border: 1px solid #1b4254; border-radius: 3px; cursor: pointer; text-decoration: none; }
+button:hover, a.btn:hover { border-color: #92b2bc; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, a.btn:focus-visible { outline: 2px solid #e8b84a; outline-offset: 2px; }
+.primary, a.btn.primary { background: #e8b84a; border-color: #e8b84a; color: #141008; }
+#power { font-size: 20px; padding: 0 28px; min-height: 56px; text-shadow: none; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 8px; justify-content: center; align-items: center; border-top: 1px solid #1b4254; }
+.bar .off { color: #92b2bc; border-style: dashed; }
+#ready:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center; padding: 7px 8px; border-top: 1px solid #1b4254; }
+#ready p { margin: 0; }
+.help { position: fixed; z-index: 2; background: #03101a; overflow: auto; align-content: safe center; }
+.help table { border-collapse: collapse; text-align: left; }
+.help td { padding: 3px 10px 3px 0; vertical-align: top; }
+.help p { margin: 0; max-width: 34rem; }
+kbd { font: 600 13px ui-monospace, Menlo, Consolas, monospace; border: 1px solid #1b4254; border-radius: 3px; padding: 1px 6px; background: #0b2331; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Use the arrow keys and Space.">
+    <canvas id="tv"></canvas>
+    <div class="cover" id="cover">
+      <img src="title.png" alt="">
+      <button class="primary" id="power" type="button">Switch on</button>
+      <p id="status">Arrow keys to swim and turn. Space is the button.</p>
+    </div>
+  </div>
+</div>
+<div class="help" id="help" hidden>
+  <table>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Swim forward, back</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Turn</td></tr>
+    <tr><td>Tap <kbd>Space</kbd></td><td>Wait a turn, or shoot with the harpoon. At the hatch, climb out</td></tr>
+    <tr><td>Hold <kbd>Space</kbd></td><td>Your map</td></tr>
+    <tr><td><kbd>L</kbd></td><td>Your lamp, in the Wick</td></tr>
+    <tr><td><kbd>C</kbd></td><td>The current, in the Plenty</td></tr>
+    <tr><td><kbd>P</kbd></td><td>The picture, in scanlines or solid</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Sound</td></tr>
+  </table>
+  <p>On the title, up and down go round the menu and left and right change it. Space dives. A gamepad works too. On a phone, the left of the screen is the stick and the right is the button.</p>
+  <button class="primary" id="help-close" type="button">Back to the game</button>
+</div>
+<div id="ready" aria-live="polite" hidden></div>
+<div class="bar" role="group" aria-label="Console switches">
+  <button id="select" type="button" disabled>SELECT</button>
+  <button id="reset" type="button" disabled>RESET</button>
+  <button id="lamp" type="button" disabled aria-pressed="true">Lamp on</button>
+  <button id="current" type="button" disabled aria-pressed="false">Still water</button>
+  <button id="steady" type="button" disabled aria-pressed="false">Picture</button>
+  <button id="sound" type="button">Sound on</button>
+  <button id="help-open" type="button">Controls</button>
+</div>
+<script src="player/report-button.js"></script>
+<script src="player/player.js"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var screen = $('screen'), status = $('status'), power = $('power'), switches = ['select', 'reset', 'lamp', 'current', 'steady'].map($);
+  if (!window.WakeDiverPlayer) { power.disabled = true; status.textContent = 'The player did not load. Reload the page to try again.'; return; }
+  var player = window.WakeDiverPlayer.mount({
+    canvas: $('tv'), rom: 'wake-diver.bin', worker: 'player/report-worker.js', keys: screen,
+    report: { el: $('ready'), className: 'btn primary' }
+  });
+  if (matchMedia('(pointer: coarse)').matches) status.textContent = 'The left of the screen is the stick. The right is the button.';
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    status.textContent = 'Loading...';
+    player.start().then(function () {
+      $('cover').hidden = true;
+      switches.forEach(function (b) { b.disabled = false; });
+      screen.focus();
+    }).catch(function (e) {
+      power.disabled = false;
+      status.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+
+  // SELECT and RESET are held while the button is down, and for a tenth of a second at least.
+  function hold(button, set) {
+    var since = 0, down = false;
+    function press(e) { e.preventDefault(); if (!down) { down = true; since = Date.now(); set(true); } }
+    function lift() {
+      if (!down) return;
+      down = false;
+      setTimeout(function () { set(false); }, Math.max(0, 100 - (Date.now() - since)));
+      screen.focus();
+    }
+    button.addEventListener('pointerdown', press);
+    button.addEventListener('pointerup', lift);
+    button.addEventListener('pointerleave', lift);
+    button.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') press(e); });
+    button.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') lift(); });
+  }
+  hold($('reset'), player.reset);
+  hold($('select'), player.select);
+
+  // A switch with two ways round, its key and its words.
+  var keys = {};
+  function toggle(id, key, on, set, words) {
+    var button = $(id);
+    function show() {
+      if (words) { button.textContent = on ? words[0] : words[1]; button.classList.toggle('off', !on); }
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    function flip() { if (button.disabled) return; on = !on; set(on); show(); }
+    button.addEventListener('click', function () { flip(); screen.focus(); });
+    keys[key] = flip;
+    show();
+  }
+  toggle('lamp', 'l', true, player.lamp, ['Lamp on', 'Lamp off']);
+  toggle('current', 'c', false, player.current, ['Current', 'Still water']);
+  toggle('steady', 'p', false, player.steady);
+  toggle('sound', 'm', true, player.sound, ['Sound on', 'Sound off']);
+
+  function help(show) { $('help').hidden = !show; (show ? $('help-close') : screen).focus(); }
+  $('help-open').addEventListener('click', function () { help($('help').hidden); });
+  $('help-close').addEventListener('click', function () { help(false); });
+
+  screen.addEventListener('keydown', function (e) {
+    if (e.target !== screen) return;
+    var flip = keys[e.key.toLowerCase()];
+    if (flip && !e.repeat) flip();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) e.preventDefault();
+  });
+  $('tv').addEventListener('click', function () { screen.focus(); });
+  addEventListener('resize', function () { player.resize(); });
+  // The dive log's line comes and goes under the screen, which changes its size.
+  if (window.ResizeObserver) new ResizeObserver(function () { player.resize(); }).observe(screen);
+})();
+</script>
+</body>
+</html>

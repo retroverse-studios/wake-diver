@@ -28,6 +28,7 @@ It is one game on one cartridge. The six wrecks were added one at a time, and ea
 | `docs/00-original-concept.md` | The first note the idea came from |
 | `art/README.md` | How the paintings were made |
 | `site/` | The web page, its manual page and the browser player |
+| `itch/` | The page an itch.io upload runs. `make itch` puts the zip, a cover and pictures in `build/itch` |
 
 ## Related
 

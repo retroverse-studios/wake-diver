@@ -127,5 +127,9 @@ print: $(LAND)
 	$(PY) tools/deck_plans.py site/print
 	uv run --quiet tools/ship_models.py site/print
 
-.PHONY: all run test test-steady manual site print
+.PHONY: all run test test-steady manual site print itch
 .DELETE_ON_ERROR:
+
+# the browser version, cover and pictures for an itch.io page, in build/itch
+itch:
+	$(PY) tools/itch.py
